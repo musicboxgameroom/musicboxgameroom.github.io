@@ -62,13 +62,17 @@ footer a{color:var(--sub)}
    games[].on: false 로 바꾸면 그 게임 카드가 사이트에서 숨겨져요 */
 const blog = 'https://panpangames.tistory.com';
 const games = [
+  {slug:'omok',            em:'⚫', name:'오목',                desc:'컴퓨터와 또는 둘이서 두는 15줄 오목 (쌍삼 금지 선택)', type:'play', blog:'', on:true},
+  {slug:'janggi',          em:'🀄', name:'장기',                desc:'상차림을 골라 컴퓨터와 또는 둘이서 두는 장기', type:'play', blog:'', on:true},
+  {slug:'chess',           em:'♟️', name:'체스',                desc:'캐슬링·앙파상까지 정식 규칙 체스, 컴퓨터 3단계', type:'play', blog:'', on:true},
+  {slug:'baduk',           em:'⚪', name:'바둑',                desc:'9·13·19줄 바둑, 계가와 덤까지 자동 계산', type:'play', blog:'', on:true},
   {slug:'quiz-race',       em:'🏁', name:'정답 레이스',         desc:'문제를 맞힐 때마다 달려가는 산수·구구단·단어 퀴즈 레이스', type:'play', blog:'', on:true},
   {slug:'frog-jump',       em:'🐸', name:'개구리 소녀 점프',    desc:'그림책 4개 월드, 8개 스테이지를 넘는 점프 게임', type:'play', blog:'', on:true},
   {slug:'bbojjak-kitchen', em:'🍰', name:'뽀짝 키친 LIVE',      desc:'선물로 주문이 들어오는 귀여운 요리 게임', type:'live', blog:'', on:true},
   {slug:'mining-live',     em:'⛏️', name:'광산 캐기 LIVE',      desc:'구리·철·다이아를 캐서 목표 점수를 채우는 광산 게임', type:'live', blog:'', on:true},
   {slug:'diet-run-live',   em:'🏃', name:'다이어트 달리기 LIVE', desc:'선물로 살찌고 빠지는 장애물 달리기', type:'live', blog:'', on:true},
   {slug:'quiz-race-live',  em:'❓', name:'정답 레이스 라이브',  desc:'댓글로 맞히는 시청자 팀 대결 퀴즈', type:'live', blog:'', on:true},
-  {slug:'cat-mouse-live',  em:'🐱', name:'냥이 쥐잡기 LIVE',    desc:'3D 공원에서 쥐를 잡는 고양이 게임 (테스트 버전)', type:'live', blog:'', on:true},
+  {slug:'cat-mouse-live',  em:'🐱', name:'냥이 쥐잡기 LIVE',    desc:'3D 공원에서 쥐를 잡는 고양이 게임', type:'live', blog:'', on:true},
 ];
 /* ================================ */
 document.getElementById('blogLink').href = blog;
