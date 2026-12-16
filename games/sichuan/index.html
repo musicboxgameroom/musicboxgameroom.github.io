@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사천성 | 같은 그림 짝맞추기 무료 온라인 사천성 게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 사천성 게임이에요. 같은 그림 두 개를 두 번 이하로 꺾이는 선으로 이어서 없애요. 쉬움·보통·어려움, 힌트, 섞기, 무르기, 기록 저장을 지원해요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/sichuan/">
+<meta property="og:title" content="사천성 | 무료 짝맞추기 게임">
+<meta property="og:description" content="설치 없이 바로 하는 무료 사천성 게임이에요. 같은 그림 두 개를 두 번 이하로 꺾이는 선으로 이어서 없애요. 쉬움·보통·어려움, 힌트, 섞기, 무르기, 기록 저장을 지원해요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#eef6ef;--ink:#21352a;--sub:#5f7467}
+.hud{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 8px;font-weight:800;color:var(--sub);font-size:15px;flex-wrap:wrap;gap:6px}
+.hud b{color:var(--ink)}
+.stage{position:relative;margin:0 auto;user-select:none;touch-action:manipulation}
+.grid{position:relative;display:grid;gap:3px}
+.t{border:none;border-radius:8px;padding:0;min-height:0;background:linear-gradient(#fffdf6,#efe6cf);box-shadow:0 3px 0 #b9a77c,0 4px 4px #0002;display:flex;align-items:center;justify-content:center;font-size:calc(var(--ts)*.62);line-height:1;cursor:pointer;transition:transform .08s}
+.t.sel{background:linear-gradient(#fff3b0,#ffd86b);transform:translateY(-3px)}
+.t.hint{animation:hint .6s 3}
+@keyframes hint{50%{background:#a7f3c9}}
+.t.gone{visibility:hidden}
+.t.bad{animation:bad .25s}
+@keyframes bad{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+svg.path{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.clear{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9}
+.clear div{background:#fff;border-radius:18px;padding:24px 28px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>사천성</h1>
+<p class="sub">같은 그림 두 개를 골라요. 두 그림 사이를 빈 칸으로 이은 선이 <b>두 번 이하로 꺾이면</b> 사라져요. 판 바깥으로 돌아가도 괜찮아요.</p>
+<div class="bar">
+ <label>난이도 <select id="level"><option value="0">쉬움 (60개)</option><option value="1" selected>보통 (112개)</option><option value="2">어려움 (144개)</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+ <button id="hintBtn">💡 힌트</button>
+ <button id="shufBtn">🔀 섞기</button>
+ <button id="undoBtn">↶ 무르기</button>
+</div>
+<div class="hud"><span>남은 패 <b id="left">0</b> · 가능한 짝 <b id="moves">0</b></span><span>섞기 <b id="shufLeft">3</b>번 · <b id="time">00:00</b></span></div>
+<div class="stage" id="stage"><div class="grid" id="grid"></div><svg class="path" id="svg"></svg></div>
+<p class="note" id="rec" style="text-align:center"></p>
+<p class="note">이을 수 있는 짝이 없으면 자동으로 알려 드려요. 그때 섞기를 누르면 남은 패가 다시 섞여요(한 판에 3번). 힌트는 가능한 짝 하나를 반짝여서 보여줘요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<div class="clear" id="clear"><div><h2 style="margin:0 0 8px">🎉 모두 없앴어요!</h2><p id="clearText"></p><button class="main" id="clearBtn">새 게임</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const FACES=['🍎','🍊','🍋','🍉','🍇','🍓','🍒','🍑','🥝','🍍','🥥','🌽','🥕','🍄','🌸','🌻','🌵','🍀','⭐','🌙','🔥','💧','🐶','🐱','🐼','🐸','🐵','🐧','🐤','🦊','🐰','🐻','🐯','🐨','🐙','🦋'];
+const LV=[[10,6],[14,8],[18,8]];
+let C,R,PW,PH,bd,sel=-1,hist,shufLeft,t0,timer,elapsed,done,lv,tsz;
+// 패딩 좌표: (x+1,y+1), 바깥 한 줄은 항상 빈칸
+const P=(x,y)=>y*PW+x;
+function findPath(a,b){if(a===b||bd[a]!==bd[b]||bd[a]<0)return null;const D=[[1,0],[-1,0],[0,1],[0,-1]];
+ // BFS (위치,방향) 최소 꺾임
+ const best=new Int8Array(PW*PH*4).fill(9),prev=new Int32Array(PW*PH*4).fill(-1);const q=[];
+ for(let d=0;d<4;d++){let x=a%PW+D[d][0],y=(a/PW|0)+D[d][1];let last=a*4+d;while(x>=0&&y>=0&&x<PW&&y<PH){const p=P(x,y);if(p===b){prev[p*4+d]=last;return trace(p*4+d,prev,a)}if(bd[p]>=0)break;const k=p*4+d;best[k]=0;prev[k]=last;q.push(k);last=k;x+=D[d][0];y+=D[d][1]}}
+ for(let turn=1;turn<=2;turn++){const nq=[];for(const k of q){const p=k>>2,d0=k&3;for(let d=0;d<4;d++){if(d===d0||(d^1)===d0)continue;let x=p%PW+D[d][0],y=(p/PW|0)+D[d][1],last=k;while(x>=0&&y>=0&&x<PW&&y<PH){const pp=P(x,y);if(pp===b){prev[pp*4+d]=last;return trace(pp*4+d,prev,a)}if(bd[pp]>=0)break;const kk=pp*4+d;if(best[kk]>turn){best[kk]=turn;prev[kk]=last;nq.push(kk)}last=kk;x+=D[d][0];y+=D[d][1]}}}q.length=0;q.push(...nq)}
+ return null}
+function trace(k,prev,a){const pts=[];let cur=k;while(cur>=0&&(cur>>2)!==a){pts.push(cur>>2);cur=prev[cur]}pts.push(a);
+ // 방향이 바뀌는 점만
+ const out=[pts[0]];for(let i=1;i<pts.length-1;i++){const p0=pts[i-1],p1=pts[i],p2=pts[i+1];if((p1-p0)!==(p2-p1))out.push(p1)}out.push(pts[pts.length-1]);return out}
+function allMoves(limit){const res=[];const byFace={};for(let p=0;p<PW*PH;p++)if(bd[p]>=0)(byFace[bd[p]]||(byFace[bd[p]]=[])).push(p);
+ for(const f in byFace){const L=byFace[f];for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++)if(findPath(L[i],L[j])){res.push([L[i],L[j]]);if(res.length>=limit)return res}}return res}
+function tilesLeft(){let n=0;for(let p=0;p<PW*PH;p++)if(bd[p]>=0)n++;return n}
+function deal(){const cells=[];for(let y=1;y<=R;y++)for(let x=1;x<=C;x++)cells.push(P(x,y));const kinds=C*R/4;const faces=[];for(let k=0;k<kinds;k++)for(let r=0;r<4;r++)faces.push(k);
+ for(let i=faces.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[faces[i],faces[j]]=[faces[j],faces[i]]}bd=new Int8Array(PW*PH).fill(-1);cells.forEach((p,i)=>bd[p]=faces[i])}
+function greedySolvable(){const save=bd.slice();let ok=false;for(let attempt=0;attempt<3&&!ok;attempt++){bd.set(save);while(true){const m=allMoves(40);if(!m.length)break;const [a,b]=m[Math.random()*m.length|0];bd[a]=bd[b]=-1}ok=tilesLeft()===0}bd.set(save);return ok}
+function newGame(){lv=+$('level').value;let[c,r]=LV[lv];const portrait=window.innerWidth<window.innerHeight&&window.innerWidth<700;if(portrait)[c,r]=[r,c];C=c;R=r;PW=C+2;PH=R+2;
+ let tries=0;do{deal();tries++}while(!greedySolvable()&&tries<25);
+ $('clear').style.display='none';sel=-1;hist=[];shufLeft=3;done=false;elapsed=0;clearInterval(timer);t0=Date.now();timer=setInterval(()=>{if(done)return;elapsed=(Date.now()-t0)/1000|0;$('time').textContent=fmt(elapsed)},500);$('time').textContent='00:00';
+ layout();render();showRec()}
+function fmt(s){return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function layout(){const maxW=Math.min(window.innerWidth-28,732),maxH=Math.max(320,window.innerHeight-(window.innerWidth<700?120:260));const gap=3;tsz=Math.floor(Math.min((maxW-gap*(C-1))/C,(maxH-gap*(R-1))/(R*1.2),64));
+ const g=$('grid');g.style.setProperty('--ts',tsz+'px');g.style.gridTemplateColumns=`repeat(${C},${tsz}px)`;g.style.gridAutoRows=Math.round(tsz*1.2)+'px';g.innerHTML='';
+ for(let y=1;y<=R;y++)for(let x=1;x<=C;x++){const b=document.createElement('button');b.className='t';b.dataset.p=P(x,y);g.appendChild(b)}
+ const st=$('stage');st.style.width=(C*tsz+gap*(C-1))+'px'}
+function el(p){return $('grid').querySelector(`[data-p="${p}"]`)}
+function render(){for(const b of $('grid').children){const p=+b.dataset.p;if(bd[p]<0){b.classList.add('gone');b.textContent=''}else{b.classList.remove('gone');b.textContent=FACES[bd[p]]}b.classList.toggle('sel',p===sel)}
+ $('left').textContent=tilesLeft();const mv=allMoves(99).length;$('moves').textContent=mv;$('shufLeft').textContent=shufLeft;$('shufBtn').disabled=shufLeft<=0;$('undoBtn').disabled=!hist.length;
+ if(!done&&tilesLeft()===0)win();else if(!done&&mv===0)$('moves').textContent=shufLeft>0?'0 — 섞기를 눌러요!':'0 — 더 이을 수 없어요 (새 게임)'}
+function center(p){const b=el(p),gx=p%PW,gy=p/PW|0;const w=tsz,h=Math.round(tsz*1.2),gap=3;
+ // 바깥 칸은 가상 좌표
+ return[(gx-1)*(w+gap)+w/2,(gy-1)*(h+gap)+h/2]}
+function drawPath(pts){const s=$('svg');const d=pts.map((p,i)=>{const[x,y]=center(p);return(i?'L':'M')+x+' '+y}).join(' ');s.innerHTML=`<path d="${d}" fill="none" stroke="#ff6b5b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;setTimeout(()=>s.innerHTML='',260)}
+function click(p){if(done||bd[p]<0)return;if(sel<0){sel=p;render();return}if(sel===p){sel=-1;render();return}
+ const path=findPath(sel,p);if(path){hist.push(bd.slice());drawPath(path);bd[sel]=bd[p]=-1;sel=-1;render()}else{if(bd[sel]===bd[p]){el(p).classList.add('bad');setTimeout(()=>el(p)&&el(p).classList.remove('bad'),300)}sel=p;render()}}
+function shuffle(){if(shufLeft<=0)return;shufLeft--;hist.push(bd.slice());const ps=[],fs=[];for(let p=0;p<PW*PH;p++)if(bd[p]>=0){ps.push(p);fs.push(bd[p])}
+ let tries=0;do{for(let i=fs.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[fs[i],fs[j]]=[fs[j],fs[i]]}ps.forEach((p,i)=>bd[p]=fs[i]);tries++}while(!allMoves(1).length&&tries<50);sel=-1;render()}
+function win(){done=true;clearInterval(timer);const k='scsBest'+lv,b=+(ls.get(k)||0),nb=!b||elapsed<b;if(nb)ls.set(k,elapsed);$('clearText').innerHTML=`${fmt(elapsed)}${nb?'<br>🏆 새 최고 기록!':''}`;$('clear').style.display='flex';showRec()}
+function showRec(){const b=ls.get('scsBest'+lv);$('rec').textContent=b?`이 난이도 최고 기록 ${fmt(+b)}`:''}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.t');if(b)click(+b.dataset.p)});
+$('hintBtn').onclick=()=>{const m=allMoves(1);if(!m.length)return;for(const p of m[0]){const e=el(p);e.classList.remove('hint');void e.offsetWidth;e.classList.add('hint')}};
+$('shufBtn').onclick=shuffle;$('undoBtn').onclick=()=>{const h=hist.pop();if(!h)return;bd=h;sel=-1;render()};
+$('newBtn').onclick=newGame;$('level').onchange=newGame;$('clearBtn').onclick=()=>{$('clear').style.display='none';newGame()};
+window.__scs={allMoves,click,get bd(){return bd},tilesLeft,get done(){return done},newGame};
+newGame();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2048 게임 | 무료 온라인 2048 숫자 퍼즐</title>
+<meta name="description" content="설치 없이 바로 하는 무료 2048 게임이에요. 같은 숫자 타일을 밀어 합쳐 2048을 만들어 보세요. 키보드와 휴대폰 스와이프 모두 되고, 무르기와 최고 점수 기록도 있어요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/2048/">
+<meta property="og:title" content="2048 | 무료 숫자 퍼즐 게임">
+<meta property="og:description" content="설치 없이 바로 하는 무료 2048 게임이에요. 같은 숫자 타일을 밀어 합쳐 2048을 만들어 보세요. 키보드와 휴대폰 스와이프 모두 되고, 무르기와 최고 점수 기록도 있어요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#faf6ef;--ink:#5b4d3f;--sub:#8f7f6d}
+.scores{display:flex;gap:8px;margin-left:auto}
+.sc{background:#bbada0;color:#fff;border-radius:10px;padding:4px 14px;text-align:center;min-width:76px}
+.sc small{display:block;font-size:11px;opacity:.85;font-weight:700}.sc b{font-size:20px}
+.gridbox{position:relative;max-width:min(100%,calc(100vh - 230px),520px);margin:12px auto 0;aspect-ratio:1;background:#bbada0;border-radius:14px;touch-action:none;user-select:none}
+.cell,.tile{position:absolute;border-radius:9px}
+.cell{background:#cdc1b4}
+.tile{display:flex;align-items:center;justify-content:center;font-weight:900;transition:left .1s,top .1s;z-index:2}
+.tile.new{animation:pop .18s}.tile.merged{animation:bump .18s}
+@keyframes pop{from{transform:scale(.2)}to{transform:scale(1)}}
+@keyframes bump{50%{transform:scale(1.15)}}
+.over{position:absolute;inset:0;background:#faf8efcc;border-radius:14px;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:5;font-size:30px;font-weight:900}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>2048</h1>
+<p class="sub">같은 숫자끼리 밀어서 합치면 두 배가 돼요. 2048 타일을 만들면 성공!</p>
+<div class="bar">
+ <label>판 크기 <select id="size"><option value="4">4×4 (기본)</option><option value="5">5×5 (쉬움)</option><option value="3">3×3 (어려움)</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+ <button id="undoBtn">무르기</button>
+ <div class="scores"><div class="sc"><small>점수</small><b id="score">0</b></div><div class="sc"><small>최고</small><b id="best">0</b></div></div>
+</div>
+<div class="gridbox" id="grid"><div class="over" id="over"><span id="overText"></span><button class="main" id="againBtn">다시 하기</button><button id="contBtn" style="display:none">계속 하기</button></div></div>
+<p class="note">PC는 방향키(또는 WASD), 휴대폰은 화면을 밀어서 움직여요. 무르기는 바로 전 한 수만 되돌릴 수 있어요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),grid=$('grid');
+const COL={2:['#eee4da','#776e65'],4:['#ede0c8','#776e65'],8:['#f2b179','#fff'],16:['#f59563','#fff'],32:['#f67c5f','#fff'],64:['#f65e3b','#fff'],128:['#edcf72','#fff'],256:['#edcc61','#fff'],512:['#edc850','#fff'],1024:['#edc53f','#fff'],2048:['#edc22e','#fff']};
+let N,B,score,best,prev,won,keepGoing,ids,tiles={},nextId=1;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function geo(){const W=grid.clientWidth,g=W*0.03,c=(W-g*(N+1))/N;return{g,c}}
+function layoutCells(){grid.querySelectorAll('.cell,.tile').forEach(e=>e.remove());tiles={};const{g,c}=geo();for(let i=0;i<N*N;i++){const d=document.createElement('div');d.className='cell';Object.assign(d.style,{left:g+(i%N)*(c+g)+'px',top:g+((i/N)|0)*(c+g)+'px',width:c+'px',height:c+'px'});grid.appendChild(d)}}
+function render(newSet,mergedSet){const{g,c}=geo();const seen={};
+ for(let i=0;i<N*N;i++){const v=B[i];if(!v)continue;const id=ids[i];seen[id]=1;let t=tiles[id];if(!t){t=document.createElement('div');t.className='tile';grid.appendChild(t);tiles[id]=t}
+  const [bg,fg]=COL[v]||['#3c3a32','#fff'];const len=String(v).length;
+  Object.assign(t.style,{left:g+(i%N)*(c+g)+'px',top:g+((i/N)|0)*(c+g)+'px',width:c+'px',height:c+'px',background:bg,color:fg,fontSize:c*(len<3?.45:len===3?.38:len===4?.3:.24)+'px'});t.textContent=v;
+  t.classList.remove('new','merged');void t.offsetWidth;if(newSet&&newSet.has(i))t.classList.add('new');if(mergedSet&&mergedSet.has(i))t.classList.add('merged')}
+ for(const id in tiles)if(!seen[id]){tiles[id].remove();delete tiles[id]}
+ $('score').textContent=score;if(score>best){best=score;ls.set('p2048best'+N,best)}$('best').textContent=best}
+function addRandom(){const e=[];for(let i=0;i<N*N;i++)if(!B[i])e.push(i);if(!e.length)return -1;const p=e[Math.random()*e.length|0];B[p]=Math.random()<.9?2:4;ids[p]=nextId++;return p}
+function move(dir){// 0좌 1우 2상 3하
+ const before={B:B.slice(),ids:ids.slice(),score};let moved=false;const merged=new Set();const nb=Array(N*N).fill(0),ni=Array(N*N).fill(0);
+ for(let line=0;line<N;line++){const idx=[];for(let k=0;k<N;k++){const kk=dir===1||dir===3?N-1-k:k;idx.push(dir<2?line*N+kk:kk*N+line)}
+  const vals=idx.filter(i=>B[i]).map(i=>[B[i],ids[i]]);const out=[];
+  for(let j=0;j<vals.length;j++){if(j+1<vals.length&&vals[j][0]===vals[j+1][0]){out.push([vals[j][0]*2,nextId++,true]);score+=vals[j][0]*2;j++}else out.push([vals[j][0],vals[j][1],false])}
+  out.forEach((o,k)=>{nb[idx[k]]=o[0];ni[idx[k]]=o[1];if(o[2])merged.add(idx[k])})}
+ for(let i=0;i<N*N;i++)if(nb[i]!==B[i])moved=true;if(!moved)return;
+ prev=before;B=nb;ids=ni;
+ // 합쳐진 타일: 이전 타일 중 하나를 그 자리로 미끄러지게 보이도록 원래 id 하나를 재사용
+ const p=addRandom();render(new Set([p]),merged);$('undoBtn').disabled=false;check()}
+function canMove(){for(let i=0;i<N*N;i++){if(!B[i])return true;const x=i%N;if(x<N-1&&B[i]===B[i+1])return true;if(i+N<N*N&&B[i]===B[i+N])return true}return false}
+function check(){if(!won&&!keepGoing&&B.includes(2048)){won=true;showOver('🎉 2048 달성!',true)}else if(!canMove())showOver('더 움직일 수 없어요',false)}
+function showOver(t,cont){$('overText').textContent=t;$('contBtn').style.display=cont?'':'none';$('over').style.display='flex'}
+function newGame(){N=+$('size').value;B=Array(N*N).fill(0);ids=Array(N*N).fill(0);score=0;best=+(ls.get('p2048best'+N)||0);prev=null;won=false;keepGoing=false;$('over').style.display='none';layoutCells();addRandom();addRandom();render(new Set());$('undoBtn').disabled=true}
+function undo(){if(!prev)return;B=prev.B;ids=prev.ids;score=prev.score;prev=null;$('over').style.display='none';render();$('undoBtn').disabled=true}
+document.addEventListener('keydown',e=>{if($('over').style.display==='flex')return;const m={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3,a:0,d:1,w:2,s:3,A:0,D:1,W:2,S:3}[e.key];if(m!==undefined){e.preventDefault();move(m)}});
+let sx,sy;grid.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});grid.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;if($('over').style.display==='flex')return;move(Math.abs(dx)>Math.abs(dy)?(dx<0?0:1):(dy<0?2:3))});
+$('newBtn').onclick=newGame;$('againBtn').onclick=newGame;$('undoBtn').onclick=undo;$('contBtn').onclick=()=>{keepGoing=true;$('over').style.display='none'};$('size').onchange=newGame;
+window.addEventListener('resize',()=>{const s=tiles;layoutCells();render()});
+window.__g2048={move,get B(){return B},get score(){return score},canMove};
+newGame();
+}
+</script>
+</body>
+</html>

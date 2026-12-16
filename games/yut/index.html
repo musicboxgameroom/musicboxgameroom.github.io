@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>윷놀이 | 컴퓨터와 또는 친구와 하는 무료 온라인 윷놀이 게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 윷놀이예요. 혼자 컴퓨터와 하거나 2~4명이 한 화면에서 번갈아 할 수 있어요. 윷 던지기, 지름길, 업기, 잡기, 빽도까지 전통 규칙 그대로! 설날·추석 가족 놀이로 좋아요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/yut/">
+<meta property="og:title" content="윷놀이 | 무료 온라인 윷놀이">
+<meta property="og:description" content="설치 없이 바로 하는 무료 윷놀이예요. 혼자 컴퓨터와 하거나 2~4명이 한 화면에서 번갈아 할 수 있어요. 윷 던지기, 지름길, 업기, 잡기, 빽도까지 전통 규칙 그대로! 설날·추석 가족 놀이로 좋아요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#fbf1e1;--ink:#3b2716;--sub:#7f6650}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;margin-top:12px;align-items:start}
+@media (max-width:720px){.layout{grid-template-columns:1fr}}
+.boardbox{background:#f3d9a8;border-radius:18px;padding:10px;box-shadow:0 6px 0 #c9a46a;max-width:min(100%,calc(100vh - 200px),560px);margin:0 auto;width:100%}
+svg#board{display:block;width:100%;height:auto;user-select:none}
+.side{display:flex;flex-direction:column;gap:10px}
+.card{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 3px 0 #0001}
+.pl{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:10px;font-weight:700;font-size:14px}
+.pl.on{background:#fff2cf;outline:2px solid #ffbf3c}
+.pl .tok{width:18px;height:18px;border-radius:50%;flex:none;border:2px solid #0003}
+.pl small{margin-left:auto;color:var(--sub);font-weight:700}
+.sticks{display:flex;gap:8px;justify-content:center;height:96px;align-items:center}
+.stick{width:22px;height:88px;border-radius:11px;transition:transform .12s;position:relative}
+.stick.flat{background:#fff7e6;border:2px solid #c9a46a}
+.stick.flat::after{content:'✕\A✕\A✕';white-space:pre;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;line-height:1.9;color:#b5793a;text-align:center}
+.stick.round{background:linear-gradient(90deg,#8a5a2b,#c08a4f,#8a5a2b);border:2px solid #6d4520}
+.stick.mark.flat::before{content:'';position:absolute;left:50%;top:6px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#e5383b}
+.result{text-align:center;font-size:26px;font-weight:900;min-height:38px}
+.throw{width:100%;font-size:20px;min-height:54px;background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;margin-top:8px}
+.chip{border-radius:999px;padding:4px 14px;min-height:36px;font-size:16px}
+.chip.sel{background:#3b2716;border-color:#3b2716;color:#fff}
+.newpc{width:100%;margin-top:8px}
+.msg{font-size:14px;color:var(--sub);min-height:22px;margin-top:6px;text-align:center;font-weight:700}
+.win{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9}
+.win div{background:#fff;border-radius:18px;padding:24px 28px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>윷놀이</h1>
+<p class="sub">윷을 던져 나온 만큼 말을 옮겨요. 내 말을 모두 먼저 한 바퀴 돌려 내보내면 이겨요! 모서리와 가운데에 딱 멈추면 지름길로 갈 수 있어요.</p>
+<div class="bar">
+ <label>인원 <select id="players"><option value="h,c">나 vs 컴퓨터</option><option value="h,c,c">나 vs 컴퓨터 2</option><option value="h,c,c,c">나 vs 컴퓨터 3</option><option value="h,h">2명이서</option><option value="h,h,h">3명이서</option><option value="h,h,h,h">4명이서</option></select></label>
+ <label>말 <select id="pieces"><option value="4">4개</option><option value="3">3개</option><option value="2">2개 (빨리)</option></select></label>
+ <label>빽도 <select id="back"><option value="1">있음</option><option value="0">없음</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+</div>
+<div class="layout">
+ <div class="boardbox"><svg id="board" viewBox="-12 -12 124 124"></svg></div>
+ <div class="side">
+  <div class="card" id="plist"></div>
+  <div class="card"><div class="sticks" id="sticks"></div><div class="result" id="result"></div><button class="throw" id="throwBtn">🎲 윷 던지기</button>
+   <div class="chips" id="chips"></div><button class="newpc" id="newPcBtn">＋ 새 말 놓기</button><div class="msg" id="msg"></div></div>
+ </div>
+</div>
+<p class="note">윷이나 모가 나오거나 상대 말을 잡으면 한 번 더 던져요. 결과가 여러 개 모이면 원하는 결과를 고르고 움직일 말을 눌러요(결과가 하나면 바로 말을 누르면 돼요). 내 말끼리 같은 자리에 서면 업혀서 함께 움직여요. 출발점(참먹이)에 도착하거나 지나가면 그 말은 나가요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<div class="win" id="win"><div><h2 id="winText" style="margin:0 0 12px"></h2><button class="main" id="winBtn">새 게임</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id),svg=$('board'),NS='http://www.w3.org/2000/svg';
+const COLORS=['#e5383b','#2f6fed','#21a366','#f2b705'],NAMES=['빨강','파랑','초록','노랑'];
+const RN={'-1':'빽도',1:'도',2:'개',3:'걸',4:'윷',5:'모'};
+// 판 좌표
+const XY={};for(let i=0;i<=4;i++){XY[i]=[100,100-i*20];XY[5+i]=[100-i*20,0];XY[10+i]=[0,i*20];XY[15+i]=[i*20,100]}
+[[20,1],[21,2],[22,3],[23,4],[24,5]].forEach(([n,k])=>XY[n]=[100-k*16.67,k*16.67]);[[25,1],[26,2],[27,4],[28,5]].forEach(([n,k])=>XY[n]=[k*16.67,k*16.67]);
+let P,NP,cur,state,pending,selRes,pieces,backOn,anim=false,over=false,lastThrowMs=0;
+// pieces: {pl,id,pos(-1 집, 0~28 판, 99 완주),line}
+function stepF(pos,line,first){if(pos===-1)return{pos:1,line:null};if(pos===0)return{fin:true};
+ if(first){if(pos===5)return{pos:20,line:'A'};if(pos===10)return{pos:25,line:'B'};if(pos===22)return{pos:27,line:'B'}}
+ let n;if(pos<=18)n=pos+1;else if(pos===19)return{fin:true};else if(pos===20)n=21;else if(pos===21)n=22;else if(pos===22)n=line==='A'?23:27;else if(pos===23)n=24;else if(pos===24)return{pos:15,line:null};else if(pos===25)n=26;else if(pos===26)n=22;else if(pos===27)n=28;else if(pos===28)return{fin:true};
+ return{pos:n,line}}
+function stepB(pos,line){const m={20:[5,null],21:[20,'A'],23:[22,'A'],24:[23,'A'],25:[10,null],26:[25,'B'],27:[22,'B'],28:[27,'B']};if(pos===22)return line==='A'?{pos:21,line:'A'}:{pos:26,line:'B'};if(m[pos])return{pos:m[pos][0],line:m[pos][1]};if(pos===0)return{pos:19,line:null};if(pos===1)return{pos:0,line:null};return{pos:pos-1,line:null}}
+function sim(pos,line,r){const path=[];if(r<0){if(pos<0)return null;const s=stepB(pos,line);return{pos:s.pos,line:s.line,fin:false,path:[s.pos]}}
+ for(let i=0;i<r;i++){const s=stepF(pos,line,i===0);if(s.fin)return{fin:true,path,pos:99};pos=s.pos;line=s.line;path.push(pos)}return{pos,line,fin:false,path}}
+const REM={};for(let n=-1;n<=28;n++){if(n===0){REM[0]=1;continue}let best=99;for(const ln of[null,'A','B']){for(let k=1;k<=30;k++){const r=sim(n,ln,k);if(r&&r.fin){best=Math.min(best,k);break}}}REM[n]=best}
+function groupAt(pl,pos){return pieces.filter(p=>p.pl===pl&&p.pos===pos)}
+function movable(pl,r){const opts=[];const seen=new Set();for(const p of pieces){if(p.pl!==pl||p.pos===99)continue;if(p.pos===-1){if(r<0||seen.has(-1))continue;seen.add(-1);opts.push({pos:-1,grp:[p]})}else{if(seen.has(p.pos))continue;seen.add(p.pos);opts.push({pos:p.pos,grp:groupAt(pl,p.pos)})}}return opts.filter(o=>sim(o.pos,o.grp[0].line,r))}
+// 던지기: 막대 4개, 앞(평평)면 확률 0.5, 1번 막대에 빽도 표시
+function throwYut(){const f=[0,1,2,3].map(()=>Math.random()<.5);const n=f.filter(Boolean).length;let r=n===0?5:n;if(n===1&&f[0]&&backOn)r=-1;return{f,r}}
+function drawSticks(f){$('sticks').innerHTML=f.map((x,i)=>`<div class="stick ${x?'flat':'round'} ${i===0&&backOn?'mark':''}"></div>`).join('')}
+function newGame(){P=$('players').value.split(',');NP=P.length;backOn=$('back').value==='1';const k=+$('pieces').value;pieces=[];for(let pl=0;pl<NP;pl++)for(let i=0;i<k;i++)pieces.push({pl,id:i,pos:-1,line:null});
+ cur=0;state='throw';pending=[];selRes=null;over=false;$('win').style.display='none';drawSticks([true,false,true,false]);$('result').textContent='';msg('');render();nextTurnStart()}
+function msg(t){$('msg').textContent=t}
+function nm(pl){return P[pl]==='c'?`컴퓨터${NP>2?pl:''}`:(P.filter(x=>x==='h').length>1?`${NAMES[pl]}`:'나')}
+function render(){svg.innerHTML='';const L=(a,b)=>{const l=document.createElementNS(NS,'line');l.setAttribute('x1',XY[a][0]);l.setAttribute('y1',XY[a][1]);l.setAttribute('x2',XY[b][0]);l.setAttribute('y2',XY[b][1]);l.setAttribute('stroke','#8a5a2b');l.setAttribute('stroke-width','1.2');svg.appendChild(l)};
+ L(0,5);L(5,10);L(10,15);L(15,0);L(5,15);L(10,0);
+ // 이동 미리보기
+ let preview=null;const r=curRes();
+ for(let n=0;n<=28;n++){const big=[0,5,10,15,22].includes(n);const c=document.createElementNS(NS,'circle');c.setAttribute('cx',XY[n][0]);c.setAttribute('cy',XY[n][1]);c.setAttribute('r',big?6.2:4.2);c.setAttribute('fill',big?'#fff1d6':'#fffaf0');c.setAttribute('stroke','#8a5a2b');c.setAttribute('stroke-width',big?1.4:1);svg.appendChild(c);if(big){const c2=document.createElementNS(NS,'circle');c2.setAttribute('cx',XY[n][0]);c2.setAttribute('cy',XY[n][1]);c2.setAttribute('r',4.6);c2.setAttribute('fill','none');c2.setAttribute('stroke','#c9a46a');c2.setAttribute('stroke-width','.6');svg.appendChild(c2)}}
+ const t=document.createElementNS(NS,'text');t.setAttribute('x',100);t.setAttribute('y',110.5);t.setAttribute('text-anchor','middle');t.setAttribute('font-size','5');t.setAttribute('font-weight','900');t.setAttribute('fill','#8a5a2b');t.textContent='출발·도착';svg.appendChild(t);
+ // 말
+ const humanTurn=P[cur]==='h'&&state==='move'&&!anim&&!over;const opts=humanTurn&&r!=null?movable(cur,r):[];
+ const byPos={};for(const p of pieces)if(p.pos>=0&&p.pos!==99)(byPos[p.pos]||(byPos[p.pos]=[])).push(p);
+ for(const pos in byPos){const g=byPos[pos];const pl=g[0].pl;const[x,y]=XY[pos];const can=opts.some(o=>o.pos===+pos&&o.grp[0].pl===pl);
+  const gg=document.createElementNS(NS,'g');gg.style.cursor=can?'pointer':'default';
+  if(can){const h=document.createElementNS(NS,'circle');h.setAttribute('cx',x);h.setAttribute('cy',y);h.setAttribute('r',8.2);h.setAttribute('fill','none');h.setAttribute('stroke','#ffbf3c');h.setAttribute('stroke-width','1.6');h.innerHTML='<animate attributeName="r" values="7.4;8.8;7.4" dur="1s" repeatCount="indefinite"/>';gg.appendChild(h)}
+  const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y-1);c.setAttribute('r',5.6);c.setAttribute('fill',COLORS[pl]);c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','1.2');gg.appendChild(c);
+  if(g.length>1){const tx=document.createElementNS(NS,'text');tx.setAttribute('x',x);tx.setAttribute('y',y+1);tx.setAttribute('text-anchor','middle');tx.setAttribute('font-size','6');tx.setAttribute('font-weight','900');tx.setAttribute('fill','#fff');tx.textContent='×'+g.length;gg.appendChild(tx)}
+  if(can){gg.addEventListener('click',()=>humanMove(+pos));gg.addEventListener('mouseenter',()=>showDest(+pos));gg.addEventListener('mouseleave',()=>showDest(null))}svg.appendChild(gg)}
+ const dg=document.createElementNS(NS,'g');dg.id='dest';svg.appendChild(dg);
+ // 플레이어 목록
+ $('plist').innerHTML=Array.from({length:NP},(_,pl)=>{const mine=pieces.filter(p=>p.pl===pl);const home=mine.filter(p=>p.pos===-1).length,fin=mine.filter(p=>p.pos===99).length;return`<div class="pl ${pl===cur&&!over?'on':''}"><span class="tok" style="background:${COLORS[pl]}"></span>${nm(pl)}<small>대기 ${home} · 완주 ${fin}/${mine.length}</small></div>`}).join('');
+ // 버튼
+ $('throwBtn').disabled=!(state==='throw'&&P[cur]==='h'&&!anim&&!over);$('throwBtn').textContent=state==='throw'?(P[cur]==='h'?`🎲 ${nm(cur)} 윷 던지기`:'컴퓨터 차례…'):'말을 옮겨요';
+ $('chips').innerHTML=pending.map((v,i)=>`<button class="chip ${i===selRes?'sel':''}" data-i="${i}">${RN[v]}${v>0?' '+v:''}</button>`).join('');
+ const homeOpt=opts.find(o=>o.pos===-1);$('newPcBtn').style.display=humanTurn&&homeOpt?'':'none';$('newPcBtn').style.borderColor=COLORS[cur]}
+function curRes(){if(!pending.length)return null;if(selRes==null||selRes>=pending.length)selRes=0;return pending[selRes]}
+function showDest(pos){const g=document.getElementById('dest');if(!g)return;g.innerHTML='';if(pos==null)return;const r=curRes();const grp=pos===-1?[pieces.find(p=>p.pl===cur&&p.pos===-1)]:groupAt(cur,pos);const s=sim(pos,grp[0].line,r);if(!s)return;
+ if(s.fin){const[x,y]=XY[0];g.innerHTML=`<text x="${x}" y="${y-9}" text-anchor="middle" font-size="6" font-weight="900" fill="${COLORS[cur]}">나감!</text>`;return}const[x,y]=XY[s.pos];g.innerHTML=`<circle cx="${x}" cy="${y}" r="5.5" fill="${COLORS[cur]}" opacity=".35" stroke="${COLORS[cur]}" stroke-dasharray="2 1.5"/>`}
+function nextTurnStart(){render();if(over)return;if(P[cur]==='c')setTimeout(aiStep,700)}
+function doThrow(){if(state!=='throw'||anim||over)return;anim=true;render();let k=0;const spin=setInterval(()=>{drawSticks([0,1,2,3].map(()=>Math.random()<.5));if(++k>=7){clearInterval(spin);const t=throwYut();drawSticks(t.f);anim=false;afterThrow(t.r)}},70)}
+function afterThrow(r){pending.push(r);$('result').textContent=RN[r]+(r===4||r===5?'! 한 번 더':'');if(r===4||r===5){state='throw';render();if(P[cur]==='c')setTimeout(aiStep,650);return}state='move';selRes=pending.length-1;checkStuck()}
+function checkStuck(){// 쓸 수 없는 결과 버리기
+ const before=pending.length;pending=pending.filter(r=>movable(cur,r).length>0);if(pending.length<before)msg('움직일 말이 없어 빽도를 버렸어요');if(!pending.length){endTurn();return}selRes=Math.min(selRes??0,pending.length-1);render();if(P[cur]==='c')setTimeout(aiStep,650)}
+function applyMove(pos,ri){const r=pending[ri];const grp=pos===-1?[pieces.find(p=>p.pl===cur&&p.pos===-1)]:groupAt(cur,pos);const s=sim(pos,grp[0].line,r);pending.splice(ri,1);selRes=null;
+ // 경로 애니메이션 없이 즉시 이동 + 짧은 하이라이트
+ let captured=false;if(s.fin){grp.forEach(p=>{p.pos=99;p.line=null});msg(`${nm(cur)} 말 ${grp.length}개 나감!`)}else{const enemies=pieces.filter(p=>p.pl!==cur&&p.pos===s.pos);if(enemies.length){enemies.forEach(p=>{p.pos=-1;p.line=null});captured=true;msg(`${nm(cur)}이(가) ${nm(enemies[0].pl)} 말 ${enemies.length}개를 잡았어요! 한 번 더`)}else{const own=groupAt(cur,s.pos).filter(p=>!grp.includes(p));msg(own.length?`업었어요! (${own.length+grp.length}개)`:'')}grp.forEach(p=>{p.pos=s.pos;p.line=s.line})}
+ if(pieces.filter(p=>p.pl===cur).every(p=>p.pos===99)){over=true;render();$('winText').textContent=P[cur]==='c'?`😢 ${nm(cur)} 승리!`:`🎉 ${nm(cur)} 승리!`;setTimeout(()=>$('win').style.display='flex',300);return}
+ if(captured){state='throw';render();if(P[cur]==='c')setTimeout(aiStep,700);return}
+ if(pending.length){checkStuck()}else endTurn()}
+function endTurn(){pending=[];selRes=null;state='throw';cur=(cur+1)%NP;$('result').textContent='';nextTurnStart()}
+function humanMove(pos){if(P[cur]!=='h'||state!=='move'||anim||over)return;const r=curRes();if(r==null)return;if(!movable(cur,r).some(o=>o.pos===pos))return;applyMove(pos,selRes)}
+// ---- 컴퓨터 ----
+function evalMove(pl,pos,r){const grp=pos===-1?[pieces.find(p=>p.pl===pl&&p.pos===-1)]:groupAt(pl,pos);const s=sim(pos,grp[0].line,r);if(!s)return -1e9;let v=0;const n=grp.length;
+ if(s.fin)return 1000*n+200;
+ const before=pos===-1?REM[-1]+1:REM[pos],after=REM[s.pos];v+=(before-after)*10*n;
+ const en=pieces.filter(p=>p.pl!==pl&&p.pos===s.pos);if(en.length)v+=400+en.length*150+(30-REM[s.pos])*5;
+ if(groupAt(pl,s.pos).filter(p=>!grp.includes(p)).length)v+=40;
+ if([5,10,22].includes(s.pos))v+=35;
+ // 위험: 상대가 1~5칸 뒤에 있으면
+ let danger=0;for(const e of pieces){if(e.pl===pl||e.pos===99)continue;for(let k=1;k<=5;k++){const t=sim(e.pos,e.line,k);if(t&&!t.fin&&t.pos===s.pos){danger=Math.max(danger,[0,4,6,4,1,1][k]);break}}}v-=danger*14*n*(1+(30-after)/30);
+ // 원래 자리의 위험 해소
+ if(pos>=0){let d0=0;for(const e of pieces){if(e.pl===pl||e.pos===99)continue;for(let k=1;k<=5;k++){const t=sim(e.pos,e.line,k);if(t&&!t.fin&&t.pos===pos){d0=Math.max(d0,[0,4,6,4,1,1][k]);break}}}v+=d0*10*n}
+ if(pos===-1&&r<0)return -1e9;return v+Math.random()*3}
+function aiStep(){if(over||P[cur]!=='c'||anim)return;if(state==='throw'){doThrow();return}
+ let best=null;pending.forEach((r,ri)=>{for(const o of movable(cur,r)){const v=evalMove(cur,o.pos,r);if(!best||v>best.v)best={v,pos:o.pos,ri}}});if(!best){endTurn();return}
+ selRes=best.ri;render();showDest(best.pos);setTimeout(()=>applyMove(best.pos,best.ri),500)}
+$('throwBtn').onclick=doThrow;$('newPcBtn').onclick=()=>humanMove(-1);$('newPcBtn').onmouseenter=()=>showDest(-1);$('newPcBtn').onmouseleave=()=>showDest(null);
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||P[cur]!=='h'||state!=='move')return;selRes=+b.dataset.i;render()});
+$('newBtn').onclick=newGame;$('winBtn').onclick=newGame;['players','pieces','back'].forEach(id=>$(id).onchange=newGame);
+document.addEventListener('keydown',e=>{if(e.key===' '&&!$('throwBtn').disabled){e.preventDefault();doThrow()}});
+window.__yut={sim,REM,get state(){return state},get cur(){return cur},get over(){return over},get pieces(){return pieces},setAll(){P=P.map(()=>'c')},aiStep,newGame};
+newGame();
+}
+</script>
+</body>
+</html>
