@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://musicboxgameroom.github.io/sitemap.xml

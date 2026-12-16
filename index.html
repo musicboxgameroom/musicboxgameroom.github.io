@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>판판게임즈 | 설치 없이 바로 하는 무료 웹게임 · 틱톡 라이브 게임</title>
+<meta name="description" content="설치 없이 브라우저에서 바로 하는 무료 웹게임 모음. 점프·퀴즈 게임과 시청자 선물로 판이 바뀌는 틱톡 라이브 방송용 게임(틱파이니티 연동)을 직접 만들어 소개해요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="판판게임즈 | 설치 없이 바로 하는 무료 웹게임">
+<meta property="og:description" content="점프·퀴즈 게임과 틱톡 라이브 방송용 게임을 브라우저에서 바로 플레이하세요.">
+<meta property="og:url" content="https://musicboxgameroom.github.io/">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<!-- 구글 서치콘솔 소유확인 태그를 받으면 아래 줄의 주석을 풀고 코드를 넣으세요 -->
+<!-- <meta name="google-site-verification" content="여기에_코드"> -->
+<style>
+:root{--ink:#3a2a20;--sub:#8a6f5c;--bg:#fff6ec;--card:#fff;--coral:#ff5a63}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{max-width:1080px;margin:0 auto;padding:40px 20px 24px;display:flex;align-items:center;gap:18px}
+header img{width:72px;height:72px;border-radius:18px;box-shadow:0 5px 0 rgba(200,60,70,.25)}
+h1{font-size:clamp(28px,5vw,40px);font-weight:900;letter-spacing:-1px}
+h1 span{color:var(--coral)}
+header p{color:var(--sub)}
+main{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+h2{font-size:22px;margin:30px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 6px 0 rgba(58,42,32,.08);display:flex;flex-direction:column;gap:8px}
+.card .em{font-size:38px;line-height:1}
+.card h3{font-size:19px}
+.card p{font-size:14px;color:var(--sub);flex:1}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;color:#fff;border-radius:99px;padding:2px 10px}
+.btns{display:flex;gap:8px;margin-top:6px}
+.btns a{flex:1;text-align:center;text-decoration:none;font-weight:700;font-size:14px;border-radius:12px;padding:9px 0}
+.play{background:var(--coral);color:#fff}
+.read{background:#f3e6d4;color:var(--ink)}
+footer{text-align:center;color:var(--sub);font-size:13px;padding:30px 20px 40px}
+footer a{color:var(--sub)}
+</style>
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="판판게임즈 로고">
+  <div><h1>판판<span>게임즈</span></h1><p>설치 없이 바로 하는 무료 웹게임 · 틱톡 라이브 방송용 게임</p></div>
+</header>
+<main>
+  <h2>바로 플레이</h2>
+  <div class="grid" id="play"></div>
+  <h2>틱톡 라이브 게임</h2>
+  <div class="grid" id="live"></div>
+</main>
+<footer>
+  게임 설명과 방송 연결 방법은 <a id="blogLink" href="#">판판게임즈 블로그</a>에 있어요.
+</footer>
+<script>
+/* ====== 여기만 고치면 돼요 ======
+   blog: 티스토리 블로그 주소
+   games[].blog: 그 게임 설명 글 주소 (아직 없으면 '' 그대로 두면 버튼이 숨겨져요)
+   games[].on: false 로 바꾸면 그 게임 카드가 사이트에서 숨겨져요 */
+const blog = 'https://panpangames.tistory.com';
+const games = [
+  {slug:'quiz-race',       em:'🏁', name:'정답 레이스',         desc:'문제를 맞힐 때마다 달려가는 산수·구구단·단어 퀴즈 레이스', type:'play', blog:'', on:true},
+  {slug:'frog-jump',       em:'🐸', name:'개구리 소녀 점프',    desc:'그림책 4개 월드, 8개 스테이지를 넘는 점프 게임', type:'play', blog:'', on:true},
+  {slug:'bbojjak-kitchen', em:'🍰', name:'뽀짝 키친 LIVE',      desc:'선물로 주문이 들어오는 귀여운 요리 게임', type:'live', blog:'', on:true},
+  {slug:'mining-live',     em:'⛏️', name:'광산 캐기 LIVE',      desc:'구리·철·다이아를 캐서 목표 점수를 채우는 광산 게임', type:'live', blog:'', on:true},
+  {slug:'diet-run-live',   em:'🏃', name:'다이어트 달리기 LIVE', desc:'선물로 살찌고 빠지는 장애물 달리기', type:'live', blog:'', on:true},
+  {slug:'quiz-race-live',  em:'❓', name:'정답 레이스 라이브',  desc:'댓글로 맞히는 시청자 팀 대결 퀴즈', type:'live', blog:'', on:true},
+  {slug:'cat-mouse-live',  em:'🐱', name:'냥이 쥐잡기 LIVE',    desc:'3D 공원에서 쥐를 잡는 고양이 게임 (테스트 버전)', type:'live', blog:'', on:true},
+];
+/* ================================ */
+document.getElementById('blogLink').href = blog;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for (const g of games) {
+  if (!g.on) continue;
+  const el = document.createElement('article');
+  el.className = 'card';
+  el.innerHTML = `<div class="em">${g.em}</div>
+    <span class="tag" style="background:${g.type==='live'?'#ff6b5b':'#5ad1b5'}">${g.type==='live'?'틱톡 LIVE':'바로 플레이'}</span>
+    <h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p>
+    <div class="btns"><a class="play" href="games/${g.slug}/">▶ 플레이</a>${g.blog?`<a class="read" href="${esc(g.blog)}">설명 보기</a>`:''}</div>`;
+  document.getElementById(g.type).appendChild(el);
+}
+</script>
+</body>
+</html>

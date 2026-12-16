@@ -1,0 +1,3 @@
+이 폴더에 "냥이 쥐잡기 LIVE" 게임 HTML 파일을 넣고, 파일 이름을 index.html 로 바꿔 주세요.
+그러면 https://musicboxgameroom.github.io/games/cat-mouse-live/ 주소로 열려요.
+이 안내 파일은 지워도 돼요.
