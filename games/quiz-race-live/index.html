@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정답 레이스 라이브 | 댓글로 맞히는 틱톡 라이브 퀴즈 팀 대결 게임</title>
+<meta name="description" content="시청자가 댓글로 레드팀과 블루팀을 고르고, 퀴즈 정답을 먼저 맞힌 팀이 앞으로 달리는 틱톡 라이브용 퀴즈 게임이에요. 상식·넌센스·초성·속담 등 9가지 장르가 있고 선물을 보내면 한 번에 여러 칸 전진해요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/quiz-race-live/">
+<meta property="og:title" content="정답 레이스 라이브 | 틱톡 라이브 퀴즈 팀 대결">
+<meta property="og:description" content="댓글로 맞히는 시청자 팀 대결 퀴즈. 설치 없이 크롬에서 바로!">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: 라이브 방송 진행자처럼 크고 짧고 신나는 말
+IDEA: 밤 운동장 팀 계주 — 조명 아래 붉은 팀과 파란 팀 레인
+PICTURE: 문제판 + 두 팀 레인이 세로 방송 화면을 꽉 채움
+COLOUR and TYPE: 밤 잔디 #0f2a1c, 트랙 붉은색, 팀 코랄/블루, 깃발 노랑 / Jua 전부 크게
+LAYOUT: 세로 9:16 우선 — 위 문제, 가운데 트랙, 아래 MVP와 참가 방법
+*/
+:root{--bg:#0d2418;--field:#164a2c;--track:#b8452f;--ink:#fff;--sub:#cfe3d5;--flag:#ffd23f;--t0:#ff5a5f;--t1:#3d8bff;--card:#ffffff;--cardink:#1b2420}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:radial-gradient(ellipse at 50% -10%,#2f6b45 0,var(--bg) 60%);color:var(--ink);font:16px/1.4 "Gowun Dodum",system-ui,sans-serif;overflow:hidden}
+.jua,h1,h2{font-family:Jua,sans-serif;font-weight:400;margin:0;line-height:1.1}
+#stage{height:100vh;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:1.6vh;padding:2vh 3vw}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h1{font-size:clamp(22px,min(4.6vh,7vw),44px);white-space:nowrap;color:var(--flag);text-shadow:0 3px 0 #0006}
+.chip{font-family:Jua;background:#0005;border:2px solid #fff3;border-radius:99px;padding:4px 14px;font-size:clamp(15px,2.4vh,22px);white-space:nowrap}
+.qcard{background:var(--card);color:var(--cardink);border-radius:22px;padding:2.2vh 18px 1.6vh;text-align:center;box-shadow:0 8px 0 #0004;position:relative}
+.qno{font-family:Jua;color:var(--track);font-size:clamp(14px,2.2vh,20px)}
+.q{font-family:Jua;font-size:clamp(30px,6.6vh,64px);line-height:1.15;word-break:keep-all;margin:.6vh 0}
+.opts{font-family:Jua;font-size:clamp(20px,3.6vh,34px);color:#555;letter-spacing:.06em}
+.bar{height:10px;background:#e7ece8;border-radius:9px;overflow:hidden;margin-top:1.2vh}
+.bar i{display:block;height:100%;background:var(--flag);width:100%;transition:width .25s linear}
+.hit{min-height:5.2vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;font-family:Jua;font-size:clamp(20px,3.8vh,36px);text-shadow:0 3px 0 #0007}
+.hit b{color:var(--flag);font-weight:400}
+.track{background:var(--field);border-radius:20px;padding:1.4vh 10px;box-shadow:inset 0 -6px 0 #0003}
+.lane{position:relative;height:13vh;min-height:84px;background:var(--track);border-top:3px solid #fff}
+.lane:last-child{border-bottom:3px solid #fff}
+.lane .nm{position:absolute;left:8px;top:6px;font-family:Jua;font-size:clamp(16px,2.6vh,24px);padding:1px 12px;border-radius:10px;z-index:2;color:#fff}
+.lane .cnt{position:absolute;right:30px;top:6px;font-size:clamp(13px,1.9vh,17px);background:#0006;padding:0 9px;border-radius:9px;z-index:2}
+.lane .finish{position:absolute;right:0;top:0;bottom:0;width:22px;background:repeating-conic-gradient(#fff 0 25%,#222 0 50%) 0 0/11px 11px}
+.runner{position:absolute;bottom:3px;left:calc((100% - 30px - 11vh) * var(--p,0));width:11vh;height:11vh;min-width:70px;min-height:70px;transition:left .5s cubic-bezier(.3,1.4,.6,1);z-index:3}
+.runner svg{width:100%;height:100%;filter:drop-shadow(0 5px 0 #0005)}
+.runner.go svg{animation:bob .5s}
+.runner.frozen svg{filter:drop-shadow(0 0 10px #9ee7ff) grayscale(.6) brightness(1.2)}
+.runner .pos{position:absolute;top:-4px;right:-10px;background:var(--flag);color:#222;font-family:Jua;font-size:clamp(13px,2vh,18px);border-radius:9px;padding:0 7px}
+@keyframes bob{40%{transform:translateY(-16px) rotate(-6deg)}}
+.mvp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mvp div{background:#0004;border-radius:14px;padding:1vh 12px;border-top:4px solid}
+.mvp h2{font-size:clamp(15px,2.3vh,20px);margin-bottom:4px}
+.mvp ol{margin:0;padding-left:1.3em;font-size:clamp(14px,2vh,18px)}
+.mvp li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.how{margin-top:auto;background:var(--flag);color:#222;border-radius:16px;padding:1.2vh 14px;text-align:center;font-family:Jua;font-size:clamp(16px,2.6vh,24px)}
+.how small{display:block;font-family:"Gowun Dodum";font-size:clamp(12px,1.7vh,15px)}
+#alerts{position:fixed;left:0;right:0;bottom:24vh;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:15}
+.alert{font-family:Jua;font-size:clamp(16px,2.8vh,26px);background:#000b;border:3px solid var(--flag);border-radius:18px;padding:8px 20px;animation:pop 2.6s forwards;text-align:center;max-width:90vw}
+@keyframes pop{0%{transform:scale(.4);opacity:0}12%{transform:scale(1.08);opacity:1}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+#win{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:18;text-align:center}
+#win.on{display:grid}
+#win .w svg{width:28vh;height:28vh;animation:bob 1s infinite}
+#win h2{font-size:clamp(40px,9vh,90px);color:var(--flag)}
+#win p{font-family:Jua;font-size:clamp(18px,3vh,28px);margin:6px 0}
+/* 설정 */
+#gear{position:fixed;right:10px;bottom:10px;z-index:30;width:46px;height:46px;border-radius:50%;border:0;background:#0007;color:#fff;font-size:22px;cursor:pointer;opacity:.35}
+#gear:hover{opacity:1}
+#panel{position:fixed;inset:0;background:#000a;display:none;z-index:25;overflow:auto;padding:20px}
+#panel.on{display:block}
+.pbox{max-width:620px;margin:0 auto;background:#fff;color:#1b2420;border-radius:18px;padding:20px}
+.pbox h2{font-size:26px;margin-bottom:6px}.pbox h3{font-family:Jua;font-weight:400;font-size:19px;margin:18px 0 6px;color:var(--track)}
+.pbox label{display:block;font-size:14px;margin:8px 0 3px;font-weight:700}
+.pbox input,.pbox select{width:100%;font:inherit;font-size:16px;padding:9px 12px;border:2px solid #d9e2dc;border-radius:10px}
+.pbox .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pbox .checks{display:flex;flex-wrap:wrap;gap:8px}
+.pbox .checks label{display:flex;align-items:center;gap:6px;border:2px solid #d9e2dc;border-radius:10px;padding:6px 10px;margin:0;font-weight:400}
+.pbox .checks input{width:auto}
+.pbox button{font:inherit;font-family:Jua;font-size:18px;border:0;border-radius:12px;padding:10px 16px;cursor:pointer;background:var(--track);color:#fff;min-height:44px}
+.pbox button.alt{background:#1f6b3d}.pbox button.gray{background:#5b6660}
+.pbox .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.pbox .note{font-size:13px;color:#5b6660;margin:6px 0 0}
+#status{font-weight:700}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+ <div class="top"><h1>정답 레이스 라이브</h1><span class="chip" id="genreChip">준비 중</span></div>
+ <div class="qcard"><div class="qno" id="qno">설정(⚙)에서 연결하거나 테스트를 시작하세요</div><div class="q" id="qText">팀을 골라주세요!</div><div class="opts" id="qOpts"></div><div class="bar"><i id="timeBar"></i></div></div>
+ <div class="hit" id="hit"></div>
+ <div class="track" id="track"></div>
+ <div class="mvp" id="mvp"></div>
+ <div class="how">댓글 1 또는 2 → 팀 선택 · 정답을 댓글로!<small>선물을 보내면 우리 팀이 더 빨리 달려요</small></div>
+</div>
+<div id="alerts"></div>
+<div id="win"><div class="w" id="winBox"></div></div>
+<button id="gear" title="설정">⚙</button>
+
+<div id="panel"><div class="pbox">
+ <h2>방송 설정</h2>
+ <p class="note">이 창은 방송 화면에 나오지 않게 설정만 하고 닫아주세요. 키보드 S 키로도 열고 닫을 수 있어요.</p>
+ <h3>1. 틱톡 연결</h3>
+ <label for="src">연결 방식</label>
+ <select id="src"><option value="tiktools">tik.tools (API 키 필요)</option><option value="tikfinity">TikFinity (PC에서 실행 중일 때)</option></select>
+ <div id="ttBox"><label for="ttUser">틱톡 아이디 (@ 빼고)</label><input id="ttUser" autocomplete="off"><label for="ttKey">tik.tools API 키</label><input id="ttKey" autocomplete="off" type="password"></div>
+ <div id="tfBox"><label for="tfPort">TikFinity 웹소켓 포트</label><input id="tfPort" inputmode="numeric" value="21213"></div>
+ <div class="btns"><button id="connBtn">연결하기</button><button class="gray" id="discBtn">연결 끊기</button></div>
+ <p class="note">상태: <span id="status">연결 안 됨</span></p>
+ <h3>2. 게임</h3>
+ <label>문제 장르 (여러 개 고르면 섞어서 나와요)</label>
+ <div class="checks" id="genreChecks"></div>
+ <div class="row"><div><label for="goal">결승까지 칸 수</label><input id="goal" inputmode="numeric"></div><div><label for="qtime">문제당 제한시간(초)</label><input id="qtime" inputmode="numeric"></div><div><label for="auto">우승 후 다음 판(초)</label><input id="auto" inputmode="numeric"></div></div>
+ <div class="row"><div><label for="t0nm">1팀 이름</label><input id="t0nm" maxlength="8"></div><div><label for="t0ch">1팀 캐릭터</label><select id="t0ch"></select></div><div></div></div>
+ <div class="row"><div><label for="t1nm">2팀 이름</label><input id="t1nm" maxlength="8"></div><div><label for="t1ch">2팀 캐릭터</label><select id="t1ch"></select></div><div></div></div>
+ <h3>3. 선물 효과 (다이아 기준)</h3>
+ <div class="row"><div><label for="g1">작은 선물 (1다이아~)</label><input id="g1" inputmode="numeric"></div><div><label for="g2min">중간 선물 기준</label><input id="g2min" inputmode="numeric"></div><div><label for="g2">중간 선물 전진 칸</label><input id="g2" inputmode="numeric"></div></div>
+ <div class="row"><div><label for="g3min">큰 선물 기준</label><input id="g3min" inputmode="numeric"></div><div><label for="g3">큰 선물 전진 칸</label><input id="g3" inputmode="numeric"></div><div><label for="frz">큰 선물: 상대팀 멈춤(초)</label><input id="frz" inputmode="numeric"></div></div>
+ <p class="note">예) 기본값: 1다이아 이상 1칸, 10다이아 이상 3칸, 100다이아 이상 5칸 + 상대팀 5초 멈춤. 같은 선물을 여러 개 보내면 개수만큼 다이아가 합쳐져요.</p>
+ <div class="btns"><button class="alt" id="saveBtn">저장하고 새 판 시작</button><button class="gray" id="resetTeams">팀 초기화</button></div>
+ <h3>4. 테스트 (가짜 시청자)</h3>
+ <div class="btns"><button class="alt" id="botBtn">가짜 시청자 켜기</button><button class="gray" id="fakeSmall">가짜 장미 (1다이아)</button><button class="gray" id="fakeBig">가짜 큰 선물 (100다이아)</button></div>
+ <div class="btns"><button id="closeBtn">닫기</button></div>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const CHARS=[
+ {id:"rabbit",nm:"토끼",c:"#f7f1ea",a:"#f6a9bd",e:"long"},{id:"cat",nm:"고양이",c:"#f59e42",a:"#fff1dc",e:"tri"},
+ {id:"bear",nm:"곰",c:"#9b6b43",a:"#ecd0ad",e:"round"},{id:"penguin",nm:"펭귄",c:"#2b3440",a:"#ffffff",e:"none",b:1},
+ {id:"frog",nm:"개구리",c:"#5cbf5a",a:"#dff7cf",e:"eyes"},{id:"chick",nm:"병아리",c:"#ffd43b",a:"#fff0a0",e:"tuft",b:1}];
+function charSvg(id){
+ const c=CHARS.find(x=>x.id===id)||CHARS[0];let ears="",eyes=`<circle cx="25" cy="33" r="3.2" fill="#222"/><circle cx="39" cy="33" r="3.2" fill="#222"/><circle cx="26" cy="32" r="1" fill="#fff"/><circle cx="40" cy="32" r="1" fill="#fff"/>`;
+ if(c.e==="long")ears=`<ellipse cx="24" cy="12" rx="5.5" ry="13" fill="${c.c}" stroke="#0002"/><ellipse cx="40" cy="12" rx="5.5" ry="13" fill="${c.c}" stroke="#0002"/><ellipse cx="24" cy="13" rx="2.5" ry="9" fill="${c.a}"/><ellipse cx="40" cy="13" rx="2.5" ry="9" fill="${c.a}"/>`;
+ if(c.e==="tri")ears=`<polygon points="14,26 18,6 30,18" fill="${c.c}"/><polygon points="50,26 46,6 34,18" fill="${c.c}"/><polygon points="18,20 19.5,11 25,17" fill="#ffc6a8"/><polygon points="46,20 44.5,11 39,17" fill="#ffc6a8"/>`;
+ if(c.e==="round")ears=`<circle cx="16" cy="20" r="7.5" fill="${c.c}"/><circle cx="48" cy="20" r="7.5" fill="${c.c}"/><circle cx="16" cy="20" r="3.5" fill="${c.a}"/><circle cx="48" cy="20" r="3.5" fill="${c.a}"/>`;
+ if(c.e==="tuft")ears=`<path d="M30 16 Q28 6 33 9 Q34 4 37 10" stroke="#e0a800" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+ if(c.e==="eyes"){ears=`<circle cx="22" cy="19" r="8" fill="${c.c}"/><circle cx="42" cy="19" r="8" fill="${c.c}"/><circle cx="22" cy="18" r="5" fill="#fff"/><circle cx="42" cy="18" r="5" fill="#fff"/>`;eyes=`<circle cx="23" cy="18" r="2.6" fill="#222"/><circle cx="41" cy="18" r="2.6" fill="#222"/>`}
+ const mouth=c.b?`<polygon points="28.5,38 35.5,38 32,43" fill="#ff9f1c"/>`:`<path d="M28.5 39 Q32 42 35.5 39" stroke="#222" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+ const leg=c.e==="eyes"?c.c:"#5a4636";
+ return `<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="50" width="7" height="11" rx="3.5" fill="${leg}"/><rect x="35" y="50" width="7" height="11" rx="3.5" fill="${leg}"/>${ears}<circle cx="32" cy="36" r="19" fill="${c.c}" stroke="#0002"/><ellipse cx="32" cy="44" rx="11" ry="8.5" fill="${c.a}"/>${eyes}<circle cx="20" cy="39" r="3" fill="#ff8fa3" opacity=".6"/><circle cx="44" cy="39" r="3" fill="#ff8fa3" opacity=".6"/>${mouth}</svg>`;
+}
+
+/* ---------- 문제 ---------- */
+const WCAT={"과일": ["사과", "포도", "딸기", "수박", "참외", "복숭아", "바나나", "오렌지", "레몬", "키위", "망고", "체리", "자두", "석류", "파인애플", "블루베리", "멜론", "앵두", "대추", "매실", "유자", "코코넛", "살구", "무화과", "귤", "감", "배"], "채소": ["당근", "감자", "고구마", "양파", "마늘", "오이", "호박", "배추", "상추", "시금치", "브로콜리", "옥수수", "토마토", "가지", "고추", "버섯", "대파", "양배추", "콩나물", "피망", "생강", "부추", "연근", "우엉"], "동물": ["강아지", "고양이", "호랑이", "사자", "코끼리", "기린", "원숭이", "토끼", "거북이", "하마", "얼룩말", "캥거루", "판다", "펭귄", "여우", "늑대", "다람쥐", "고슴도치", "코알라", "낙타", "돼지", "염소", "오리", "독수리", "부엉이", "앵무새", "돌고래", "고래", "상어", "문어", "오징어", "개구리", "악어", "공룡", "너구리", "수달", "사슴", "두더지"], "음식": ["김치", "라면", "비빔밥", "떡볶이", "김밥", "불고기", "냉면", "짜장면", "짬뽕", "탕수육", "삼겹살", "된장찌개", "김치찌개", "순대", "어묵", "만두", "떡국", "잡채", "갈비", "피자", "햄버거", "치킨", "스파게티", "샌드위치", "돈가스", "카레", "초밥", "우동", "붕어빵", "호떡", "팥빙수", "아이스크림", "케이크", "도넛"], "직업": ["의사", "간호사", "선생님", "경찰관", "소방관", "요리사", "가수", "배우", "화가", "작가", "기자", "군인", "농부", "어부", "미용사", "약사", "변호사", "판사", "과학자", "우주비행사", "조종사", "목수", "제빵사", "사진작가", "수의사", "건축가", "프로그래머", "아나운서", "택배기사"], "탈것": ["자동차", "버스", "기차", "지하철", "비행기", "헬리콥터", "자전거", "오토바이", "잠수함", "트럭", "택시", "구급차", "소방차", "경찰차", "유모차", "열기구", "로켓", "킥보드", "케이블카"], "물건": ["연필", "지우개", "공책", "필통", "가방", "칠판", "책상", "의자", "시계", "우산", "안경", "거울", "냉장고", "세탁기", "텔레비전", "컴퓨터", "휴대폰", "선풍기", "에어컨", "청소기", "숟가락", "젓가락", "냄비", "베개", "이불", "칫솔", "치약", "수건", "비누", "열쇠"], "운동": ["축구", "야구", "농구", "배구", "수영", "탁구", "테니스", "배드민턴", "골프", "태권도", "유도", "씨름", "스키", "스케이트", "마라톤", "볼링", "양궁", "펜싱", "복싱", "줄넘기"], "장소": ["바다", "하늘", "구름", "무지개", "태양", "호수", "폭포", "사막", "화산", "학교", "병원", "도서관", "놀이터", "운동장", "시장", "공원", "박물관", "동물원", "수영장", "미술관", "우체국", "소방서", "경찰서", "은행", "영화관"]};
+const WORDS=[...new Set(Object.values(WCAT).flat().filter(w=>w.length>=2))];
+const SYL=[...new Set(WORDS.join(""))];
+const BANK={quiz:[["대한민국의 수도는?", "서울"], ["태양계에서 가장 큰 행성은?", "목성"], ["물의 화학식은?", "h2o"], ["한글을 만든 조선의 왕은?", "세종대왕", "세종"], ["일주일은 며칠?", "7", "7일", "칠일"], ["지구에서 가장 넓은 바다는?", "태평양"], ["우리나라의 나라꽃은?", "무궁화"], ["1년은 몇 개월?", "12", "12개월"], ["무지개는 몇 가지 색?", "7", "7가지", "일곱"], ["남한에서 가장 높은 산은?", "한라산"], ["축구 한 팀의 경기 선수 수는?", "11", "11명"], ["올림픽 오륜기의 고리 개수는?", "5", "5개", "다섯"], ["우리나라 화폐 단위는?", "원"], ["개구리의 어릴 때 이름은?", "올챙이"], ["곤충의 다리는 몇 개?", "6", "6개", "여섯"], ["거미의 다리는 몇 개?", "8", "8개", "여덟"], ["피아노 건반은 몇 개?", "88", "88개"], ["일본의 수도는?", "도쿄", "동경"], ["가장 작은 소수는?", "2"], ["1시간은 몇 분?", "60", "60분"], ["물이 끓는 온도는 섭씨 몇 도?", "100", "100도"], ["온몸으로 피를 보내는 기관은?", "심장"], ["신사임당이 그려진 지폐는?", "오만원", "5만원", "50000원", "50000"], ["음력 8월 15일 명절은?", "추석", "한가위"], ["설날에 먹는 대표 음식은?", "떡국"], ["판다가 주로 먹는 식물은?", "대나무"], ["사막의 배라고 불리는 동물은?", "낙타"], ["세계에서 가장 큰 대륙은?", "아시아"], ["얼음이 녹으면 무엇이 될까?", "물"], ["성인의 뼈는 몇 개?", "206", "206개"], ["사람의 영구치는 최대 몇 개?", "32", "32개"], ["몸속에서 가장 큰 장기는?", "간"], ["ABO식 혈액형은 몇 가지?", "4", "4가지", "네가지"], ["태양계 행성은 몇 개?", "8", "8개", "여덟"], ["태양에서 가장 가까운 행성은?", "수성"], ["붉은 행성이라고 불리는 행성은?", "화성"], ["큰 고리로 유명한 행성은?", "토성"], ["지구 주위를 도는 위성은?", "달"], ["세계에서 가장 높은 산은?", "에베레스트", "에베레스트산"], ["면적이 가장 넓은 나라는?", "러시아"], ["세계에서 가장 작은 나라는?", "바티칸", "바티칸시국"], ["크리스마스는 몇 월 며칠?", "12월25일", "1225"], ["한글날은 몇 월 며칠?", "10월9일", "109"], ["어린이날은 몇 월 며칠?", "5월5일", "55"], ["현충일은 몇 월 며칠?", "6월6일", "66"], ["개천절은 몇 월 며칠?", "10월3일", "103"], ["삼일절은 몇 월 며칠?", "3월1일", "31"], ["물이 어는 온도는 섭씨 몇 도?", "0", "0도"], ["식물이 햇빛으로 양분을 만드는 일은?", "광합성"], ["공기 중에 가장 많은 기체는?", "질소"], ["우리가 숨 쉴 때 꼭 필요한 기체는?", "산소"], ["식물이 광합성할 때 흡수하는 기체는?", "이산화탄소"], ["소금의 화학 이름은?", "염화나트륨"], ["빨강과 노랑 물감을 섞으면?", "주황", "주황색"], ["파랑과 노랑 물감을 섞으면?", "초록", "초록색", "녹색"], ["빨강과 파랑 물감을 섞으면?", "보라", "보라색"], ["삼각형 세 각의 합은 몇 도?", "180", "180도"], ["육각형의 변은 몇 개?", "6", "6개", "여섯"], ["1kg은 몇 g?", "1000", "1000g"], ["1m는 몇 cm?", "100", "100cm"], ["1km는 몇 m?", "1000", "1000m"], ["하루는 몇 시간?", "24", "24시간"], ["1분은 몇 초?", "60", "60초"], ["윤년의 2월은 며칠까지?", "29", "29일"], ["꿀벌이 모아서 만드는 달콤한 것은?", "꿀"], ["누에고치에서 뽑은 실로 짠 천은?", "비단", "명주"], ["펭귄이 많이 사는 얼음 대륙은?", "남극", "남극대륙"], ["북극에 사는 흰 곰은?", "북극곰"], ["캥거루가 사는 나라는?", "호주", "오스트레일리아"], ["코알라가 먹는 나뭇잎은?", "유칼립투스"], ["세계에서 가장 큰 동물은?", "대왕고래", "흰긴수염고래"], ["육지에서 가장 빠른 동물은?", "치타"], ["목이 가장 긴 동물은?", "기린"], ["세계에서 가장 큰 새는?", "타조"], ["오징어의 다리는 몇 개?", "10", "10개", "열"], ["문어의 다리는 몇 개?", "8", "8개", "여덟"], ["곤충의 몸은 몇 부분?", "3", "3부분", "세부분"], ["애벌레가 번데기를 거쳐 되는 곤충은?", "나비"], ["하계 올림픽은 몇 년마다 열릴까?", "4", "4년"], ["태권도의 종주국은?", "대한민국", "한국"], ["축구에서 손을 쓸 수 있는 선수는?", "골키퍼"], ["농구 한 팀의 경기 선수 수는?", "5", "5명"], ["야구 한 팀의 수비 선수 수는?", "9", "9명"], ["배구(6인제) 한 팀의 선수 수는?", "6", "6명"], ["마라톤 거리는 몇 km?", "42.195", "42.195km"], ["체스판은 몇 칸?", "64", "64칸"], ["주사위에서 마주 보는 두 면의 합은?", "7"], ["주사위의 면은 몇 개?", "6", "6개"], ["조커를 뺀 트럼프 카드는 몇 장?", "52", "52장"], ["바둑판 가로줄은 몇 줄?", "19", "19줄"], ["피자가 처음 시작된 나라는?", "이탈리아"], ["초밥의 나라는?", "일본"], ["에펠탑이 있는 도시는?", "파리"], ["자유의 여신상이 있는 도시는?", "뉴욕"], ["피라미드로 유명한 나라는?", "이집트"], ["만리장성이 있는 나라는?", "중국"], ["콜로세움이 있는 도시는?", "로마"], ["빅벤이 있는 도시는?", "런던"], ["오페라하우스가 있는 호주 도시는?", "시드니"], ["타지마할이 있는 나라는?", "인도"], ["N서울타워가 있는 산은?", "남산"], ["제주도의 돌 할아버지 석상 이름은?", "돌하르방"], ["우리나라에서 가장 큰 섬은?", "제주도"], ["우리나라에서 가장 긴 강은?", "낙동강"], ["우리나라 동쪽 끝 섬은?", "독도"], ["우리나라 국기의 이름은?", "태극기"], ["애국가는 몇 절까지 있을까?", "4", "4절"], ["우리나라 국제전화 국가번호는?", "82"], ["경찰 신고 전화번호는?", "112"], ["화재·구급 신고 전화번호는?", "119"], ["한글 기본 자음은 몇 개?", "14", "14개"], ["한글 기본 모음은 몇 개?", "10", "10개"], ["영어 알파벳은 몇 글자?", "26", "26개", "26자"], ["해가 뜨는 방향은?", "동", "동쪽"], ["해가 지는 방향은?", "서", "서쪽"], ["피아노의 흰 건반은 몇 개?", "52", "52개"], ["세종대왕 동상이 있는 서울 광장은?", "광화문광장", "광화문"], ["컴퓨터의 두뇌 역할을 하는 부품은?", "cpu", "씨피유", "중앙처리장치"], ["상대성 이론을 만든 과학자는?", "아인슈타인"], ["사과가 떨어지는 걸 보고 만유인력을 생각한 과학자는?", "뉴턴"], ["지동설을 주장한 폴란드 천문학자는?", "코페르니쿠스"], ["모나리자를 그린 화가는?", "다빈치", "레오나르도다빈치"], ["해바라기 그림으로 유명한 네덜란드 화가는?", "고흐", "반고흐", "빈센트반고흐"], ["운명 교향곡을 작곡한 음악가는?", "베토벤"], ["어린 왕자를 쓴 작가는?", "생텍쥐페리"], ["로미오와 줄리엣을 쓴 작가는?", "셰익스피어"], ["백설공주와 함께 사는 일곱 명은?", "난쟁이", "일곱난쟁이"], ["피노키오가 거짓말하면 길어지는 것은?", "코"], ["신데렐라가 무도회에서 잃어버린 것은?", "유리구두", "구두"], ["흥부에게 박씨를 물어다 준 새는?", "제비"], ["토끼와 거북이 경주에서 이긴 동물은?", "거북이", "거북"], ["해님 달님에서 오누이를 쫓아온 동물은?", "호랑이"], ["선녀와 나무꾼에서 선녀가 하늘로 돌아갈 때 입은 옷은?", "날개옷"], ["별주부전에서 토끼를 용궁에 데려간 동물은?", "자라"], ["춘향전의 남자 주인공은?", "이몽룡"], ["가장 단단한 광물은?", "다이아몬드"], ["금의 원소 기호는?", "au"], ["산소의 원소 기호는?", "o"], ["수소의 원소 기호는?", "h"], ["둥글게 꽉 찬 달을 뭐라고 할까?", "보름달"], ["단풍이 드는 계절은?", "가을"], ["벚꽃이 피는 계절은?", "봄"], ["낮이 가장 긴 절기는?", "하지"], ["밤이 가장 긴 절기는?", "동지"], ["동지에 먹는 음식은?", "팥죽"], ["정월대보름에 깨물어 먹는 견과류는?", "부럼"], ["추석에 먹는 반달 모양 떡은?", "송편"], ["생일에 먹는 국은?", "미역국"], ["우리나라 전통 옷은?", "한복"], ["우리나라 전통 집은?", "한옥"], ["사물놀이에 쓰는 악기는 몇 가지?", "4", "4가지", "네가지"], ["전통 가야금의 줄은 몇 개?", "12", "12줄", "12개"], ["10원 동전에 새겨진 탑은?", "다보탑"], ["100원 동전에 새겨진 인물은?", "이순신"], ["인천국제공항이 있는 섬은?", "영종도"], ["우리나라 최초의 우주인은?", "이소연"], ["노벨평화상을 받은 한국 대통령은?", "김대중"], ["2024년 노벨문학상을 받은 한국 작가는?", "한강"], ["사람 심장의 방은 몇 개?", "4", "4개"], ["사람의 다섯 가지 감각을 뭐라고 할까?", "오감"], ["코로 냄새를 맡는 감각은?", "후각"], ["혀로 맛을 느끼는 감각은?", "미각"], ["소리를 듣는 기관은?", "귀"], ["피를 빨갛게 보이게 하는 혈액 세포는?", "적혈구"], ["북극성이 있는 방향은?", "북", "북쪽"], ["지구가 스스로 한 바퀴 도는 데 걸리는 시간은?", "하루", "24시간", "1일"], ["비가 그친 뒤 하늘에 뜨는 일곱 색깔 띠는?", "무지개"], ["번개가 친 뒤 들리는 큰 소리는?", "천둥"], ["물이 수증기로 바뀌는 현상은?", "증발", "기화"], ["자석의 두 극은 N극과 무엇?", "s극", "s"], ["세계에서 가장 넓은 사막(극지방 제외)은?", "사하라", "사하라사막"], ["날개가 있지만 날지 못하는 남극 새는?", "펭귄"], ["엄마 배 주머니에 새끼를 키우는 동물은?", "캥거루"], ["겨울에 남쪽으로 날아갔다 봄에 오는 새는?", "제비"], ["밤에 활동하고 고개를 크게 돌리는 새는?", "부엉이", "올빼미"], ["꿀벌의 집 칸 모양은?", "육각형"], ["거미가 먹이를 잡으려고 치는 것은?", "거미줄"], ["바다에 사는 포유류로 초음파를 쓰는 동물은?", "돌고래"], ["물속에서 아가미로 숨 쉬는 동물은?", "물고기", "어류"], ["알을 낳는 포유류는?", "오리너구리"], ["소의 위는 몇 개?", "4", "4개"], ["닭이 낳는 것은?", "달걀", "계란", "알"]],
+nonsense:[["세상에서 가장 뜨거운 바다는?", "열바다"], ["왕이 넘어지면?", "킹콩"], ["소가 웃으면?", "우하하"], ["세상에서 가장 쉬운 숫자는?", "190000", "십구만"], ["오리가 얼면?", "언덕"], ["바나나가 웃으면?", "바나나킥"], ["개가 사람을 가르치면?", "개인지도"], ["딸기가 직장을 잃으면?", "딸기시럽"], ["아몬드가 죽으면?", "다이아몬드"], ["세상에서 가장 빠른 닭은?", "후다닥"], ["물고기의 반대말은?", "불고기"], ["차가 놀라면?", "카놀라", "카놀라유"], ["할아버지가 좋아하는 돈은?", "할머니"], ["세상에서 가장 큰 코는?", "멕시코"], ["가장 비싼 새는?", "백조"], ["왕이 궁에 들어가기 싫을 때 하는 말은?", "궁시렁", "궁시렁궁시렁"], ["세상에서 가장 착한 사자는?", "자원봉사자"], ["미소의 반대말은?", "당기소"], ["신발이 화나면?", "신발끈"], ["경찰서의 반대말은?", "경찰앉아"], ["사과가 웃으면?", "풋사과"], ["세상에서 가장 지루한 중학교는?", "로딩중"], ["칼이 정색하면?", "검정색"], ["세상에서 가장 추운 바다는?", "썰렁해"], ["진짜 새의 이름은?", "참새"], ["이상한 사람이 많이 가는 곳은?", "치과"], ["반성문을 영어로 하면?", "글로벌"], ["쥐가 네 마리 모이면?", "쥐포"], ["새우가 주인공인 드라마는?", "대하드라마"], ["토끼가 쓰는 빗은?", "래빗"], ["개 중에 가장 아름다운 개는?", "무지개"], ["세상에서 가장 빠른 새는?", "눈깜짝할새"], ["소금의 유통기한은?", "천일", "천일염"], ["문제가 가장 많은 종이는?", "시험지"], ["세상에서 가장 가난한 왕은?", "최저임금"], ["세상에서 가장 억울한 도형은?", "원통"], ["아무리 먹어도 배부르지 않은 것은?", "나이"], ["세상에서 가장 뜨거운 과일은?", "천도복숭아"], ["왕이 헤어질 때 하는 말은?", "바이킹"], ["고기 먹을 때 따라오는 개는?", "이쑤시개"], ["감이 아프면?", "감기"], ["나이가 가장 많은 감은?", "영감"], ["붉은 길에 동전 하나가 떨어져 있으면?", "홍길동전"], ["오리를 생으로 먹으면?", "회오리"], ["노인이 가장 좋아하는 폭포는?", "나이아가라", "나이아가라폭포"], ["맥주가 죽기 전에 남긴 말은?", "유언비어"], ["사람 몸무게가 가장 많이 나갈 때는?", "철들때"], ["소가 계단을 오르면?", "소오름"], ["소가 노래하면?", "소송"], ["깨가 죽으면?", "주근깨"], ["엄마가 길을 잃으면?", "맘마미아"], ["우유가 아프면?", "앙팡"], ["세 사람만 탈 수 있는 차는?", "인삼차"], ["하늘에 별이 없으면?", "별볼일없다"], ["미국에 비가 내리면?", "usb", "유에스비"], ["별 중에 가장 슬픈 별은?", "이별"], ["먹을 수 없는 떡은?", "그림의떡"], ["원숭이를 불에 구우면?", "구운몽"], ["공이 웃으면?", "풋볼"], ["달걀이 놀라면?", "에그머니"]],
+proverb:[["가는 말이 고와야 ( ) 말이 곱다", "오는"], ["낮말은 새가 듣고 밤말은 ( )가 듣는다", "쥐"], ["원숭이도 ( )에서 떨어진다", "나무"], ["세 살 버릇 ( )까지 간다", "여든"], ["소 잃고 ( ) 고친다", "외양간"], ["뛰는 놈 위에 ( ) 놈 있다", "나는"], ["백지장도 ( ) 낫다", "맞들면"], ["등잔 ( )이 어둡다", "밑"], ["발 없는 ( )이 천 리 간다", "말"], ["티끌 모아 ( )", "태산"], ["고래 싸움에 ( ) 등 터진다", "새우"], ["누워서 ( ) 먹기", "떡"], ["식은 ( ) 먹기", "죽"], ["그림의 ( )", "떡"], ["( ) 구멍에도 볕 들 날 있다", "쥐"], ["하룻강아지 ( ) 무서운 줄 모른다", "범"], ["호랑이도 제 말 하면 ( )", "온다"], ["작은 고추가 더 ( )", "맵다"], ["금강산도 ( )", "식후경"], ["사공이 많으면 배가 ( )으로 간다", "산"], ["윗물이 맑아야 ( )이 맑다", "아랫물"], ["개구리 ( ) 적 생각 못 한다", "올챙이"], ["비 온 뒤에 ( )이 굳어진다", "땅"], ["빈 수레가 ( )", "요란하다"], ["꿩 대신 ( )", "닭"], ["닭 쫓던 개 ( ) 쳐다본다", "지붕"], ["믿는 도끼에 ( ) 찍힌다", "발등"], ["( ) 많은 나무에 바람 잘 날 없다", "가지"], ["우물 안 ( )", "개구리"], ["열 번 찍어 안 넘어가는 ( ) 없다", "나무"], ["구슬이 서 말이라도 꿰어야 ( )", "보배"], ["가랑비에 ( ) 젖는 줄 모른다", "옷"], ["공든 탑이 ( )", "무너지랴"], ["될성부른 나무는 ( )부터 알아본다", "떡잎"], ["바늘 도둑이 ( ) 도둑 된다", "소"], ["아니 땐 굴뚝에 ( ) 날까", "연기"], ["천 리 길도 ( )부터", "한걸음"], ["짚신도 제 ( )이 있다", "짝"], ["엎질러진 ( )", "물"], ["병 주고 ( ) 준다", "약"], ["수박 겉 ( )", "핥기"], ["도토리 ( )", "키재기"], ["쇠귀에 ( ) 읽기", "경"], ["마른하늘에 ( )", "날벼락"], ["남의 떡이 더 ( ) 보인다", "커"], ["같은 값이면 ( )치마", "다홍"], ["낫 놓고 ( ) 자도 모른다", "기역"], ["제 눈에 ( )", "안경"], ["오르지 못할 나무는 ( )도 보지 마라", "쳐다"], ["( ) 먹고 알 먹기", "꿩"], ["웃는 낯에 ( ) 뱉으랴", "침"], ["( )도 약에 쓰려면 없다", "개똥"], ["말 한마디에 천 냥 ( )을 갚는다", "빚"], ["똥 묻은 개가 겨 묻은 개 ( )", "나무란다"], ["가재는 ( ) 편", "게"], ["서당 개 삼 년이면 ( )을 읊는다", "풍월"], ["시작이 ( )이다", "반"], ["( )보다 배꼽이 더 크다", "배"], ["울며 겨자 ( )", "먹기"], ["쥐도 ( )도 모르게", "새"], ["호랑이 굴에 가야 호랑이 ( )를 잡는다", "새끼"], ["급할수록 ( ) 가라", "돌아"], ["누워서 ( ) 뱉기", "침"], ["지렁이도 밟으면 ( )", "꿈틀한다"], ["백 번 듣는 것이 한 번 ( )만 못하다", "보는것"]],
+history:[["고조선을 세운 사람은?", "단군", "단군왕검"], ["훈민정음을 만든 조선의 왕은?", "세종대왕", "세종"], ["거북선을 만든 장군은?", "이순신"], ["고구려를 세운 왕은?", "주몽", "동명성왕", "고주몽"], ["백제를 세운 왕은?", "온조", "온조왕"], ["신라를 세운 왕은?", "박혁거세", "혁거세"], ["삼국을 통일한 나라는?", "신라"], ["고려를 세운 왕은?", "왕건", "태조왕건"], ["조선을 세운 왕은?", "이성계", "태조", "태조이성계"], ["발해를 세운 사람은?", "대조영"], ["살수대첩을 이끈 고구려 장군은?", "을지문덕"], ["귀주대첩을 이끈 고려 장군은?", "강감찬"], ["한산도대첩을 이끈 장군은?", "이순신"], ["행주대첩을 이끈 장군은?", "권율"], ["3·1운동이 일어난 해는?", "1919", "1919년"], ["광복을 맞은 해는?", "1945", "1945년"], ["6·25전쟁이 일어난 해는?", "1950", "1950년"], ["대한민국 정부가 수립된 해는?", "1948", "1948년"], ["임진왜란이 일어난 해는?", "1592", "1592년"], ["병자호란이 일어난 해는?", "1636", "1636년"], ["자격루를 만든 조선의 과학자는?", "장영실"], ["대동여지도를 만든 사람은?", "김정호"], ["동의보감을 쓴 사람은?", "허준"], ["팔만대장경을 만든 나라는?", "고려"], ["현존하는 가장 오래된 금속활자본 직지를 찍은 나라는?", "고려"], ["첨성대가 있는 도시는?", "경주"], ["불국사와 석굴암이 있는 도시는?", "경주"], ["조선의 수도 한양은 지금 어디?", "서울"], ["고려의 수도는?", "개경", "개성"], ["신라의 수도는?", "서라벌", "경주", "금성"], ["하얼빈에서 이토 히로부미를 처단한 사람은?", "안중근"], ["1919년 중국 상하이에 세운 정부는?", "대한민국임시정부", "임시정부"], ["백범은 누구의 호?", "김구"], ["도산은 누구의 호?", "안창호"], ["율곡의 이름은?", "이이"], ["퇴계의 이름은?", "이황"], ["천원권 지폐의 인물은?", "이황"], ["오천원권 지폐의 인물은?", "이이"], ["만원권 지폐의 인물은?", "세종대왕", "세종"], ["정조가 수원에 쌓은 성은?", "수원화성", "화성"], ["고려 때 국제 무역항은?", "벽란도"], ["장보고가 완도에 세운 해상 기지는?", "청해진"], ["광개토대왕의 아들 왕은?", "장수왕"], ["백제 계백 장군이 신라군과 싸운 곳은?", "황산벌"], ["고구려의 마지막 왕은?", "보장왕"], ["조선(대한제국)의 마지막 황제는?", "순종"], ["대한제국을 선포한 왕은?", "고종"], ["흥선대원군의 아들 왕은?", "고종"], ["녹두장군이라 불린 동학농민운동 지도자는?", "전봉준"], ["갑신정변을 이끈 사람은?", "김옥균"], ["신라 최초의 여왕은?", "선덕여왕", "선덕"], ["조선 최고의 국립 교육기관은?", "성균관"], ["훈민정음이 반포된 해는?", "1446", "1446년"], ["경국대전을 완성한 조선의 왕은?", "성종"], ["목민심서를 쓴 실학자는?", "정약용"], ["열하일기를 쓴 실학자는?", "박지원"], ["홍길동전을 쓴 사람은?", "허균"], ["난중일기를 쓴 사람은?", "이순신"], ["삼국사기를 쓴 사람은?", "김부식"], ["삼국유사를 쓴 승려는?", "일연"], ["조선의 4대 왕은?", "세종", "세종대왕"], ["조선의 22대 왕은?", "정조"], ["조선이 세워진 해는?", "1392", "1392년"], ["고려가 세워진 해는?", "918", "918년"], ["거란과 담판해 강동 6주를 얻은 고려 외교관은?", "서희"], ["4·19혁명이 일어난 해는?", "1960", "1960년"], ["서울 올림픽이 열린 해는?", "1988", "1988년"], ["한일 월드컵이 열린 해는?", "2002", "2002년"], ["독도가 조선 땅임을 일본에 밝힌 조선 어부는?", "안용복"], ["고인돌은 어느 시대의 무덤?", "청동기", "청동기시대"], ["빗살무늬토기를 쓴 시대는?", "신석기", "신석기시대"], ["유관순이 만세운동을 한 해는?", "1919", "1919년"], ["세종 때 비의 양을 잰 기구는?", "측우기"], ["한글을 처음 부른 이름은?", "훈민정음"], ["조선을 세우고 정한 수도는?", "한양", "한성", "서울"]],
+capital:[["대한민국", "서울"], ["일본", "도쿄", "동경"], ["중국", "베이징", "북경"], ["미국", "워싱턴", "워싱턴dc", "워싱턴디씨"], ["영국", "런던"], ["프랑스", "파리"], ["독일", "베를린"], ["이탈리아", "로마"], ["스페인", "마드리드"], ["포르투갈", "리스본"], ["러시아", "모스크바"], ["캐나다", "오타와"], ["멕시코", "멕시코시티"], ["브라질", "브라질리아"], ["아르헨티나", "부에노스아이레스"], ["칠레", "산티아고"], ["페루", "리마"], ["콜롬비아", "보고타"], ["베네수엘라", "카라카스"], ["쿠바", "아바나"], ["에콰도르", "키토"], ["우루과이", "몬테비데오"], ["파라과이", "아순시온"], ["자메이카", "킹스턴"], ["호주", "캔버라"], ["뉴질랜드", "웰링턴"], ["인도", "뉴델리"], ["태국", "방콕"], ["베트남", "하노이"], ["필리핀", "마닐라"], ["말레이시아", "쿠알라룸푸르"], ["싱가포르", "싱가포르"], ["몽골", "울란바토르"], ["캄보디아", "프놈펜"], ["라오스", "비엔티안"], ["미얀마", "네피도"], ["네팔", "카트만두"], ["방글라데시", "다카"], ["파키스탄", "이슬라마바드"], ["카자흐스탄", "아스타나"], ["우즈베키스탄", "타슈켄트"], ["이란", "테헤란"], ["이라크", "바그다드"], ["사우디아라비아", "리야드"], ["아랍에미리트", "아부다비"], ["카타르", "도하"], ["요르단", "암만"], ["레바논", "베이루트"], ["시리아", "다마스쿠스"], ["튀르키예", "앙카라"], ["이집트", "카이로"], ["모로코", "라바트"], ["알제리", "알제"], ["튀니지", "튀니스"], ["케냐", "나이로비"], ["나이지리아", "아부자"], ["에티오피아", "아디스아바바"], ["가나", "아크라"], ["그리스", "아테네"], ["네덜란드", "암스테르담"], ["벨기에", "브뤼셀"], ["스위스", "베른"], ["오스트리아", "빈"], ["스웨덴", "스톡홀름"], ["노르웨이", "오슬로"], ["핀란드", "헬싱키"], ["덴마크", "코펜하겐"], ["아이슬란드", "레이캬비크"], ["아일랜드", "더블린"], ["폴란드", "바르샤바"], ["체코", "프라하"], ["헝가리", "부다페스트"], ["루마니아", "부쿠레슈티"], ["불가리아", "소피아"], ["크로아티아", "자그레브"], ["세르비아", "베오그라드"], ["우크라이나", "키이우", "키예프"], ["룩셈부르크", "룩셈부르크"], ["모나코", "모나코"]]};
+const GENRES={math:"산수",gugu:"구구단",word:"단어 빈칸",chosung:"초성",quiz:"상식",nonsense:"넌센스",proverb:"속담",capital:"수도",history:"한국사"};
+const I=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const norm=s=>String(s).toLowerCase().replace(/[\s.,!?~'"()]/g,"");
+const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const cho=w=>[...w].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c}).join("");
+const bagQ={};
+function fromBag(k,src){if(!bagQ[k]||!bagQ[k].length)bagQ[k]=src.map((_,i)=>i).sort(()=>Math.random()-.5);return src[bagQ[k].pop()]}
+function makeQ(g){
+ if(g==="gugu"){const d=I(2,9),m=I(1,9);return{t:`${d} × ${m} = ?`,a:[String(d*m)]}}
+ if(g==="math"){const op=I(0,3);
+  if(op===0){const a=I(1,500),b=I(1,499);return{t:`${a} + ${b} = ?`,a:[String(a+b)]}}
+  if(op===1){const a=I(10,999),b=I(1,a);return{t:`${a} − ${b} = ?`,a:[String(a-b)]}}
+  if(op===2){const a=I(2,99),b=I(2,9);return{t:`${a} × ${b} = ?`,a:[String(a*b)]}}
+  const b=I(2,9),q=I(2,99);return{t:`${b*q} ÷ ${b} = ?`,a:[String(q)]}}
+ if(g==="word"){const w=fromBag("word",WORDS),ch=[...w],k=I(0,ch.length-1),ans=ch[k],o=[ans];
+  while(o.length<4){const s=SYL[I(0,SYL.length-1)];if(!o.includes(s))o.push(s)}o.sort(()=>Math.random()-.5);ch[k]="□";
+  return{t:ch.join(""),a:[ans,w],opts:"보기: "+o.join(" · "),show:ans}}
+ if(g==="chosung"){const cats=Object.keys(WCAT),cat=cats[I(0,cats.length-1)],list=WCAT[cat].filter(w=>w.length>=2),w=list[I(0,list.length-1)],c=cho(w);
+  return{t:[...c].join(" "),a:list.filter(x=>cho(x)===c),opts:"힌트: "+cat,show:w}}
+ if(g==="capital"){const [country,...caps]=fromBag(g,BANK.capital);
+  if(caps[0]!==country&&Math.random()<.5)return{t:`${caps[0]}은(는) 어느 나라의 수도?`,a:[country],show:country};
+  return{t:`${country}의 수도는?`,a:caps,show:caps[0]}}
+ if(g==="proverb"){const [t,...a]=fromBag(g,BANK.proverb);return{t:t.replace("( )","(  ?  )"),a,show:a[0],opts:"빈칸에 들어갈 말은?"}}
+ const [t,...a]=fromBag(g,BANK[g]);return{t,a,show:a[0]};
+}
+
+/* ---------- 설정과 상태 ---------- */
+const DEF={src:"tiktools",user:"",key:"",port:"21213",genres:["math","gugu","word","chosung","quiz","nonsense","proverb","capital","history"],goal:20,qtime:20,auto:12,t0nm:"레드팀",t0ch:"rabbit",t1nm:"블루팀",t1ch:"penguin",g1:1,g2min:10,g2:3,g3min:100,g3:5,frz:5};
+let C=Object.assign({},DEF,store.get("qrl_cfg_v2",{}));
+const COLORS=["var(--t0)","var(--t1)"];
+let gen=0;const later=(fn,ms)=>{const g=gen;setTimeout(()=>{if(g===gen)fn()},ms)};
+let T=[],users=new Map(),phase="idle",Q=null,qNo=0,qEnd=0,timer=0,ws=null,wantConn=false,bot=0,lanes=[];
+function freshTeams(){T=[0,1].map(i=>({nm:C["t"+i+"nm"]||(i?"블루팀":"레드팀"),ch:C["t"+i+"ch"],pos:0,frz:0}))}
+function teamCount(i){let n=0;users.forEach(u=>{if(u.team===i)n++});return n}
+
+function buildTrack(){
+ $("track").innerHTML=T.map((t,i)=>`<div class="lane"><span class="nm" style="background:${COLORS[i]}" id="tn${i}"></span><span class="cnt" id="tc${i}"></span><span class="finish"></span><div class="runner" id="r${i}">${charSvg(t.ch)}<span class="pos" id="tp${i}"></span></div></div>`).join("");
+ lanes=[-1,-1];draw();
+}
+function draw(){
+ const now=Date.now();
+ T.forEach((t,i)=>{$("tn"+i).textContent=t.nm;$("tc"+i).textContent=teamCount(i)+"명";$("tp"+i).textContent=t.pos+"/"+C.goal;
+  const r=$("r"+i);r.style.setProperty("--p",Math.min(1,t.pos/C.goal));r.classList.toggle("frozen",t.frz>now);
+  if(lanes[i]!==t.pos){r.classList.remove("go");void r.offsetWidth;r.classList.add("go");lanes[i]=t.pos}});
+ $("mvp").innerHTML=T.map((t,i)=>`<div style="border-color:${COLORS[i]}"><h2></h2><ol></ol></div>`).join("");
+ [...$("mvp").children].forEach((box,i)=>{box.querySelector("h2").textContent=T[i].nm+" MVP";
+  const top=[...users.values()].filter(u=>u.team===i&&u.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+  const ol=box.querySelector("ol");if(!top.length){ol.innerHTML="<li>아직 없어요</li>";return}
+  top.forEach(u=>{const li=document.createElement("li");li.textContent=`${u.nm} · ${u.score}점`;ol.appendChild(li)})});
+}
+function alertMsg(txt){const d=document.createElement("div");d.className="alert";d.textContent=txt;$("alerts").appendChild(d);setTimeout(()=>d.remove(),2700);while($("alerts").children.length>2)$("alerts").firstChild.remove()}
+function hit(parts){const h=$("hit");h.textContent="";parts.forEach(([s,b])=>{const e=document.createElement(b?"b":"span");e.textContent=s;h.appendChild(e)})}
+
+/* ---------- 진행 ---------- */
+function nextQ(){
+ if(phase==="win")return;const gs=C.genres.length?C.genres:["math"];const g=gs[I(0,gs.length-1)];
+ Q=makeQ(g);Q.g=g;qNo++;phase="q";$("hit").textContent="";qEnd=Date.now()+C.qtime*1000;
+ $("genreChip").textContent=GENRES[g];$("qno").textContent=`${qNo}번 문제 · ${GENRES[g]}`;$("qText").textContent=Q.t;
+ $("qOpts").textContent=Q.opts||(g==="math"||g==="gugu"?"":"정답을 댓글로 써주세요");
+}
+function loop(){
+ const now=Date.now();
+ if(phase==="q"){const left=Math.max(0,qEnd-now);$("timeBar").style.width=(left/(C.qtime*1000)*100)+"%";
+  if(left<=0){phase="reveal";hit([["시간 끝! 정답은 "],[Q.show||Q.a[0],1]]);later(nextQ,2600)}}
+ T.forEach((t,i)=>{const r=$("r"+i);if(r)r.classList.toggle("frozen",t.frz>now)});
+}
+function startRound(){gen++;freshTeams();buildTrack();$("win").classList.remove("on");users.forEach(u=>u.score=0);qNo=0;phase="ready";hit([["새 판 시작! 댓글로 "],["1",1],[" 또는 "],["2",1],[" 를 써서 팀을 고르세요"]]);later(nextQ,3000);draw()}
+function move(i,steps,why){
+ if(phase==="win")return;const t=T[i];t.pos=Math.min(C.goal,t.pos+steps);draw();
+ if(t.pos>=C.goal)win(i);
+}
+function win(i){
+ phase="win";gen++;const t=T[i];
+ const top=[...users.values()].filter(u=>u.team===i&&u.score>0).sort((a,b)=>b.score-a.score).slice(0,3);
+ $("winBox").innerHTML=`${charSvg(t.ch)}<h2></h2><p>MVP</p><div id="winMvp"></div><p style="opacity:.7;font-size:16px" id="winNext"></p>`;
+ $("winBox").querySelector("h2").textContent=t.nm+" 우승!";
+ top.forEach((u,k)=>{const p=document.createElement("p");p.textContent=`${k+1}등 ${u.nm} (${u.score}점)`;$("winMvp").appendChild(p)});
+ if(!top.length)$("winMvp").innerHTML="<p>모두 수고했어요!</p>";
+ $("win").classList.add("on");let s=C.auto;$("winNext").textContent=`${s}초 뒤 다음 판`;
+ const wg=gen;const iv=setInterval(()=>{if(gen!==wg){clearInterval(iv);return}s--;if(s<=0){clearInterval(iv);startRound()}else{const e=$("winNext");if(e)e.textContent=`${s}초 뒤 다음 판`}},1000);
+}
+function getUser(id,nm){let u=users.get(id);if(!u){u={nm:String(nm||id).slice(0,16),team:-1,score:0};users.set(id,u)}else if(nm)u.nm=String(nm).slice(0,16);return u}
+function autoTeam(u){if(u.team<0){u.team=teamCount(0)<=teamCount(1)?0:1;draw()}}
+function onChat(id,nm,text){
+ const u=getUser(id,nm),c=norm(text);
+ if(u.team<0&&/^(1|2|1팀|2팀|팀1|팀2)$/.test(c)){u.team=c.includes("1")?0:1;draw();alertMsg(`${u.nm} → ${T[u.team].nm} 입장!`);return}
+ if(phase!=="q"||!Q)return;
+ const m=Q.a.find(a=>norm(a)===c);if(!m)return;
+ autoTeam(u);const t=T[u.team];
+ if(t.frz>Date.now()){alertMsg(`${t.nm}은 얼어서 못 움직여요!`);return}
+ phase="reveal";u.score++;hit([[u.nm+" 정답! ",1],[`${t.nm} +1칸`]]);$("qOpts").textContent="정답: "+(Q.g==="chosung"?m:(Q.show||Q.a[0]));
+ move(u.team,1);if(phase!=="win")later(nextQ,1800);
+}
+function onGift(id,nm,gname,dia){
+ const u=getUser(id,nm);autoTeam(u);const i=u.team,t=T[i];
+ let steps=+C.g1,frz=0;if(dia>=+C.g3min){steps=+C.g3;frz=+C.frz}else if(dia>=+C.g2min)steps=+C.g2;
+ u.score+=Math.max(1,Math.round(steps/2));
+ alertMsg(`${u.nm}님 ${gname||"선물"} 감사해요! ${t.nm} +${steps}칸${frz?` · 상대팀 ${frz}초 얼음`:""}`);
+ if(frz){T[1-i].frz=Date.now()+frz*1000}
+ move(i,steps);
+}
+
+/* ---------- 틱톡 연결 ---------- */
+function setStatus(s){$("status").textContent=s}
+function connect(){
+ disconnect();wantConn=true;let url;
+ if(C.src==="tiktools"){if(!C.user||!C.key){setStatus("아이디와 API 키를 넣어주세요");return}url=`wss://api.tik.tools?uniqueId=${encodeURIComponent(C.user.replace(/^@/,""))}&apiKey=${encodeURIComponent(C.key)}`}
+ else url=`ws://localhost:${parseInt(C.port)||21213}/`;
+ setStatus("연결 중…");
+ try{ws=new WebSocket(url)}catch(e){setStatus("연결 실패: 주소를 확인해주세요");return}
+ ws.onopen=()=>setStatus("연결됨 ✓");
+ ws.onclose=()=>{setStatus("연결 끊김"+(wantConn?" · 5초 뒤 다시 연결":""));ws=null;if(wantConn)setTimeout(()=>{if(wantConn&&!ws)connect()},5000)};
+ ws.onerror=()=>setStatus("연결 오류");
+ ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}handle(m)};
+}
+function disconnect(){wantConn=false;if(ws){try{ws.close()}catch(e){}ws=null}setStatus("연결 안 됨")}
+function handle(m){
+ const ev=String(m.event||m.type||"").toLowerCase(),d=m.data||m;
+ const usr=d.user||{},id=String(usr.uniqueId||d.uniqueId||usr.userId||d.userId||usr.nickname||d.nickname||"guest"),nm=usr.nickname||d.nickname||usr.uniqueId||d.uniqueId||"시청자";
+ if(ev.includes("chat")||ev.includes("comment")){const txt=d.comment??d.content??d.text??"";if(txt)onChat(id,nm,txt)}
+ else if(ev.includes("gift")){
+  if((d.giftType===1||d.gift?.gift_type===1)&&d.repeatEnd===false)return;
+  const per=+(d.diamondCount??d.diamond_count??d.gift?.diamondCount??d.gift?.diamond_count??1)||1;
+  const cnt=+(d.repeatCount??d.repeat_count??d.giftCount??1)||1;
+  onGift(id,nm,d.giftName||d.gift?.name||d.gift?.giftName,per*cnt)}
+}
+
+/* ---------- 설정창 ---------- */
+const FIELDS=["src","user","key","port","goal","qtime","auto","t0nm","t0ch","t1nm","t1ch","g1","g2min","g2","g3min","g3","frz"];
+const IDMAP={user:"ttUser",key:"ttKey",port:"tfPort"};
+function fillPanel(){
+ const opts=CHARS.map(c=>`<option value="${c.id}">${c.nm}</option>`).join("");$("t0ch").innerHTML=opts;$("t1ch").innerHTML=opts;
+ $("genreChecks").innerHTML=Object.entries(GENRES).map(([k,v])=>`<label><input type="checkbox" value="${k}" ${C.genres.includes(k)?"checked":""}>${v}</label>`).join("");
+ FIELDS.forEach(f=>{$(IDMAP[f]||f).value=C[f]});srcView();
+}
+function srcView(){const tt=$("src").value==="tiktools";$("ttBox").style.display=tt?"block":"none";$("tfBox").style.display=tt?"none":"block"}
+function readPanel(){
+ FIELDS.forEach(f=>{let v=$(IDMAP[f]||f).value.trim();if(typeof DEF[f]==="number"){v=parseInt(v);if(!(v>=0))v=DEF[f]}C[f]=v});
+ C.goal=Math.max(5,Math.min(50,C.goal));C.qtime=Math.max(5,C.qtime);C.auto=Math.max(3,C.auto);
+ C.genres=[...$("genreChecks").querySelectorAll("input:checked")].map(x=>x.value);if(!C.genres.length)C.genres=["math"];
+ store.set("qrl_cfg_v2",C);
+}
+$("src").addEventListener("change",srcView);
+function togglePanel(on){$("panel").classList.toggle("on",on);if(on)fillPanel()}
+$("gear").addEventListener("click",()=>togglePanel(true));$("closeBtn").addEventListener("click",()=>togglePanel(false));
+document.addEventListener("keydown",e=>{if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT")return;if(e.key==="s"||e.key==="S")togglePanel(!$("panel").classList.contains("on"))});
+$("connBtn").addEventListener("click",()=>{readPanel();connect()});
+$("discBtn").addEventListener("click",disconnect);
+$("saveBtn").addEventListener("click",()=>{readPanel();togglePanel(false);startRound()});
+$("resetTeams").addEventListener("click",()=>{users.clear();draw();alertMsg("팀이 초기화됐어요")});
+
+/* ---------- 테스트 ---------- */
+const BOTN=["하늘이","별빛","콩떡","민트초코","냥냥펀치","달토끼","감자칩","초코송이","햇살","구름빵","바다소년","딸기우유"];
+function botTick(){const k=I(0,BOTN.length-1),id="bot"+k,u=users.get(id);
+  if(!u||u.team<0){onChat(id,BOTN[k],String(I(1,2)));return}
+  if(Math.random()<.04){onGift(id,BOTN[k],"장미",I(0,6)?1:I(10,120));return}
+  if(phase==="q"&&Q&&Math.random()<.25)onChat(id,BOTN[k],Q.a[0]);else onChat(id,BOTN[k],String(I(1,99)))}
+function startBot(){
+ if(bot)return;BOTN.forEach((n,k)=>{const u=getUser("bot"+k,n);if(u.team<0)u.team=k%2});draw();
+ bot=setInterval(botTick,600);$("botBtn").textContent="가짜 시청자 끄기";togglePanel(false);
+ alertMsg("가짜 시청자 12명이 들어왔어요!");
+}
+function stopBot(){if(!bot)return;clearInterval(bot);bot=0;$("botBtn").textContent="가짜 시청자 켜기";alertMsg("가짜 시청자를 껐어요")}
+$("botBtn").addEventListener("click",()=>{bot?stopBot():startBot()});
+$("fakeSmall").addEventListener("click",()=>onGift("botA","테스트시청자","장미",1));
+$("fakeBig").addEventListener("click",()=>onGift("botB","큰손시청자","사자",100));
+
+/* ---------- 시작 ---------- */
+freshTeams();buildTrack();setInterval(loop,200);
+if(location.hash==="#demo")setTimeout(startBot,1500);
+startRound();
+}
+</script>
+</body>
+</html>
