@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>바둑 | 컴퓨터와 또는 둘이서 하는 무료 온라인 바둑 게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 바둑 게임이에요. 9줄·13줄·19줄 바둑판에서 컴퓨터와 쉬움·보통·어려움 난이도로 두거나 둘이 번갈아 둘 수 있어요. 따냄, 패, 계가(덤 6.5집)까지 자동으로 해줘요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/baduk/">
+<meta property="og:title" content="바둑 | 무료 온라인 바둑 게임">
+<meta property="og:description" content="9줄·13줄·19줄 바둑을 컴퓨터와 또는 둘이서. 설치 없이 바로!">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#f4efe4;--ink:#33291f;--sub:#76685a;--card:#fff;--acc:#ff6b5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+button.ok{background:#2a9d8f;border-color:#2a9d8f;color:#fff}
+.status{margin:12px 2px 4px;font-weight:900;font-size:19px;min-height:30px}
+.info{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--sub);margin:0 2px 8px;align-items:center}
+.info b{color:var(--ink)}
+.boardbox{max-width:min(100%,calc(100vh - 250px),760px);margin:0 auto;background:#dcb06a;border-radius:16px;padding:8px;box-shadow:0 6px 0 #aa8040}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.note{font-size:13px;color:var(--sub);margin-top:10px}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>바둑</h1>
+<p class="sub">집(둘러싼 빈 자리)과 돌을 더 많이 차지하면 이겨요. 흑이 먼저 두고, 백은 덤 6.5집을 받아요.</p>
+<div class="bar">
+ <label>방식 <select id="mode"><option value="ai">컴퓨터와 대결</option><option value="pvp">둘이서 번갈아</option></select></label>
+ <label id="colorL">내 돌 <select id="color"><option value="1">흑 (먼저)</option><option value="2">백 (나중)</option></select></label>
+ <label id="levelL">난이도 <select id="level"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></label>
+ <label>판 크기 <select id="size"><option value="9">9줄</option><option value="13">13줄</option><option value="19">19줄</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+ <button id="undoBtn">무르기</button>
+ <button id="passBtn">한 수 쉬기</button>
+ <button class="ok" id="endBtn" style="display:none">계가 확정</button>
+</div>
+<div class="status" id="status"></div>
+<div class="info"><span>흑 따낸 돌 <b id="capB">0</b></span><span>백 따낸 돌 <b id="capW">0</b></span><span id="scoreLine"></span></div>
+<div class="boardbox"><canvas id="cv" width="760" height="760"></canvas></div>
+<p class="note">둘 다 연속으로 "한 수 쉬기"를 누르면 계가를 해요. 계가 화면에서 죽은 돌을 누르면 죽은 돌 ↔ 산 돌이 바뀌고, "계가 확정"을 누르면 결과가 나와요. 컴퓨터는 9줄에서 가장 잘 두고, 19줄에서는 생각할 시간이 짧아 약한 편이에요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),CS=cv.width,KOMI=6.5;
+let N,M,B,turn,ko,hist,caps,passes,over,scoring,dead,ai,human,level,thinking=false,last=-1,mark,gen=0,stk;
+// 패딩 보드: 0 빈칸, 1 흑, 2 백, 3 바깥
+function idx(x,y){return (y+1)*M+x+1}
+function xy(p){return[p%M-1,((p/M)|0)-1]}
+function nb(p){return[p-1,p+1,p-M,p+M]}
+function newBoard(){const b=new Int8Array(M*M).fill(3);for(let y=0;y<N;y++)for(let x=0;x<N;x++)b[idx(x,y)]=0;return b}
+// 그룹/활로
+function groupInfo(b,p){gen++;const c=b[p],st=[p],g=[];let libs=0,lib1=-1;mark[p]=gen;
+ while(st.length){const q=st.pop();g.push(q);for(const n of[q-1,q+1,q-M,q+M]){if(mark[n]===gen)continue;const v=b[n];if(v===0){mark[n]=gen;libs++;lib1=n}else if(v===c){mark[n]=gen;st.push(n)}}}
+ return{g,libs,lib1}}
+function hasLib(b,p){gen++;const c=b[p];let sp=0;stk[sp++]=p;mark[p]=gen;while(sp){const q=stk[--sp];for(let k=0;k<4;k++){const n=k===0?q-1:k===1?q+1:k===2?q-M:q+M;if(mark[n]===gen)continue;const v=b[n];if(v===0)return true;if(v===c){mark[n]=gen;stk[sp++]=n}}}return false}
+function removeGroup(b,p,emp){const c=b[p];let n=0;const st=[p];b[p]=0;while(st.length){const q=st.pop();n++;if(emp)emp.add(q);for(const m of[q-1,q+1,q-M,q+M])if(b[m]===c){b[m]=0;st.push(m)}}return n}
+// 착수: 성공 시 {cap, ko} / 실패 null
+function tryPlay(b,p,c,koP,emp){if(b[p]!==0||p===koP)return null;const o=3-c;b[p]=c;let cap=0,capP=-1;
+ for(const n of[p-1,p+1,p-M,p+M])if(b[n]===o&&!hasLib(b,n)){capP=n;cap+=removeGroup(b,n,emp)}
+ if(!cap&&!hasLib(b,p)){b[p]=0;return null}
+ let nk=-1;if(cap===1){let single=true,libs=0;for(const n of[p-1,p+1,p-M,p+M]){if(b[n]===c)single=false;if(b[n]===0)libs++}if(single&&libs===1)nk=capP}
+ return{cap,ko:nk}}
+function isEye(b,p,c){for(const n of[p-1,p+1,p-M,p+M]){const v=b[n];if(v!==c&&v!==3)return false}let bad=0,edge=false;for(const d of[p-M-1,p-M+1,p+M-1,p+M+1]){const v=b[d];if(v===3)edge=true;else if(v===3-c)bad++}return edge?bad===0:bad<2}
+// 영역 계가
+function areaScore(b,deadSet){const bb=b.slice();if(deadSet)for(const p of deadSet)bb[p]=0;let s=[0,0,0];const own=new Int8Array(M*M);gen++;
+ for(let p=0;p<M*M;p++){const v=bb[p];if(v===1||v===2){s[v]++;own[p]=v}}
+ for(let p=0;p<M*M;p++){if(bb[p]!==0||mark[p]===gen)continue;const reg=[],st=[p];mark[p]=gen;let t=0;while(st.length){const q=st.pop();reg.push(q);for(const n of[q-1,q+1,q-M,q+M]){const v=bb[n];if(v===0&&mark[n]!==gen){mark[n]=gen;st.push(n)}else if(v===1||v===2)t|=v}}
+  if(t===1||t===2){s[t]+=reg.length;for(const q of reg)own[q]=t}}
+ return{b:s[1],w:s[2],own}}
+// ---- 몬테카를로 ----
+let pb,pe,pi;// 플레이아웃 보드, 빈칸 리스트, 인덱스
+function playout(b0,c,koP){pb.set(b0);let n=0;for(let p=0;p<M*M;p++)if(pb[p]===0){pi[p]=n;pe[n++]=p}
+ const emp={add(q){pi[q]=n;pe[n++]=q}};let ps=0,k=koP,moves=0;const maxM=N*N*3;
+ while(ps<2&&moves<maxM){let played=false;if(n>0){const st=(Math.random()*n)|0;for(let j=0;j<n;j++){const i=(st+j)%n,p=pe[i];if(p===k||isEye(pb,p,c))continue;
+    // 제거 후 착수
+    const lastI=--n;const lp=pe[lastI];pe[i]=lp;pi[lp]=i;const r=tryPlay(pb,p,c,k,emp);if(r){k=r.ko;played=true;break}else{pe[n]=lp;pi[lp]=n;pe[i]=p;pi[p]=i;n++}}}
+  if(played)ps=0;else{ps++;k=-1}c=3-c;moves++}
+ let sb=0,sw=0;for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=idx(x,y),v=pb[p];if(v===1)sb++;else if(v===2)sw++;else{let t=0;for(const q of[p-1,p+1,p-M,p+M]){const u=pb[q];if(u===1||u===2)t|=u}if(t===1)sb++;else if(t===2)sw++}}
+ return sb-sw-KOMI}
+function prior(b,p,c){let v=0;const o=3-c,[x,y]=xy(p),line=Math.min(x,y,N-1-x,N-1-y);
+ // 따내기 / 단수 살리기 / 자충
+ const tb=b.slice();const r=tryPlay(tb,p,c,ko,null);if(!r)return null;if(r.cap)v+=.25+Math.min(r.cap,5)*.03;
+ for(const n of nb(p)){if(b[n]===c){const gi=groupInfo(b,n);if(gi.libs===1)v+=.25}else if(b[n]===o){const gi=groupInfo(b,n);if(gi.libs===2)v+=.08}}
+ const mine=groupInfo(tb,p);if(mine.libs===1&&!r.cap)v-=.35;else if(mine.libs===1)v-=.05;
+ const stones=hist.length;if(N>9&&stones<N*1.2){if(line<=1)v-=.2;else if(line===2||line===3)v+=.06}else if(line===0)v-=.06;
+ if(last>=0&&last!==-2){const[lx,ly]=xy(last);const d=Math.abs(lx-x)+Math.abs(ly-y);if(d<=2)v+=.06}
+ return v}
+function think(){const c=turn,cand=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=idx(x,y);if(B[p]!==0||isEye(B,p,c))continue;const pr=prior(B,p,c);if(pr===null)continue;cand.push({p,pr,w:0,n:0})}
+ if(!cand.length)return -2;
+ const budget=[350,1100,2400][level]*(N===9?1:N===13?1.1:1.25),t0=performance.now(),pw=8;
+ for(const cd of cand){cd.n=pw;cd.w=pw*Math.max(.02,Math.min(.98,.5+cd.pr))}
+ let total=cand.length*pw,iter=0;const sb=new Int8Array(M*M);
+ while(performance.now()-t0<budget){for(let r=0;r<16;r++){let best=null,bv=-1;const lt=Math.log(total);for(const cd of cand){const u=cd.w/cd.n+Math.sqrt(0.3*lt/cd.n);if(u>bv){bv=u;best=cd}}
+   sb.set(B);const res=tryPlay(sb,best.p,c,ko,null);const sc=playout(sb,3-c,res.ko);const win=(c===1?sc>0:sc<0)?1:0;best.w+=win;best.n++;total++;iter++}}
+ cand.sort((a,b)=>b.n-a.n);window.__bd_iter=iter;window.__bd_wr=[c,cand[0].w/cand[0].n,cand[0].n,cand.length];
+ const top=cand[0],wr=(top.w)/(top.n);
+ if(level===0&&cand.length>2&&Math.random()<.4){const pool=cand.slice(0,Math.min(5,cand.length));return pool[(Math.random()*pool.length)|0].p}
+ return top.p}
+// 남은 다툼 자리(양쪽 돌에 닿은 빈 영역)가 없으면 컴퓨터도 쉼
+function contested(){const s=areaScore(B);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=idx(x,y);if(B[p]===0&&!s.own[p])return true}return false}
+function estimateDead(){const own=new Float32Array(M*M),runs=N===19?120:250;const sb=new Int8Array(M*M);
+ for(let r=0;r<runs;r++){sb.set(B);playout(sb,turn,-1);for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=idx(x,y);let v=pb[p];if(v===0){let t=0;for(const q of nb(p)){const u=pb[q];if(u===1||u===2)t|=u}v=t===3?0:t}if(v===1)own[p]++;else if(v===2)own[p]--}}
+ const d=new Set();for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=idx(x,y),v=B[p];if(!v)continue;const o=own[p]/runs;if((v===1&&o<-.5)||(v===2&&o>.5))d.add(p)}return d}
+// ---- 그리기 ----
+let G,PAD;
+function px(i){return PAD+i*G}
+function draw(){ctx.fillStyle='#dcb06a';ctx.fillRect(0,0,CS,CS);ctx.strokeStyle='#4a3214';ctx.lineWidth=N===19?1.2:1.6;
+ for(let i=0;i<N;i++){ctx.beginPath();ctx.moveTo(px(0),px(i));ctx.lineTo(px(N-1),px(i));ctx.stroke();ctx.beginPath();ctx.moveTo(px(i),px(0));ctx.lineTo(px(i),px(N-1));ctx.stroke()}
+ const stars=N===9?[[2,2],[6,2],[4,4],[2,6],[6,6]]:N===13?[[3,3],[9,3],[6,6],[3,9],[9,9]]:[3,9,15].flatMap(a=>[3,9,15].map(b=>[a,b]));ctx.fillStyle='#4a3214';for(const[a,b]of stars){ctx.beginPath();ctx.arc(px(a),px(b),N===19?3.5:5,0,7);ctx.fill()}
+ ctx.font=`700 ${Math.max(10,G*.32)}px sans-serif`;ctx.fillStyle='#4a3214aa';ctx.textAlign='center';ctx.textBaseline='middle';
+ const letters='ABCDEFGHJKLMNOPQRST';for(let i=0;i<N;i++){ctx.fillText(letters[i],px(i),PAD*.3);ctx.fillText(N-i,PAD*.3,px(i))}
+ let sc=null;if(scoring)sc=areaScore(B,dead);
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=idx(x,y),v=B[p];if(v){const isDead=scoring&&dead.has(p);stone(px(x),px(y),v,isDead?.38:1)}
+  if(scoring&&sc.own[p]&&(!v||dead.has(p))){const s=G*.28;ctx.fillStyle=sc.own[p]===1?'#111':'#fff';ctx.strokeStyle='#0006';ctx.lineWidth=1;ctx.fillRect(px(x)-s/2,px(y)-s/2,s,s);ctx.strokeRect(px(x)-s/2,px(y)-s/2,s,s)}}
+ if(last>=0&&B[last]){const[x,y]=xy(last);ctx.strokeStyle=B[last]===1?'#fff':'#111';ctx.lineWidth=Math.max(2,G*.07);ctx.beginPath();ctx.arc(px(x),px(y),G*.2,0,7);ctx.stroke()}
+ if(ko>=0&&!scoring){const[x,y]=xy(ko);ctx.strokeStyle='#c0392b';ctx.lineWidth=2;ctx.strokeRect(px(x)-G*.2,px(y)-G*.2,G*.4,G*.4)}}
+function stone(x,y,c,alpha){const r=G*.47;ctx.globalAlpha=alpha;const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);if(c===1){g.addColorStop(0,'#5d5d5d');g.addColorStop(1,'#0d0d0d')}else{g.addColorStop(0,'#ffffff');g.addColorStop(1,'#c9c9c9')}
+ ctx.shadowColor='#0006';ctx.shadowBlur=3;ctx.shadowOffsetY=2;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.shadowColor='transparent';ctx.globalAlpha=1}
+function setStatus(msg){const nm=c=>c===1?'흑':'백';let t;
+ if(over)t=over.text;else if(scoring)t='계가 중 — 죽은 돌을 눌러 표시한 뒤 "계가 확정"을 눌러요';else if(thinking)t='컴퓨터가 생각하는 중…';
+ else{t=ai?(turn===human?'내 차례예요':'컴퓨터 차례'):`${nm(turn)} 차례`;if(msg)t+=' · '+msg}
+ $('status').textContent=t;$('capB').textContent=caps[1];$('capW').textContent=caps[2];
+ if(scoring||over){const s=areaScore(B,dead);$('scoreLine').innerHTML=`흑 <b>${s.b}</b> : 백 <b>${s.w}+${KOMI}</b>`}else $('scoreLine').textContent='';
+ $('endBtn').style.display=scoring&&!over?'':'none';$('passBtn').disabled=!!(scoring||over)}
+// ---- 진행 ----
+function snapshot(){return{B:B.slice(),turn,ko,caps:caps.slice(),passes,last}}
+function play(p){if(over||scoring)return false;const before=snapshot();const r=tryPlay(B,p,turn,ko,null);if(!r)return false;hist.push(before);caps[turn]+=r.cap;ko=r.ko;last=p;passes=0;turn=3-turn;draw();setStatus();return true}
+function pass(){if(over||scoring)return;hist.push(snapshot());passes++;ko=-1;last=-2;const who=turn;turn=3-turn;
+ if(passes>=2){startScoring();return}draw();setStatus((who===1?'흑':'백')+'이 한 수 쉬었어요');}
+function startScoring(){scoring=true;dead=ai?estimateDead():new Set();draw();setStatus()}
+function finish(){const s=areaScore(B,dead),w=s.w+KOMI,d=Math.abs(s.b-w);const win=s.b>w?1:2;
+ over={text:ai?(win===human?`🎉 ${d}집 차이로 이겼어요!`:`😢 컴퓨터가 ${d}집 이겼어요`):`🎉 ${win===1?'흑':'백'} ${d}집 승리!`};draw();setStatus()}
+function aiTurn(){if(!ai||over||scoring||turn===human)return;thinking=true;setStatus();setTimeout(()=>{
+  let p;if(passes>=1&&!contested())p=-2;else if(!contested()&&hist.length>N*N/3)p=-2;else p=think();thinking=false;if(p<0){pass();if(!scoring&&!over)setStatus('컴퓨터가 한 수 쉬었어요')}else play(p)},40)}
+cv.addEventListener('click',e=>{if(thinking||over)return;const rc=cv.getBoundingClientRect(),sx=(e.clientX-rc.left)/rc.width*CS,sy=(e.clientY-rc.top)/rc.height*CS;const x=Math.round((sx-PAD)/G),y=Math.round((sy-PAD)/G);if(x<0||y<0||x>=N||y>=N)return;const p=idx(x,y);
+ if(scoring){if(!B[p])return;const g=groupInfo(B,p).g;const isD=dead.has(p);for(const q of g)isD?dead.delete(q):dead.add(q);draw();setStatus();return}
+ if(ai&&turn!==human)return;if(play(p))aiTurn();else if(B[p]===0)setStatus(p===ko?'패: 바로 되따낼 수 없어요':'둘 수 없는 자리예요(자충)')});
+$('passBtn').onclick=()=>{if(thinking||(ai&&turn!==human))return;pass();aiTurn()};
+$('endBtn').onclick=finish;
+function newGame(){N=+$('size').value;M=N+2;B=newBoard();mark=new Int32Array(M*M);stk=new Int32Array(M*M);pb=new Int8Array(M*M);pe=new Int32Array(M*M);pi=new Int32Array(M*M);
+ G=CS/(N+0.9);PAD=(CS-G*(N-1))/2;turn=1;ko=-1;hist=[];caps=[0,0,0];passes=0;over=null;scoring=false;dead=new Set();last=-1;thinking=false;
+ ai=$('mode').value==='ai';human=+$('color').value;level=+$('level').value;$('colorL').style.display=$('levelL').style.display=ai?'':'none';draw();setStatus();aiTurn()}
+function undo(){if(thinking||!hist.length)return;const restore=s=>{B=s.B;turn=s.turn;ko=s.ko;caps=s.caps;passes=s.passes;last=s.last};
+ restore(hist.pop());while(ai&&hist.length&&turn!==human)restore(hist.pop());scoring=false;over=null;dead=new Set();draw();setStatus();if(ai&&turn!==human)aiTurn()}
+$('newBtn').onclick=newGame;$('undoBtn').onclick=undo;['mode','color','level','size'].forEach(id=>$(id).onchange=newGame);
+window.__baduk={newGame,think,play,pass,finish,get turn(){return turn},get scoring(){return scoring},get over(){return over},contested,setLevel(l){level=l},get passes(){return passes},get hist(){return hist}};
+newGame();
+}
+</script>
+</body>
+</html>

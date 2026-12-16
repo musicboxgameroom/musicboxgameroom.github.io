@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>장기 | 컴퓨터와 또는 둘이서 하는 무료 온라인 장기 게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 장기 게임이에요. 컴퓨터와 쉬움·보통·어려움 난이도로 대결하거나 한 화면에서 둘이 번갈아 둘 수 있어요. 상차림 선택, 궁성 대각선, 포 규칙 등 정식 장기 규칙을 지원해요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/janggi/">
+<meta property="og:title" content="장기 | 무료 온라인 장기 게임">
+<meta property="og:description" content="컴퓨터와 또는 둘이서 하는 장기. 설치 없이 바로!">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#f3efe6;--ink:#33291f;--sub:#76685a;--card:#fff;--acc:#ff6b5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.boardbox{max-width:min(100%,calc((100vh - 220px)*0.9),620px);margin:0 auto;background:#e9c27d;border-radius:16px;padding:8px;box-shadow:0 6px 0 #b58944}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.note{font-size:13px;color:var(--sub);margin-top:10px}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>장기</h1>
+<p class="sub">상대 궁(장군)이 더 이상 피할 곳이 없게 만들면(외통) 이겨요. 초(파랑)가 먼저 둬요.</p>
+<div class="bar">
+ <label>방식 <select id="mode"><option value="ai">컴퓨터와 대결</option><option value="pvp">둘이서 번갈아</option></select></label>
+ <label id="colorL">내 편 <select id="color"><option value="1">초 (먼저)</option><option value="2">한 (나중)</option></select></label>
+ <label id="levelL">난이도 <select id="level"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></label>
+ <label>초 상차림 <select id="setup1"><option>마상상마</option><option>상마마상</option><option>마상마상</option><option>상마상마</option></select></label>
+ <label>한 상차림 <select id="setup2"><option>마상상마</option><option>상마마상</option><option>마상마상</option><option>상마상마</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+ <button id="undoBtn">무르기</button>
+</div>
+<div class="status" id="status"></div>
+<div class="boardbox"><canvas id="cv" width="640" height="704"></canvas></div>
+<p class="note">말을 누르면 갈 수 있는 자리가 표시돼요. 포는 다른 말 하나를 넘어서 움직이고(포끼리는 넘거나 잡을 수 없음), 마·상은 가는 길이 막히면 못 가요. 잡히지 않은 채 100수 동안 잡는 수가 없으면 남은 말 점수로 판정해요(한 +1.5점).</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const W=9,H=10,PAD=44,G=69,CW=cv.width,CH=cv.height;
+// 말: 'K'궁 'A'사 'E'상 'H'마 'R'차 'C'포 'P'졸  / 편: 1=초(아래) 2=한(위)
+const VAL={K:0,R:1300,C:700,H:500,E:300,A:300,P:200};
+const HAN={K:['楚','漢'],R:['車','車'],C:['包','包'],H:['馬','馬'],E:['象','象'],A:['士','士'],P:['卒','兵']};
+let bd,turn,stack,keys,over,ai,human,level,sel=-1,targets=[],lastMv=null,thinking=false,flip=false,quiet=0;
+const sq=(r,f)=>r*W+f,RR=s=>(s/W)|0,FF=s=>s%W,inB=(r,f)=>r>=0&&r<H&&f>=0&&f<W;
+const inPal=(r,f)=>f>=3&&f<=5&&((r>=0&&r<=2)||(r>=7&&r<=9));
+// 궁성 대각선 연결: 꼭짓점-중앙
+function palDiag(r,f){const out=[];if(!inPal(r,f))return out;const cr=r<=2?1:8;if(r===cr&&f===4){for(const d of[[-1,-1],[-1,1],[1,-1],[1,1]])out.push(d)}else if(Math.abs(r-cr)===1&&Math.abs(f-4)===1)out.push([cr-r,4-f]);return out}
+function gen(s,cOnly){const mv=[];for(let i=0;i<90;i++){const p=bd[i];if(!p||p.s!==s)continue;const r=RR(i),f=FF(i),t=p.t;
+  const push=(to)=>{const q=bd[to];if(q&&q.s===s)return;if(cOnly&&!q)return;mv.push({from:i,to,cap:q||null})};
+  if(t==='K'||t==='A'){for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],...palDiag(r,f)]){const rr=r+a,ff=f+b;if(inB(rr,ff)&&inPal(rr,ff)&&((rr<=2)===(r<=2)))push(sq(rr,ff))}}
+  else if(t==='P'){const fw=s===1?-1:1;const ds=[[fw,0],[0,1],[0,-1]];for(const d of palDiag(r,f))if(d[0]===fw)ds.push(d);for(const[a,b]of ds){const rr=r+a,ff=f+b;if(!inB(rr,ff))continue;if(b&&a&&!inPal(rr,ff))continue;push(sq(rr,ff))}}
+  else if(t==='H'){for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const r1=r+a,f1=f+b;if(!inB(r1,f1)||bd[sq(r1,f1)])continue;for(const[c,d]of a?[[a,1],[a,-1]]:[[1,b],[-1,b]]){const rr=r1+c,ff=f1+d;if(inB(rr,ff))push(sq(rr,ff))}}}
+  else if(t==='E'){for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const r1=r+a,f1=f+b;if(!inB(r1,f1)||bd[sq(r1,f1)])continue;for(const[c,d]of a?[[a,1],[a,-1]]:[[1,b],[-1,b]]){const r2=r1+c,f2=f1+d;if(!inB(r2,f2)||bd[sq(r2,f2)])continue;const rr=r2+c,ff=f2+d;if(inB(rr,ff))push(sq(rr,ff))}}}
+  else if(t==='R'||t==='C'){const lines=[];for(const d of[[1,0],[-1,0],[0,1],[0,-1]])lines.push({d,diag:false});for(const d of palDiag(r,f))lines.push({d,diag:true});
+   for(const{d:[a,b],diag}of lines){let rr=r+a,ff=f+b,jumped=false;
+    while(inB(rr,ff)&&(!diag||inPal(rr,ff))){const to=sq(rr,ff),q=bd[to];
+     if(t==='R'){if(q){if(q.s!==s)mv.push({from:i,to,cap:q});break}if(!cOnly)mv.push({from:i,to,cap:null})}
+     else{if(!jumped){if(q){if(q.t==='C')break;jumped=true}}else{if(q){if(q.t!=='C'&&q.s!==s)mv.push({from:i,to,cap:q});break}if(!cOnly)mv.push({from:i,to,cap:null})}}
+     rr+=a;ff+=b}}}
+ }return mv}
+function make(m){stack.push({m,q:quiet});bd[m.to]=bd[m.from];bd[m.from]=null;quiet=m.cap?0:quiet+1;turn=3-turn}
+function unmake(){const u=stack.pop(),m=u.m;turn=3-turn;bd[m.from]=bd[m.to];bd[m.to]=m.cap;quiet=u.q}
+function kingSq(s){for(let i=0;i<90;i++){const p=bd[i];if(p&&p.t==='K'&&p.s===s)return i}return -1}
+function inCheck(s){const k=kingSq(s);if(k<0)return true;for(const m of gen(3-s,true))if(m.to===k)return true;return false}
+function legal(s){const r=[];for(const m of gen(s,false)){make(m);if(!inCheck(s))r.push(m);unmake()}return r}
+function key(){let k=turn+'';for(const p of bd)k+=p?p.t+p.s:'.';return k}
+function material(s){let v=0;for(const p of bd)if(p&&p.s===s)v+=VAL[p.t];return v}
+// ---- AI ----
+function evaluate(){let sc=0;for(let i=0;i<90;i++){const p=bd[i];if(!p)continue;const r=RR(i),f=FF(i);let v=VAL[p.t];
+  const adv=p.s===1?9-r:r;
+  if(p.t==='P')v+=adv>=4?(adv-3)*15+(f>=3&&f<=5?10:0):0;
+  if(p.t==='H')v+=10-Math.abs(f-4)*4-Math.abs(4.5-r)*2;
+  if(p.t==='R')v+=adv>=5?20:0;
+  if(p.t==='C')v+=adv>=1?10:0;
+  sc+=p.s===1?v:-v}
+ return turn===1?sc:-sc}
+let nodes,deadline,stopped;
+function order(ms){for(const m of ms)m.o=m.cap?10*VAL[m.cap.t]-VAL[bd[m.from].t]/10+1e4:0;return ms.sort((a,b)=>b.o-a.o)}
+function quies(a,b,d){nodes++;const st=evaluate();if(st>=b)return b;if(st>a)a=st;if(d>4)return a;const me=turn;
+ for(const m of order(gen(me,true))){if(m.cap.t==='K')return 90000;make(m);if(inCheck(me)){unmake();continue}const v=-quies(-b,-a,d+1);unmake();if(v>=b)return b;if(v>a)a=v}return a}
+function search(d,a,b,ply){if((++nodes&511)===0&&performance.now()>deadline)stopped=true;if(stopped)return 0;
+ if(d<=0)return quies(a,b,0);const me=turn;let any=false;
+ for(const m of order(gen(me,false))){if(m.cap&&m.cap.t==='K')return 90000-ply;make(m);if(inCheck(me)){unmake();continue}any=true;const v=-search(d-1,-b,-a,ply+1);unmake();if(stopped)return 0;if(v>=b)return b;if(v>a)a=v}
+ if(!any)return -90000+ply;return a}
+function bestMove(){const root=order(legal(turn));if(!root.length)return null;nodes=0;stopped=false;const maxD=[1,3,5][level],budget=[300,1000,2000][level];deadline=performance.now()+budget;let best=root[0],scores=[];
+ for(let d=1;d<=maxD;d++){let a=-1e9,bm=null,sc=[];for(const m of root){make(m);const rep=keys.includes(key());let v=-search(d-1,-1e9,-a,1);if(rep&&!stopped)v=Math.min(v,-30);unmake();if(stopped)break;sc.push([m,v]);if(v>a){a=v;bm=m}}
+  if(stopped)break;best=bm;scores=sc;root.sort((x,y)=>(x===bm?-1:y===bm?1:0))}
+ if(level===0&&scores.length){scores.sort((x,y)=>y[1]-x[1]);const ok=scores.filter(s=>s[1]>=scores[0][1]-150);best=ok[Math.random()*ok.length|0][0]}
+ return best}
+// ---- 그리기 ----
+function pos(s){let r=RR(s),f=FF(s);if(flip){r=H-1-r;f=W-1-f}return[PAD+f*G,PAD+r*G]}
+function line(x1,y1,x2,y2){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
+function draw(){ctx.fillStyle='#e9c27d';ctx.fillRect(0,0,CW,CH);ctx.strokeStyle='#5b3a17';ctx.lineWidth=1.6;
+ for(let r=0;r<H;r++)line(PAD,PAD+r*G,PAD+8*G,PAD+r*G);for(let f=0;f<W;f++)line(PAD+f*G,PAD,PAD+f*G,PAD+9*G);
+ for(const r0 of[0,7]){line(PAD+3*G,PAD+r0*G,PAD+5*G,PAD+(r0+2)*G);line(PAD+5*G,PAD+r0*G,PAD+3*G,PAD+(r0+2)*G)}
+ ctx.lineWidth=3;ctx.strokeRect(PAD,PAD,8*G,9*G);
+ if(lastMv){for(const s of[lastMv.from,lastMv.to]){const[x,y]=pos(s);ctx.fillStyle='#fff3';ctx.strokeStyle='#ff6b5b';ctx.lineWidth=3;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(x,y,G*.47,0,7);ctx.stroke();ctx.setLineDash([])}}
+ const ck=over?-1:(inCheck(turn)?kingSq(turn):-1);
+ for(let i=0;i<90;i++){const p=bd[i];if(p)piece(i,p,i===sel,i===ck)}
+ for(const m of targets){const[x,y]=pos(m.to);ctx.fillStyle=m.cap?'#e5383b99':'#2a9d8faa';ctx.beginPath();ctx.arc(x,y,m.cap?G*.2:G*.14,0,7);ctx.fill()}}
+function piece(i,p,isSel,isChk){const[x,y]=pos(i);const rad=G*(p.t==='K'?.47:p.t==='A'||p.t==='P'?.34:.41);
+ ctx.save();ctx.translate(x,y);ctx.beginPath();for(let k=0;k<8;k++){const a=Math.PI/8+k*Math.PI/4;ctx[k?'lineTo':'moveTo'](Math.cos(a)*rad,Math.sin(a)*rad)}ctx.closePath();
+ ctx.shadowColor='#0005';ctx.shadowOffsetY=3;ctx.shadowBlur=3;ctx.fillStyle=isChk?'#ffd1d1':'#fbf3df';ctx.fill();ctx.shadowColor='transparent';
+ ctx.lineWidth=isSel?5:2.5;ctx.strokeStyle=isSel?'#ff6b5b':(p.s===1?'#11698e':'#c1121f');ctx.stroke();
+ ctx.fillStyle=p.s===1?'#0b5f7e':'#c1121f';ctx.font=`900 ${Math.round(rad*1.15)}px "Noto Serif KR","Noto Serif CJK KR","Batang","SimSun",serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(HAN[p.t][p.s-1],0,rad*.06);ctx.restore()}
+function setStatus(){const nm=s=>s===1?'초':'한';let t;
+ if(over){if(over.draw)t='무승부예요';else t=ai?(over.w===human?'🎉 이겼어요!':'😢 컴퓨터가 이겼어요'):`🎉 ${nm(over.w)} 승리!`;if(over.why)t+=' · '+over.why}
+ else if(thinking)t='컴퓨터가 생각하는 중…';else{t=ai?(turn===human?'내 차례예요':'컴퓨터 차례'):`${nm(turn)} 차례`;if(inCheck(turn))t+=' · 장군!'}
+ $('status').textContent=t}
+function checkEnd(){if(!legal(turn).length){over={w:3-turn,why:'외통'};return}
+ if(quiet>=100){const a=material(1)/100,b=material(2)/100+1.5;over={w:a>b?1:2,why:`점수 판정 ${a} : ${b}`};return}
+ const k=key();if(keys.filter(x=>x===k).length>=3){over={draw:true,why:'같은 수 3번 반복'}}}
+function doMove(m){make(m);keys.push(key());lastMv=m;sel=-1;targets=[];over=null;checkEnd();draw();setStatus()}
+function aiTurn(){if(!ai||over||turn===human)return;thinking=true;setStatus();setTimeout(()=>{const m=bestMove();thinking=false;if(m)doMove(m);else setStatus()},60)}
+cv.addEventListener('click',e=>{if(over||thinking)return;if(ai&&turn!==human)return;const rc=cv.getBoundingClientRect(),x=(e.clientX-rc.left)/rc.width*CW,y=(e.clientY-rc.top)/rc.height*CH;let f=Math.round((x-PAD)/G),r=Math.round((y-PAD)/G);if(flip){f=W-1-f;r=H-1-r}if(!inB(r,f))return;const s=sq(r,f);
+ const m=targets.find(t=>t.to===s);if(m){doMove(m);aiTurn();return}
+ const p=bd[s];if(p&&p.s===turn){sel=s;targets=legal(turn).filter(t=>t.from===s)}else{sel=-1;targets=[]}draw()});
+function setupRow(r,s,pat){const back=['R',null,null,'A',null,'A',null,null,'R'];const m={'마':'H','상':'E'};const ch=[...pat].map(c=>m[c]);
+ // 상차림은 각 편이 자기 쪽에서 본 왼쪽부터
+ const order=s===1?[1,2,6,7]:[7,6,2,1];order.forEach((f,k)=>back[f]=ch[k]);back.forEach((t,f)=>{if(t)bd[sq(r,f)]={t,s}})}
+function newGame(){bd=Array(90).fill(null);setupRow(9,1,$('setup1').value);setupRow(0,2,$('setup2').value);
+ bd[sq(8,4)]={t:'K',s:1};bd[sq(1,4)]={t:'K',s:2};for(const f of[1,7]){bd[sq(7,f)]={t:'C',s:1};bd[sq(2,f)]={t:'C',s:2}}for(const f of[0,2,4,6,8]){bd[sq(6,f)]={t:'P',s:1};bd[sq(3,f)]={t:'P',s:2}}
+ turn=1;stack=[];quiet=0;keys=[key()];over=null;sel=-1;targets=[];lastMv=null;thinking=false;ai=$('mode').value==='ai';human=+$('color').value;level=+$('level').value;flip=ai&&human===2;
+ $('colorL').style.display=$('levelL').style.display=ai?'':'none';draw();setStatus();aiTurn()}
+function undo(){if(thinking||!stack.length)return;unmake();keys.pop();while(ai&&stack.length&&turn!==human){unmake();keys.pop()}
+ over=null;sel=-1;targets=[];lastMv=stack.length?stack[stack.length-1].m:null;draw();setStatus();if(ai&&turn!==human)aiTurn()}
+$('newBtn').onclick=newGame;$('undoBtn').onclick=undo;['mode','color','level','setup1','setup2'].forEach(id=>$(id).onchange=newGame);
+window.__janggi={newGame,bestMove,doMove,legal:()=>legal(turn),get over(){return over},get turn(){return turn},setLevel(l){level=l}};
+newGame();
+}
+</script>
+</body>
+</html>

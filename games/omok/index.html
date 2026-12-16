@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오목 | 컴퓨터와 또는 둘이서 하는 무료 온라인 오목 게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 오목 게임이에요. 컴퓨터와 쉬움·보통·어려움 난이도로 대결하거나, 한 화면에서 둘이 번갈아 둘 수 있어요. 쌍삼 금지 규칙도 켜고 끌 수 있어요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/omok/">
+<meta property="og:title" content="오목 | 무료 온라인 오목 게임">
+<meta property="og:description" content="컴퓨터와 또는 둘이서 하는 오목. 설치 없이 바로!">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+:root{--bg:#f6efe2;--ink:#3a2a20;--sub:#7a6452;--card:#fff;--acc:#ff6b5b;--wood:#e3b46b;--line:#5a3d1e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}
+button.main{background:var(--acc);border-color:var(--acc);color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;display:flex;align-items:center;gap:10px;min-height:30px}
+.dot{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset -3px -3px 0 #0002}
+.dot.b{background:#1d1d1d}.dot.w{background:#fafafa;border:1px solid #bbb}
+.boardbox{max-width:min(100%,calc(100vh - 210px),760px);margin:0 auto;background:var(--wood);border-radius:16px;padding:10px;box-shadow:0 6px 0 #b88a45}
+canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+.note{font-size:13px;color:var(--sub);margin-top:10px}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>오목</h1>
+<p class="sub">가로·세로·대각선으로 내 돌 5개를 먼저 이으면 이겨요.</p>
+<div class="bar">
+ <label>방식 <select id="mode"><option value="ai">컴퓨터와 대결</option><option value="pvp">둘이서 번갈아</option></select></label>
+ <label id="colorL">내 돌 <select id="color"><option value="1">흑 (먼저)</option><option value="2">백 (나중)</option></select></label>
+ <label id="levelL">난이도 <select id="level"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></label>
+ <label>쌍삼 금지 <select id="rule33"><option value="1">켜기</option><option value="0">끄기</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+ <button id="undoBtn">무르기</button>
+</div>
+<div class="status" id="status"></div>
+<div class="boardbox"><canvas id="cv" width="720" height="720"></canvas></div>
+<p class="note">쌍삼 금지: 한 수로 열린 삼(양쪽이 막히지 않은 3개)을 두 개 동시에 만드는 자리는 둘 수 없어요(금지 자리는 ✕로 표시). 단, 그 수로 오목이 완성되면 둘 수 있어요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const N=15,$=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const S=cv.width,PAD=30,G=(S-PAD*2)/(N-1);
+let B,turn,hist,over,winLine,ai=false,human=1,level=1,rule33=true,thinking=false,last=-1;
+const DIRS=[[1,0],[0,1],[1,1],[1,-1]];
+const at=(b,x,y)=>x<0||y<0||x>=N||y>=N?-1:b[y*N+x];
+function runLen(b,x,y,dx,dy,c){let n=0;x+=dx;y+=dy;while(at(b,x,y)===c){n++;x+=dx;y+=dy}return n}
+function fiveAt(b,p,c){const x=p%N,y=(p/N)|0;for(const[dx,dy]of DIRS){if(1+runLen(b,x,y,dx,dy,c)+runLen(b,x,y,-dx,-dy,c)>=5)return[dx,dy]}return null}
+// 열린 사: 6칸 [빈,돌,돌,돌,돌,빈]이 p를 포함
+function openFourDir(b,p,c,dx,dy){const x=p%N,y=(p/N)|0;for(let s=-4;s<=0;s++){let ok=true;for(let k=0;k<4;k++){if(at(b,x+(s+k)*dx,y+(s+k)*dy)!==c){ok=false;break}}if(!ok)continue;if(at(b,x+(s-1)*dx,y+(s-1)*dy)===0&&at(b,x+(s+4)*dx,y+(s+4)*dy)===0)return true}return false}
+function openThreeDir(b,p,c,dx,dy){const x=p%N,y=(p/N)|0;for(let k=-4;k<=4;k++){if(!k)continue;const qx=x+k*dx,qy=y+k*dy;if(at(b,qx,qy)!==0)continue;const q=qy*N+qx;b[q]=c;const r=openFourDir(b,p,c,dx,dy)&&!fiveAt(b,q,c);b[q]=0;if(r)return true}return false}
+function forbidden(b,p,c){if(!rule33||b[p])return false;b[p]=c;let f=false;if(!fiveAt(b,p,c)){let n=0;for(const[dx,dy]of DIRS)if(openThreeDir(b,p,c,dx,dy))n++;f=n>=2}b[p]=0;return f}
+// ---- AI 평가 ----
+function lineStr(b,x,y,dx,dy,c){let s='';for(let k=-5;k<=5;k++){const v=k===0?c:at(b,x+k*dx,y+k*dy);s+=v===c?'X':v===0?'.':'O'}return s}
+function winCount(s,len,nx,needEndsEmpty){let n=0;for(let i=Math.max(0,5-len+1);i<=5&&i+len<=11;i++){const w=s.substr(i,len);if(w.includes('O'))continue;let x=0;for(const ch of w)if(ch==='X')x++;if(x!==nx)continue;if(needEndsEmpty&&(w[0]!=='.'||w[len-1]!=='.'))continue;n++}return n}
+function lineScore(b,p,c){const x=p%N,y=(p/N)|0;let tot=0,fours=0,threes=0,f5=false;
+ for(const[dx,dy]of DIRS){const s=lineStr(b,x,y,dx,dy,c);
+  if(/XXXXX/.test(s)){f5=true;continue}
+  if(/\.XXXX\./.test(s)){tot+=3e5;fours+=2;continue}
+  if(winCount(s,5,4)){tot+=1.2e4;fours++;continue}
+  if(winCount(s,6,3,true)){tot+=6000;threes++;continue}
+  const c3=winCount(s,5,3);if(c3){tot+=500+c3*60;continue}
+  const o2=winCount(s,6,2,true);if(o2){tot+=250+o2*60;continue}
+  tot+=winCount(s,5,2)*25+winCount(s,5,1)*4}
+ if(f5)return 1e8;
+ if(fours>=2)tot+=4e5;else if(fours&&threes)tot+=2.5e5;else if(threes>=2)tot+=6e4;
+ return tot}
+function candidates(b){const s=new Set();let any=false;for(let p=0;p<N*N;p++)if(b[p]){any=true;const x=p%N,y=(p/N)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const v=at(b,x+dx,y+dy);if(v===0)s.add((y+dy)*N+x+dx)}}if(!any)s.add(7*N+7);return[...s]}
+// 연속 4 공격(VCF) 탐색
+function fourMoves(b,c){const r=[];for(const p of candidates(b)){if(forbidden(b,p,c))continue;b[p]=c;if(fiveAt(b,p,c)){b[p]=0;return[[p,-1]]}let blk=-1,cnt=0;for(const q of candidates(b)){b[q]=c;const w=fiveAt(b,q,c);b[q]=0;if(w){blk=q;cnt++;if(cnt>1)break}}b[p]=0;if(cnt)r.push([p,cnt>1?-2:blk])}return r}
+function vcf(b,c,d){if(d<=0)return -1;const fm=fourMoves(b,c);for(const[p,blk]of fm){if(blk<0)return p}
+ for(const[p,blk]of fm){b[p]=c;b[blk]=3-c;let win=false;if(!fiveAt(b,blk,3-c)){win=vcf(b,c,d-1)>=0}b[blk]=0;b[p]=0;if(win)return p}return -1}
+function aiMove(c){const b=B,o=3-c,cs=candidates(b).filter(p=>!forbidden(b,p,c));
+ for(const p of cs){b[p]=c;const w=fiveAt(b,p,c);b[p]=0;if(w)return p}
+ for(const p of cs){b[p]=o;const w=fiveAt(b,p,o);b[p]=0;if(w)return p}
+ if(level>0){const v=vcf(b,c,level===2?7:3);if(v>=0)return v}
+ const defW=[.6,.9,1.05][level];let scored=cs.map(p=>{b[p]=c;const a=lineScore(b,p,c);b[p]=o;const d=lineScore(b,p,o);b[p]=0;return{p,v:a+d*defW+Math.random()*(level===0?4000:10)}}).sort((a,b)=>b.v-a.v);
+ if(level===2){let best=null,bv=-Infinity;for(const s of scored.slice(0,8)){b[s.p]=c;const rs=candidates(b).filter(q=>!forbidden(b,q,o));let worst=0;for(const q of rs){b[q]=o;if(fiveAt(b,q,o)){worst=1e9;b[q]=0;break}const v=lineScore(b,q,o);b[q]=0;if(v>worst)worst=v}b[s.p]=0;const val=s.v-worst*.55;if(val>bv){bv=val;best=s.p}}return best}
+ if(level===0&&scored.length>3&&Math.random()<.35)return scored[1+(Math.random()*2|0)].p;
+ return scored[0].p}
+// ---- 그리기 ----
+function px(i){return PAD+i*G}
+function draw(){ctx.clearRect(0,0,S,S);ctx.fillStyle='#e3b46b';ctx.fillRect(0,0,S,S);ctx.strokeStyle='#5a3d1e';ctx.lineWidth=1.4;
+ for(let i=0;i<N;i++){ctx.beginPath();ctx.moveTo(px(0),px(i));ctx.lineTo(px(N-1),px(i));ctx.stroke();ctx.beginPath();ctx.moveTo(px(i),px(0));ctx.lineTo(px(i),px(N-1));ctx.stroke()}
+ ctx.fillStyle='#5a3d1e';for(const[a,c]of[[3,3],[11,3],[7,7],[3,11],[11,11]]){ctx.beginPath();ctx.arc(px(a),px(c),5,0,7);ctx.fill()}
+ if(!over&&rule33&&(!ai||turn===human)){ctx.strokeStyle='#c0392b';ctx.lineWidth=3;for(let p=0;p<N*N;p++)if(!B[p]&&nearAny(p)&&forbidden(B,p,turn)){const x=px(p%N),y=px((p/N)|0),r=G*.22;ctx.beginPath();ctx.moveTo(x-r,y-r);ctx.lineTo(x+r,y+r);ctx.moveTo(x+r,y-r);ctx.lineTo(x-r,y+r);ctx.stroke()}}
+ for(let p=0;p<N*N;p++)if(B[p]){const x=px(p%N),y=px((p/N)|0),r=G*.45;const g=ctx.createRadialGradient(x-r*.35,y-r*.35,r*.1,x,y,r);if(B[p]===1){g.addColorStop(0,'#666');g.addColorStop(1,'#111')}else{g.addColorStop(0,'#fff');g.addColorStop(1,'#cfcfcf')}ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.strokeStyle='#0004';ctx.lineWidth=1;ctx.stroke()}
+ if(last>=0){ctx.fillStyle=B[last]===1?'#ff6b5b':'#e74c3c';ctx.beginPath();ctx.arc(px(last%N),px((last/N)|0),G*.13,0,7);ctx.fill()}
+ if(winLine){ctx.strokeStyle='#ff3b30';ctx.lineWidth=6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(px(winLine[0]%N),px((winLine[0]/N)|0));ctx.lineTo(px(winLine[1]%N),px((winLine[1]/N)|0));ctx.stroke()}
+}
+function nearAny(p){const x=p%N,y=(p/N)|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)if(at(B,x+dx,y+dy)>0)return true;return false}
+function setStatus(){const nm=c=>c===1?'흑':'백';let t;
+ if(over)t=over==='draw'?'무승부예요!':(ai?(over===human?'🎉 이겼어요!':'😢 컴퓨터가 이겼어요'):`🎉 ${nm(over)} 승리!`);
+ else if(thinking)t='컴퓨터가 생각하는 중…';
+ else t=ai?(turn===human?'내 차례예요':'컴퓨터 차례'):`${nm(turn)} 차례`;
+ $('status').innerHTML=`<span class="dot ${(over&&over!=='draw'?over:turn)===1?'b':'w'}"></span>${t}`}
+function play(p){if(over||B[p])return false;if(forbidden(B,p,turn))return false;B[p]=turn;hist.push(p);last=p;const w=fiveAt(B,p,turn);
+ if(w){over=turn;const x=p%N,y=(p/N)|0,[dx,dy]=w;const a=runLen(B,x,y,-dx,-dy,turn),c=runLen(B,x,y,dx,dy,turn);winLine=[(y-a*dy)*N+x-a*dx,(y+c*dy)*N+x+c*dx]}
+ else if(hist.length===N*N)over='draw';else turn=3-turn;draw();setStatus();return true}
+function aiTurn(){if(!ai||over||turn===human)return;thinking=true;setStatus();setTimeout(()=>{const p=aiMove(turn);thinking=false;play(p)},level===2?250:120)}
+function newGame(){B=new Int8Array(N*N);turn=1;hist=[];over=0;winLine=null;last=-1;thinking=false;ai=$('mode').value==='ai';human=+$('color').value;level=+$('level').value;rule33=$('rule33').value==='1';
+ $('colorL').style.display=$('levelL').style.display=ai?'':'none';draw();setStatus();aiTurn()}
+function undo(){if(thinking||!hist.length)return;const nt=()=>hist.length%2?2:1;
+ B[hist.pop()]=0;while(ai&&hist.length&&nt()!==human)B[hist.pop()]=0;
+ turn=nt();over=0;winLine=null;last=hist.length?hist[hist.length-1]:-1;draw();setStatus();if(ai&&turn!==human)aiTurn()}
+cv.addEventListener('click',e=>{if(thinking||over)return;if(ai&&turn!==human)return;const r=cv.getBoundingClientRect(),sx=(e.clientX-r.left)/r.width*S,sy=(e.clientY-r.top)/r.height*S;const x=Math.round((sx-PAD)/G),y=Math.round((sy-PAD)/G);if(x<0||y<0||x>=N||y>=N)return;if(play(y*N+x))aiTurn()});
+$('newBtn').onclick=newGame;$('undoBtn').onclick=undo;['mode','color','level','rule33'].forEach(id=>$(id).onchange=newGame);
+window.__omok={get B(){return B},get turn(){return turn},get over(){return over},play,aiMove,newGame,setLevel(l){level=l}};
+newGame();
+}
+</script>
+</body>
+</html>
