@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>냥이 쥐잡기 LIVE | 3D 공원에서 쥐를 쫓는 고양이 틱톡 라이브 게임</title>
+<meta name="description" content="3D 공원에 숨은 쥐를 고양이가 모두 잡으면 레벨이 올라가는 틱톡 라이브용 웹게임이에요. 시청자는 선물로 쥐 떼를 풀어 방해하거나 친구 고양이·캣닢으로 도울 수 있어요. 틱파이니티 키 입력으로 연동돼요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/cat-mouse-live/">
+<meta property="og:title" content="냥이 쥐잡기 LIVE | 틱톡 라이브 고양이 게임">
+<meta property="og:description" content="쥐 떼를 쫓는 3D 고양이 사냥 게임. 시청자 선물로 방해·도움!">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 귀엽고 시끌벅적한 라이브 방송용 캐주얼 게임
+   IDEA: 위에서 내려다보는 아늑한 거실 미니어처, 방송 오버레이 UI
+   PICTURE: 게임 화면 자체가 그림 — 화면 전체를 3D 거실이 채움
+   COLOUR and TYPE: 따뜻한 원목·크림 바탕, 세이지 그린 벽, 코랄 강조 / Jua + Noto Sans KR
+   LAYOUT: 전체 화면 캔버스, 위 가운데 카운터, 오른쪽 선물 효과표, 왼쪽 아래 선물 피드 */
+:root{color-scheme:light dark;--ink:#3a2a20;--card:rgba(255,250,242,.92);--coral:#ff6b5b;--sage:#5fa38f;--gold:#ffc94a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#bfe3f7;font:15px/1.4 "Noto Sans KR",system-ui,sans-serif;color:var(--ink)}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.hud{position:fixed;pointer-events:none;z-index:5}
+#logo{top:14px;left:16px;font:24px/1 Jua,sans-serif;color:#fff;background:var(--coral);padding:10px 16px 8px;border-radius:14px;box-shadow:0 4px 0 #c94b3e}
+#logo small{display:block;font:12px "Noto Sans KR";opacity:.9;margin-top:3px}
+#top{top:12px;left:50%;transform:translateX(-50%);text-align:center}
+#lvl{display:inline-block;font:16px Jua,sans-serif;background:#3a2a20;color:var(--gold);padding:5px 14px 3px;border-radius:99px}
+#count{font:clamp(44px,7vw,72px)/1 Jua,sans-serif;color:#fff;-webkit-text-stroke:3px #3a2a20;paint-order:stroke fill;text-shadow:0 5px 0 #3a2a20;margin-top:4px;font-variant-numeric:tabular-nums}
+#countLbl{font:15px Jua,sans-serif;color:#3a2a20;background:var(--card);padding:3px 12px 1px;border-radius:99px;display:inline-block;margin-top:6px}
+#panel{top:14px;right:14px;width:262px;background:var(--card);border-radius:18px;padding:12px;pointer-events:auto;box-shadow:0 6px 24px rgba(60,30,10,.18);max-height:calc(100vh - 28px);overflow:auto}
+#panel h2{font:19px Jua,sans-serif;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center}
+#mute{font:13px "Noto Sans KR";border:0;background:#efe2cf;border-radius:10px;padding:6px 10px;cursor:pointer;color:var(--ink);min-height:32px}
+.g{display:grid;grid-template-columns:26px 30px 1fr;gap:6px;align-items:center;width:100%;border:0;background:#fff;border-radius:12px;padding:7px 8px;margin-bottom:6px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;border-left:5px solid var(--coral);transition:transform .1s}
+.g.good{border-left-color:var(--sage)}
+.g:hover{transform:translateX(-3px)}.g:active{transform:scale(.97)}
+.g:focus-visible{outline:3px solid #3a2a20}
+.g kbd{font:13px Jua,sans-serif;background:#3a2a20;color:#fff;border-radius:6px;text-align:center;padding:3px 0 1px}
+.g .ic{font-size:22px;text-align:center}
+.g b{font:15px Jua,sans-serif;display:block}
+.g span.d{font-size:12px;opacity:.75;display:block}
+#spd{background:#fff;border-radius:12px;padding:8px 10px 6px;margin-bottom:8px}
+#spd label{display:flex;justify-content:space-between;font:15px Jua,sans-serif}
+#spd input{width:100%;accent-color:var(--coral);height:28px}
+#legend{font-size:12px;opacity:.75;margin:6px 2px 0}
+#map{top:86px;left:16px;width:180px;height:180px;border-radius:16px;border:4px solid #fffaf2;box-shadow:0 6px 20px rgba(30,60,30,.25)}
+#feed{left:14px;bottom:14px;width:290px;display:flex;flex-direction:column-reverse;gap:6px}
+#feed div{background:var(--card);border-radius:12px;padding:7px 12px;font-size:14px;animation:fin .3s ease-out}
+#feed div b{font-family:Jua,sans-serif;font-weight:400;color:var(--coral)}
+#help{left:50%;bottom:14px;transform:translateX(-50%);font-size:13px;background:rgba(58,42,32,.75);color:#fff;padding:6px 14px;border-radius:99px;white-space:nowrap}
+#banner{top:34%;left:50%;transform:translate(-50%,-50%);font:clamp(26px,4.2vw,44px)/1.15 Jua,sans-serif;color:#fff;-webkit-text-stroke:3px #3a2a20;paint-order:stroke fill;text-shadow:0 5px 0 #3a2a20;text-align:center;opacity:0;white-space:nowrap}
+#banner.on{animation:pop 2.2s ease-out forwards}
+#banner .ic{font-size:1.3em;-webkit-text-stroke:0;text-shadow:none;margin-right:8px;vertical-align:-.1em}
+#cage{left:50%;bottom:70px;transform:translateX(-50%);pointer-events:auto;font:22px Jua,sans-serif;border:0;background:var(--gold);color:#3a2a20;border-radius:16px;padding:12px 22px 9px;box-shadow:0 5px 0 #c4962a;cursor:pointer;display:none;animation:wob .35s infinite alternate}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+#flash.on{animation:fl .5s ease-out}
+#joy{position:fixed;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:3px solid rgba(255,255,255,.8);background:rgba(58,42,32,.15);display:none;z-index:6;pointer-events:none}
+#joy i{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(255,255,255,.9)}
+#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(58,42,32,.55);padding:16px}
+#start .card{background:#fffaf2;border-radius:26px;padding:30px 30px 26px;max-width:460px;text-align:center;box-shadow:0 10px 0 #c94b3e}
+#start h1{font:44px/1.05 Jua,sans-serif;margin:0 0 10px;color:var(--coral)}
+#start p{margin:0 0 10px;font-size:15px}
+#start .keys{font-size:13px;background:#f3e6d4;border-radius:12px;padding:10px;margin:14px 0 18px;text-align:left;line-height:1.7}
+#go{font:24px Jua,sans-serif;border:0;background:var(--coral);color:#fff;border-radius:16px;padding:14px 40px 10px;cursor:pointer;box-shadow:0 5px 0 #c94b3e}
+#go:active{transform:translateY(3px);box-shadow:0 2px 0 #c94b3e}
+#start .note{font-size:12px;opacity:.6;margin-top:14px}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}20%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}
+@keyframes fin{from{opacity:0;transform:translateX(-20px)}}
+@keyframes fl{0%{opacity:.85}100%{opacity:0}}
+@keyframes wob{from{transform:translateX(-50%) rotate(-3deg)}to{transform:translateX(-50%) rotate(3deg)}}
+@media(max-width:760px){
+  #panel{top:auto;bottom:0;right:0;left:0;width:auto;border-radius:16px 16px 0 0;padding:8px;display:flex;gap:6px;overflow-x:auto;max-height:none}
+  #panel h2,#legend{display:none}
+  .g{flex:none;width:auto;grid-template-columns:24px auto;margin:0;padding:6px 10px}
+  .g kbd,.g span.d{display:none}
+  #spd{flex:none;width:170px;margin:0;padding:4px 10px}
+  #feed{bottom:72px;width:210px}#feed div:nth-child(n+3){display:none}
+  #map{top:62px;left:10px;width:110px;height:110px;border-width:3px}
+  #help{display:none}#logo{font-size:18px;padding:8px 12px 6px}#logo small{display:none}
+  #cage{bottom:90px}
+}
+@media(prefers-reduced-motion:reduce){#banner.on{animation-duration:2.2s}#cage{animation:none}}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="flash"></div>
+<div id="joy"><i></i></div>
+<div class="hud" id="logo">냥이 쥐잡기 LIVE<small>선물 키 1~0 · 틱파이니티 연동</small></div>
+<canvas class="hud" id="map" width="200" height="200"></canvas>
+<div class="hud" id="top"><div id="lvl">LEVEL 1</div><div id="count">0</div><div id="countLbl">남은 쥐</div></div>
+<div class="hud" id="banner"></div>
+<div class="hud" id="feed"></div>
+<div class="hud" id="help">이동: WASD · 방향키 · 화면 드래그 &nbsp;|&nbsp; 선물 테스트: 숫자키 1~0 &nbsp;|&nbsp; 쥐 속도: [ ]</div>
+<button class="hud" id="cage">털실 풀기! 연타 0/10</button>
+<aside class="hud" id="panel"><h2>선물 효과표 <button id="mute" type="button">소리 켜짐</button></h2><div id="spd"><label for="ms">쥐 속도 <b id="msv">80%</b></label><input type="range" id="ms" min="40" max="140" step="10" value="80"></div><div id="gifts"></div><p id="legend">빨간 줄은 방해, 초록 줄은 도움이에요. 눌러서 테스트해 보세요.</p></aside>
+<div id="start"><div class="card">
+  <h1>냥이 쥐잡기 LIVE</h1>
+  <p>공원에 숨어 있는 쥐를 고양이가 전부 잡으면 레벨 클리어! 쥐는 고양이가 다가오면 도망가요. 미니맵을 보고 쫓아가세요.</p>
+  <p>시청자는 선물로 쥐를 풀어 방해하거나, 고양이를 도와줄 수 있어요.</p>
+  <div class="keys">이동: WASD / 방향키 / 화면 드래그<br>선물 효과: 숫자키 1~0 또는 오른쪽 효과표 클릭<br>털실에 묶이면: 스페이스바 10번 연타</div>
+  <button id="go" type="button">사냥 시작!</button>
+  <div class="note">틱파이니티의 '키 입력' 동작에 숫자키 1~0을 넣으면 틱톡 선물과 연결돼요. 게임 창이 선택된 상태여야 해요.</div>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js"></script>
+<script>
+{
+const R = THREE, $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* ---------- renderer / scene ---------- */
+const stage = $('#stage');
+const renderer = new R.WebGLRenderer({antialias: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = R.PCFSoftShadowMap;
+renderer.toneMapping = R.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+stage.appendChild(renderer.domElement);
+const scene = new R.Scene();
+scene.background = new R.Color('#bfe3f7'); scene.fog = new R.Fog('#cfeaf7', 50, 105);
+const camera = new R.PerspectiveCamera(45, 1, .1, 260);
+let camK = 1;
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  camK = w / h < 1 ? 1.75 : w / h < 1.4 ? 1.25 : 1;
+}
+addEventListener('resize', resize); resize();
+
+scene.add(new R.HemisphereLight('#fff4e0', '#a07850', 1.15));
+const sun = new R.DirectionalLight('#fff0d4', 2.7);
+sun.position.set(-10, 24, 14); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 80}); scene.add(sun.target);
+sun.shadow.bias = -.0004; sun.shadow.normalBias = .03;
+scene.add(sun);
+
+const mat = (c, o = {}) => new R.MeshStandardMaterial({color: c, roughness: .75, ...o});
+function mesh(geo, m, x = 0, y = 0, z = 0, parent = scene, cast = true) {
+  const o = new R.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; parent.add(o); return o;
+}
+const box = (w, h, d) => new R.BoxGeometry(w, h, d);
+function canvasTex(w, h, draw, rep) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new R.CanvasTexture(c); t.colorSpace = R.SRGBColorSpace; t.anisotropy = 4;
+  if (rep) { t.wrapS = t.wrapT = R.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+  return t;
+}
+
+/* ---------- park ---------- */
+const BX = 48, BZ0 = -48, BZ1 = 48;
+const OBS = [];   // 고양이 충돌용 장애물 {x,z,r}
+const grassTex = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#7cc26a'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 2600; i++) { g.strokeStyle = pick(['#6ab35a', '#8fd17a', '#73ba62', '#9ad884']); g.lineWidth = 1.4; const x = Math.random() * w, y = Math.random() * h; g.beginPath(); g.moveTo(x, y); g.lineTo(x + rnd(-2, 2), y - rnd(3, 7)); g.stroke(); }
+}, [70, 70]);
+const ground = mesh(new R.PlaneGeometry(300, 300), mat('#ffffff', {map: grassTex, roughness: .95}), 0, 0, 0, scene, false);
+ground.rotation.x = -Math.PI / 2;
+const pathM = mat('#e6cf9f', {roughness: 1});
+const ringPath = mesh(new R.RingGeometry(26, 30.5, 120), pathM, 0, .02, 0, scene, false); ringPath.rotation.x = -Math.PI / 2;
+for (const [w, d] of [[4, 34], [34, 4]]) for (const s of [-1, 1]) {
+  const p = mesh(new R.PlaneGeometry(w, d), pathM, w > d ? s * 18.5 : 0, .018, w > d ? 0 : s * 18.5, scene, false); p.rotation.x = -Math.PI / 2;
+}
+const tileTex = canvasTex(256, 256, (g, w) => { g.fillStyle = '#ddd4c4'; g.fillRect(0, 0, w, w); g.strokeStyle = '#bfb5a3'; g.lineWidth = 3; for (let i = 0; i <= 8; i++) { g.beginPath(); g.moveTo(i * 32, 0); g.lineTo(i * 32, w); g.moveTo(0, i * 32); g.lineTo(w, i * 32); g.stroke(); } }, [3, 3]);
+const plaza = mesh(new R.CircleGeometry(10, 64), mat('#ffffff', {map: tileTex, roughness: .9}), 0, .025, 0, scene, false); plaza.rotation.x = -Math.PI / 2;
+// fountain
+const stoneM = mat('#f1ece2', {roughness: .7});
+mesh(new R.CylinderGeometry(3.4, 3.6, .9, 40), stoneM, 0, .45, 0);
+mesh(new R.CylinderGeometry(3, 3, .1, 40), mat('#5fb6e6', {roughness: .1, metalness: .1, emissive: '#2a6f9a', emissiveIntensity: .25}), 0, .82, 0, scene, false);
+mesh(new R.CylinderGeometry(.35, .5, 2.4, 16), stoneM, 0, 1.6, 0);
+mesh(new R.CylinderGeometry(1.4, .5, .5, 28), stoneM, 0, 2.9, 0);
+const spout = mesh(new R.SphereGeometry(.45, 16, 12), mat('#9fdcff', {transparent: true, opacity: .75, emissive: '#6cc4f5', emissiveIntensity: .4}), 0, 3.5, 0, scene, false);
+OBS.push({x: 0, z: 0, r: 3.6});
+// trees (instanced)
+const trunkGeo = new R.CylinderGeometry(.28, .4, 2.2, 8); trunkGeo.translate(0, 1.1, 0);
+const leafGeo = new R.IcosahedronGeometry(1.5, 1);
+const treeSpots = [];
+const okSpot = (x, z) => { const r = Math.hypot(x, z); return r > 12 && (r < 23.5 || r > 33) && !(r < 30 && (Math.abs(x) < 3.5 || Math.abs(z) < 3.5)); };
+let guard = 0;
+while (treeSpots.length < 130 && guard++ < 5000) { const x = rnd(-46, 46), z = rnd(-46, 46); if (okSpot(x, z) && treeSpots.every(t => Math.hypot(t.x - x, t.z - z) > 4.5)) treeSpots.push({x, z, s: rnd(.8, 1.35), inside: true}); }
+guard = 0;
+while (treeSpots.length < 260 && guard++ < 5000) { const x = rnd(-95, 95), z = rnd(-95, 60); if (Math.max(Math.abs(x), Math.abs(z)) > 53) treeSpots.push({x, z, s: rnd(1, 1.7)}); }
+const trunks = new R.InstancedMesh(trunkGeo, mat('#8a5a3b'), treeSpots.length);
+const leaves = new R.InstancedMesh(leafGeo, new R.MeshStandardMaterial({roughness: .8, flatShading: true}), treeSpots.length * 3);
+trunks.castShadow = leaves.castShadow = true; trunks.receiveShadow = leaves.receiveShadow = true;
+const tm = new R.Matrix4(), tq = new R.Quaternion(), tv = new R.Vector3(), ts = new R.Vector3(), leafCols = ['#4f9d4f', '#5fb35a', '#3f8c48', '#6cbf5e', '#e0a43f'].map(c => new R.Color(c));
+treeSpots.forEach((t, i) => {
+  tm.compose(tv.set(t.x, 0, t.z), tq.identity(), ts.setScalar(t.s)); trunks.setMatrixAt(i, tm);
+  const col = Math.random() < .12 ? leafCols[4] : pick(leafCols.slice(0, 4));
+  for (let k = 0; k < 3; k++) {
+    tq.setFromEuler(new R.Euler(rnd(0, 1), rnd(0, 6), 0));
+    tm.compose(tv.set(t.x + rnd(-.6, .6) * t.s, (2.6 + k * .9) * t.s, t.z + rnd(-.6, .6) * t.s), tq, ts.setScalar(t.s * (1.15 - k * .25)));
+    leaves.setMatrixAt(i * 3 + k, tm); leaves.setColorAt(i * 3 + k, col);
+  }
+  if (t.inside) OBS.push({x: t.x, z: t.z, r: .55 * t.s});
+});
+scene.add(trunks, leaves);
+// bushes + flowers
+const bushes = new R.InstancedMesh(new R.IcosahedronGeometry(.8, 1), new R.MeshStandardMaterial({roughness: .9, flatShading: true}), 90);
+const flowers = new R.InstancedMesh(new R.IcosahedronGeometry(.13, 0), new R.MeshStandardMaterial({roughness: .6}), 1400);
+bushes.castShadow = true; bushes.receiveShadow = true;
+const flowerCols = ['#ff6b8a', '#ffd84d', '#ffffff', '#b58cff', '#ff9f43'].map(c => new R.Color(c));
+let fi = 0;
+for (let b = 0; b < 90; b++) {
+  let x, z; do { x = rnd(-46, 46); z = rnd(-46, 46); } while (!okSpot(x, z));
+  tm.compose(tv.set(x, .35, z), tq.identity(), ts.set(rnd(.8, 1.4), rnd(.6, 1), rnd(.8, 1.4))); bushes.setMatrixAt(b, tm); bushes.setColorAt(b, pick(leafCols.slice(0, 4)));
+  const fc = pick(flowerCols);
+  for (let k = 0; k < 15 && fi < 1400; k++, fi++) { tm.compose(tv.set(x + rnd(-2.5, 2.5), .14, z + rnd(-2.5, 2.5)), tq.identity(), ts.setScalar(rnd(.8, 1.3))); flowers.setMatrixAt(fi, tm); flowers.setColorAt(fi, fc); }
+}
+flowers.count = fi; scene.add(bushes, flowers);
+// benches + lamps along the path
+for (let i = 0; i < 8; i++) {
+  const a = i / 8 * Math.PI * 2 + Math.PI / 8, b = new R.Group(); b.position.set(Math.cos(a) * 32.3, 0, Math.sin(a) * 32.3); b.rotation.y = -a - Math.PI / 2; scene.add(b);
+  mesh(box(2.6, .15, .7), mat('#b5764a'), 0, .7, 0, b); mesh(box(2.6, .6, .12), mat('#b5764a'), 0, 1.15, -.32, b);
+  for (const s of [-1, 1]) mesh(box(.12, .7, .6), mat('#3a3a40'), s * 1.1, .35, 0, b);
+  const l = new R.Group(), la = a + Math.PI / 8; l.position.set(Math.cos(la) * 24.5, 0, Math.sin(la) * 24.5); scene.add(l);
+  mesh(new R.CylinderGeometry(.09, .12, 4, 8), mat('#3a3a40'), 0, 2, 0, l);
+  mesh(new R.SphereGeometry(.35, 14, 10), mat('#fff6d8', {emissive: '#ffe08a', emissiveIntensity: .6}), 0, 4.1, 0, l);
+  OBS.push({x: l.position.x, z: l.position.z, r: .3});
+}
+// fence around play area
+const posts = new R.InstancedMesh(box(.3, 1.3, .3), mat('#f3e3c6'), 140); posts.castShadow = true;
+let pi = 0;
+for (let v = -49; v <= 49 && pi < 136; v += 2.9) for (const [x, z] of [[v, -49.5], [v, 49.5], [-49.5, v], [49.5, v]]) if (pi < 140) { tm.compose(tv.set(x, .65, z), tq.identity(), ts.setScalar(1)); posts.setMatrixAt(pi++, tm); }
+posts.count = pi; scene.add(posts);
+for (const y of [.5, 1]) { mesh(box(99, .12, .12), mat('#f3e3c6'), 0, y, -49.5); mesh(box(99, .12, .12), mat('#f3e3c6'), 0, y, 49.5); mesh(box(.12, .12, 99), mat('#f3e3c6'), -49.5, y, 0); mesh(box(.12, .12, 99), mat('#f3e3c6'), 49.5, y, 0); }
+
+/* ---------- animals ---------- */
+function makeAnimal(o) {
+  const g = new R.Group(), M = c => mat(c, {roughness: .85});
+  const bodyM = M(o.body), bellyM = M(o.belly), pinkM = M('#ff8fa3'), darkM = mat('#231a22', {roughness: .25});
+  const body = mesh(new R.SphereGeometry(.5, 28, 20), bodyM, 0, .75, 0, g); body.scale.set(1, .85, o.long || 1.35);
+  const belly = mesh(new R.SphereGeometry(.42, 24, 16), bellyM, 0, .66, .14, g); belly.scale.set(.86, .74, 1.12);
+  const head = new R.Group(); head.position.set(0, 1.28, .62); g.add(head);
+  mesh(new R.SphereGeometry(.48, 28, 20), bodyM, 0, 0, 0, head).scale.set(1.08, .95, .95);
+  if (o.snout) {
+    mesh(new R.SphereGeometry(.24, 20, 14), bellyM, 0, -.12, .4, head).scale.set(1, .8, 1.2);
+    mesh(new R.SphereGeometry(.085, 12, 10), darkM, 0, -.03, .67, head);
+  } else {
+    for (const s of [-1, 1]) mesh(new R.SphereGeometry(.13, 16, 12), bellyM, s * .1, -.14, .38, head).scale.set(1, .8, .8);
+    mesh(new R.SphereGeometry(.055, 12, 10), pinkM, 0, -.06, .46, head);
+  }
+  const shine = mat('#ffffff', {emissive: '#ffffff', emissiveIntensity: .7});
+  for (const s of [-1, 1]) {
+    mesh(new R.SphereGeometry(.078, 16, 12), darkM, s * .19, .07, .4, head, false).scale.set(1, 1.25, .6);
+    mesh(new R.SphereGeometry(.026, 8, 8), shine, s * .19 + .025, .11, .445, head, false);
+    mesh(new R.SphereGeometry(.07, 12, 8), M('#ffb3c1'), s * .31, -.1, .33, head, false).scale.set(1, .5, .3);
+    if (o.snout) {
+      const ear = mesh(new R.SphereGeometry(.16, 16, 12), M(o.ear), s * .45, -.04, -.02, head); ear.scale.set(.6, 1.55, .9); ear.rotation.z = s * .35;
+    } else {
+      const ear = mesh(new R.ConeGeometry(.17, .34, 4), bodyM, s * .27, .43, -.02, head); ear.rotation.set(0, Math.PI / 4, s * -.3);
+      const inner = mesh(new R.ConeGeometry(.09, .2, 4), pinkM, s * .27, .4, .05, head, false); inner.rotation.copy(ear.rotation);
+    }
+  }
+  if (o.stripes) for (let i = -1; i <= 1; i++) { const st = mesh(box(.07, .04, .22), M(o.stripes), i * .13, .43, .1, head, false); st.rotation.set(-.45, 0, i * -.15); }
+  if (o.collar) {
+    const c = mesh(new R.TorusGeometry(.34, .055, 8, 28), mat('#e8413a'), 0, 1.0, .5, g, false); c.rotation.x = Math.PI / 2 - .35;
+    mesh(new R.SphereGeometry(.085, 14, 10), mat('#ffcf3f', {metalness: .6, roughness: .3}), 0, .9, .82, g);
+  }
+  const legs = [];
+  for (const [sx, sz] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
+    const p = new R.Group(); p.position.set(sx * .26, .55, sz * .38 * (o.long ? o.long / 1.35 : 1)); g.add(p);
+    mesh(new R.CylinderGeometry(.11, .1, .42, 12), bodyM, 0, -.2, 0, p);
+    mesh(new R.SphereGeometry(.13, 14, 10), bellyM, 0, -.42, .03, p).scale.set(1, .7, 1.2);
+    legs.push(p);
+  }
+  const tail = [];
+  for (let i = 0; i < 8; i++) tail.push(mesh(new R.SphereGeometry(.12 - i * .006, 10, 8), i > 5 && o.tailTip ? M(o.tailTip) : bodyM, 0, 0, 0, g));
+  return {g, legs, tail, head, body, tz: -(o.long || 1.35) * .5};
+}
+function animAnimal(a, t, move, wag) {
+  a.legs.forEach((l, i) => l.rotation.x = Math.sin(t * 14 + (i === 0 || i === 3 ? 0 : Math.PI)) * .75 * move);
+  a.body.position.y = .75 + Math.abs(Math.sin(t * 14)) * .06 * move;
+  a.head.position.y = 1.28 + Math.abs(Math.sin(t * 14 + .5)) * .06 * move + Math.sin(t * 2.2) * .02;
+  a.head.rotation.z = Math.sin(t * 1.7) * .06 * (1 - move);
+  a.tail.forEach((s, i) => s.position.set(Math.sin(t * wag - i * .55) * i * .035, .82 + i * .105 - i * i * .004, a.tz - .02 - i * .055));
+}
+
+const cat = makeAnimal({body: '#f4a340', belly: '#fff6ea', stripes: '#d97f22', tailTip: '#d97f22', collar: true});
+cat.g.scale.setScalar(1.35); scene.add(cat.g);
+const C = {x: 0, z: 8, vx: 0, vz: 0, ang: 0, shrink: 0, boost: 0, dizzy: 0, caged: false, hits: 0, squash: 0};
+const ring = mesh(new R.RingGeometry(.9, 1, 56), new R.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: .5, depthWrite: false}), 0, .03, 0, scene, false);
+ring.rotation.x = -Math.PI / 2; ring.receiveShadow = false;
+const stars = new R.Group(); stars.visible = false; scene.add(stars);
+for (let i = 0; i < 4; i++) { const a = i / 4 * 6.28; mesh(new R.OctahedronGeometry(.18), mat('#ffe14d', {emissive: '#ffc400', emissiveIntensity: .8}), Math.cos(a) * .7, 0, Math.sin(a) * .7, stars, false); }
+
+/* ---------- mice (instanced) ---------- */
+function mergeGeos(parts) {
+  const pos = [], nor = [], col = [];
+  for (const [g0, c] of parts) {
+    const g = g0.index ? g0.toNonIndexed() : g0, p = g.attributes.position.array, n = g.attributes.normal.array, cc = new R.Color(c);
+    for (let i = 0; i < p.length; i += 3) { pos.push(p[i], p[i + 1], p[i + 2]); nor.push(n[i], n[i + 1], n[i + 2]); col.push(cc.r, cc.g, cc.b); }
+  }
+  const g = new R.BufferGeometry();
+  g.setAttribute('position', new R.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new R.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new R.Float32BufferAttribute(col, 3));
+  return g;
+}
+const mouseGeo = (() => {
+  const S = (r, w, h) => new R.SphereGeometry(r, w, h);
+  const parts = [
+    [S(.28, 14, 10).scale(1, .8, 1.35).translate(0, .24, 0), '#ffffff'],
+    [S(.19, 12, 10).scale(1, .95, 1.15).translate(0, .31, .38), '#ffffff'],
+    [S(.05, 8, 6).translate(0, .3, .6), '#ff8fa8'],
+    [new R.CylinderGeometry(.03, .012, .7, 5).rotateX(Math.PI / 2 - .25).translate(0, .2, -.66), '#ffc0cc'],
+  ];
+  for (const s of [-1, 1]) {
+    parts.push([S(.12, 10, 8).scale(1, 1, .35).translate(s * .14, .5, .3), '#ffb3c4']);
+    parts.push([S(.036, 6, 6).translate(s * .085, .37, .52), '#1a1418']);
+    parts.push([S(.07, 6, 5).scale(1, .5, 1.3).translate(s * .17, .04, .18), '#ffc0cc']);
+  }
+  return mergeGeos(parts);
+})();
+const CAP = 60000;
+const MM = new R.InstancedMesh(mouseGeo, new R.MeshStandardMaterial({roughness: .7, vertexColors: true}), CAP);
+MM.instanceMatrix.setUsage(R.DynamicDrawUsage);
+MM.instanceColor = new R.InstancedBufferAttribute(new Float32Array(CAP * 3), 3);
+MM.castShadow = true; MM.frustumCulled = false; MM.count = 0; scene.add(MM);
+const furCols = ['#9aa0a8', '#9aa0a8', '#a47a5b', '#e9e3d9', '#6d6870', '#c79b74'].map(c => new R.Color(c)), gold = new R.Color('#ffcc33');
+const M = {n: 0, px: new Float32Array(CAP), py: new Float32Array(CAP), pz: new Float32Array(CAP), vx: new Float32Array(CAP), vy: new Float32Array(CAP), vz: new Float32Array(CAP), rot: new Float32Array(CAP), sc: new Float32Array(CAP), sk: new Float32Array(CAP), wt: new Float32Array(CAP), ph: new Float32Array(CAP), st: new Uint8Array(CAP), tg: new Uint8Array(CAP), dirty: false, cdirty: false};
+function writeM(i) {
+  const e = MM.instanceMatrix.array, o = i * 16, s = M.sc[i] * (1 - M.sk[i] * .85), c = Math.cos(M.rot[i]) * s, n = Math.sin(M.rot[i]) * s;
+  const hop = M.st[i] === 3 ? Math.abs(Math.sin(M.ph[i])) * .14 : 0;
+  e[o] = c; e[o + 1] = 0; e[o + 2] = -n; e[o + 3] = 0; e[o + 4] = 0; e[o + 5] = s; e[o + 6] = 0; e[o + 7] = 0;
+  e[o + 8] = n; e[o + 9] = 0; e[o + 10] = c; e[o + 11] = 0; e[o + 12] = M.px[i]; e[o + 13] = M.py[i] + hop; e[o + 14] = M.pz[i]; e[o + 15] = 1;
+  M.dirty = true;
+}
+function spawnMouse(x, z, vx = 0, vz = 0, vy = 0, y = 0) {
+  if (M.n >= CAP) return;
+  const i = M.n++;
+  M.px[i] = Math.max(-BX, Math.min(BX, x)); M.pz[i] = Math.max(BZ0, Math.min(BZ1, z)); M.py[i] = y;
+  M.vx[i] = vx; M.vz[i] = vz; M.vy[i] = vy; M.sk[i] = 0; M.ph[i] = Math.random() * 6;
+  M.rot[i] = (vx || vz) ? Math.atan2(vx, vz) : Math.random() * 6.28;
+  M.st[i] = (vy || y) ? 1 : (vx || vz) ? 3 : 0; M.wt[i] = M.st[i] === 3 ? rnd(.6, 1.6) : rnd(0, 4);
+  const isGold = Math.random() < .01, col = isGold ? gold : pick(furCols), a = MM.instanceColor.array;
+  M.sc[i] = isGold ? 1.35 : rnd(.8, 1.15);
+  a[i * 3] = col.r; a[i * 3 + 1] = col.g; a[i * 3 + 2] = col.b; M.cdirty = true;
+  writeM(i);
+}
+function removeMouse(i) {
+  const l = --M.n;
+  if (i !== l) {
+    for (const k of ['px', 'py', 'pz', 'vx', 'vy', 'vz', 'rot', 'sc', 'sk', 'wt', 'ph', 'st', 'tg']) M[k][i] = M[k][l];
+    MM.instanceMatrix.array.copyWithin(i * 16, l * 16, l * 16 + 16);
+    MM.instanceColor.array.copyWithin(i * 3, l * 3, l * 3 + 3);
+    M.dirty = M.cdirty = true;
+  }
+}
+/* sinks: things that catch mice. slot 0 = cat */
+const catSink = {x: 0, z: 0, y: .8, r: 1.6, on: true};
+const sinks = [catSink];
+let pend = 0, caught = 0, lure = null, MS = .8;
+const holes = [];
+function makeHole() {
+  const g = new R.Group();
+  const d = mesh(new R.CircleGeometry(1, 28), mat('#24170f', {roughness: 1}), 0, .04, 0, g, false); d.rotation.x = -Math.PI / 2;
+  const r = mesh(new R.TorusGeometry(1.05, .28, 8, 28), mat('#8a6040', {roughness: 1}), 0, .06, 0, g); r.rotation.x = Math.PI / 2; r.scale.z = .45;
+  return g;
+}
+function openHole(x, z, n, rate) {
+  x = Math.max(-BX + 1, Math.min(BX - 1, x)); z = Math.max(BZ0 + 1, Math.min(BZ1 - 1, z));
+  const g = makeHole(); g.position.set(x, 0, z); g.scale.setScalar(.01); scene.add(g);
+  holes.push({x, z, n, rate, acc: 0, g, t: 0, done: 0}); pend += n;
+}
+function updateMice(dt) {
+  // holes
+  for (let h = holes.length - 1; h >= 0; h--) {
+    const H = holes[h]; H.t += dt;
+    if (H.n > 0) {
+      H.g.scale.setScalar(Math.min(1, H.t * 4));
+      H.acc += H.rate * dt; let k = Math.min(Math.floor(H.acc), H.n); H.acc -= k; H.n -= k; pend -= k;
+      while (k-- > 0) { const a = Math.random() * 6.28, sp = rnd(3, 7.5) * MS; spawnMouse(H.x, H.z, Math.cos(a) * sp, Math.sin(a) * sp); }
+    } else { H.done += dt; H.g.scale.setScalar(Math.max(.01, 1 - H.done * 2)); if (H.done > .5) { scene.remove(H.g); holes.splice(h, 1); } }
+  }
+  const act = [];
+  sinks.forEach((s, k) => { if (s.on && s.r > 0) act.push(k); });
+  const flee = catSink.on, fr2 = 7.5 * 7.5, cx = C.x, cz = C.z;
+  const {px, py, pz, vx, vy, vz, st, sk, tg, wt, ph} = M;
+  for (let i = M.n - 1; i >= 0; i--) {
+    if (st[i] === 2) {
+      const s = sinks[tg[i]];
+      if (!s || !s.on) { removeMouse(i); caught++; continue; }
+      const dx = s.x - px[i], dy = s.y - py[i], dz = s.z - pz[i], d = Math.hypot(dx, dy, dz);
+      sk[i] = Math.min(1, sk[i] + dt * 3.2);
+      if (d < .35 || sk[i] >= 1) { removeMouse(i); caught++; squeak(); continue; }
+      const step = Math.min(d, dt * (5 + sk[i] * 26));
+      px[i] += dx / d * step; py[i] += dy / d * step + dt * 2 * (1 - sk[i]); pz[i] += dz / d * step;
+      M.rot[i] += dt * 14; writeM(i); continue;
+    }
+    if (st[i] === 1) {
+      vy[i] -= 26 * dt; px[i] += vx[i] * dt; py[i] += vy[i] * dt; pz[i] += vz[i] * dt;
+      if (py[i] <= 0) { py[i] = 0; vy[i] = 0; st[i] = 3; wt[i] = rnd(.5, 1.2); }
+      px[i] = Math.max(-BX, Math.min(BX, px[i])); pz[i] = Math.max(BZ0, Math.min(BZ1, pz[i]));
+      M.rot[i] += dt * 8; writeM(i);
+    } else {
+      const dx = px[i] - cx, dz = pz[i] - cz, d2 = dx * dx + dz * dz;
+      if (flee && d2 < fr2) {
+        const d = Math.sqrt(d2) || 1, j = ((i % 7) - 3) * .16, ax = dx / d, az = dz / d;
+        const tx = (ax * Math.cos(j) - az * Math.sin(j)) * 7.2 * MS, tz = (ax * Math.sin(j) + az * Math.cos(j)) * 7.2 * MS;
+        vx[i] += (tx - vx[i]) * Math.min(1, dt * 9); vz[i] += (tz - vz[i]) * Math.min(1, dt * 9); st[i] = 3; wt[i] = .5;
+      } else if (lure) {
+        const lx = lure.x - px[i], lz = lure.z - pz[i], l2 = lx * lx + lz * lz;
+        if (l2 < 28 * 28 && l2 > 2.2) { const l = Math.sqrt(l2); vx[i] = lx / l * 6 * MS; vz[i] = lz / l * 6 * MS; st[i] = 3; wt[i] = .3; }
+        else if (l2 <= 2.2 && st[i] === 3) { st[i] = 0; vx[i] = vz[i] = 0; wt[i] = 99; writeM(i); }
+      }
+      if (st[i] === 3) {
+        wt[i] -= dt;
+        if (wt[i] <= 0) { st[i] = 0; vx[i] = vz[i] = 0; wt[i] = rnd(1.5, 5); writeM(i); }
+        else {
+          px[i] += vx[i] * dt; pz[i] += vz[i] * dt;
+          if (px[i] < -BX || px[i] > BX) { px[i] = Math.max(-BX, Math.min(BX, px[i])); vx[i] *= -.3; }
+          if (pz[i] < BZ0 || pz[i] > BZ1) { pz[i] = Math.max(BZ0, Math.min(BZ1, pz[i])); vz[i] *= -.3; }
+          let a = Math.atan2(vx[i], vz[i]) - M.rot[i]; a = Math.atan2(Math.sin(a), Math.cos(a)); M.rot[i] += a * Math.min(1, dt * 12);
+          ph[i] += dt * 24; writeM(i);
+        }
+      } else if ((wt[i] -= dt) <= 0) {
+        if (Math.random() < .5) { const a = Math.random() * 6.28, sp = rnd(1.2, 2.8) * MS; vx[i] = Math.cos(a) * sp; vz[i] = Math.sin(a) * sp; st[i] = 3; wt[i] = rnd(.4, 1.1); }
+        else wt[i] = rnd(1, 4);
+      }
+    }
+    if (py[i] < 1.5) for (const k of act) {
+      const s = sinks[k], dx = s.x - px[i], dz = s.z - pz[i];
+      if (dx * dx + dz * dz < s.r * s.r) { st[i] = 2; tg[i] = k; sk[i] = 0; break; }
+    }
+  }
+  MM.count = M.n;
+  if (M.dirty) { MM.instanceMatrix.needsUpdate = true; M.dirty = false; }
+  if (M.cdirty) { MM.instanceColor.needsUpdate = true; M.cdirty = false; }
+}
+
+/* ---------- props for gifts ---------- */
+const fx = [];
+function makeHammer() {
+  const g = new R.Group(), arm = new R.Group(); g.add(arm);
+  mesh(new R.CylinderGeometry(.12, .12, 2.6, 10), mat('#ffc94a'), 0, 1.3, 0, arm);
+  const head = mesh(new R.CylinderGeometry(.55, .55, 1.3, 20), mat('#ff6b5b'), 0, 2.7, 0, arm); head.rotation.z = Math.PI / 2;
+  for (const s of [-1, 1]) { const cap = mesh(new R.CylinderGeometry(.56, .56, .2, 20), mat('#ffe0a8'), s * .7, 2.7, 0, arm); cap.rotation.z = Math.PI / 2; }
+  // 망치를 든 작은 쥐
+  const mz = new R.Mesh(mouseGeo, new R.MeshStandardMaterial({vertexColors: true, color: '#9aa0a8'})); mz.scale.setScalar(2.2); mz.position.set(-.6, 0, 0); mz.rotation.y = Math.PI / 2; mz.castShadow = true; g.add(mz);
+  g.userData.arm = arm; return g;
+}
+function makeYarn() {
+  const g = new R.Group(), m = mat('#ff7eb3', {roughness: .9});
+  for (let i = 0; i < 7; i++) { const t = mesh(new R.TorusGeometry(1.25, .09, 8, 40), m, 0, 1.15, 0, g); t.rotation.set(rnd(0, 3.14), rnd(0, 3.14), rnd(0, 3.14)); }
+  mesh(new R.SphereGeometry(.45, 16, 12), m, 1.4, .45, .6, g);
+  return g;
+}
+function makeCheese() {
+  const g = new R.Group(), m = mat('#ffcf3f', {roughness: .5});
+  const w = mesh(new R.CylinderGeometry(1.4, 1.4, 1, 28, 1, false, 0, Math.PI * 1.6), m, 0, .5, 0, g);
+  for (let i = 0; i < 6; i++) mesh(new R.SphereGeometry(rnd(.1, .2), 8, 6), mat('#e0a820'), Math.cos(i) * 1.1, rnd(.2, .9), Math.sin(i) * .9, g, false);
+  return g;
+}
+let basket = null;
+
+/* ---------- audio ---------- */
+let ac = null, muted = false, lastPop = 0, combo = 0, comboT = 0;
+function tone(f, d = .07, type = 'triangle', v = .05, slide = 0, delay = 0) {
+  if (!ac || muted) return;
+  const t = ac.currentTime + delay, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + d);
+  g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + .03);
+}
+function squeak(big) { const n = performance.now(); if (!big && n - lastPop < 45) return; lastPop = n; combo = Math.min(combo + 1, 32); comboT = .5; tone(1500 + combo * 25 + (big ? 400 : 0), .06, 'square', .022, 1.45); if (big) tone(2100, .07, 'square', .02, 1.3, .08); }
+function pop() { const n = performance.now(); if (n - lastPop < 38) return; lastPop = n; combo = Math.min(combo + 1, 32); comboT = .5; tone(480 + combo * 20, .07, 'triangle', .045, 1.7); }
+function boom() {
+  if (!ac || muted) return;
+  const len = ac.sampleRate * .7, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = b; f.type = 'lowpass'; f.frequency.value = 500; g.gain.value = .5; s.connect(f).connect(g).connect(ac.destination); s.start();
+}
+const bark = () => { tone(420, .09, 'square', .05, .7); tone(380, .1, 'square', .05, .7, .14); };
+const jingle = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .18, 'triangle', .06, 0, i * .1));
+$('#mute').onclick = () => { muted = !muted; $('#mute').textContent = muted ? '소리 꺼짐' : '소리 켜짐'; };
+
+/* ---------- UI ---------- */
+let shakeT = 0, shakeA = 0;
+const shake = (a, t) => { shakeA = Math.max(shakeA, a); shakeT = Math.max(shakeT, t); };
+const flash = () => { const f = $('#flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); };
+function banner(html) { const b = $('#banner'); b.innerHTML = html; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+function feed(html) { const f = $('#feed'), d = document.createElement('div'); d.innerHTML = html; f.prepend(d); while (f.children.length > 5) f.lastChild.remove(); }
+
+/* ---------- gifts ---------- */
+const nearCat = (r0, r1) => { const a = Math.random() * 6.28, d = rnd(r0, r1); return [C.x + Math.cos(a) * d, C.z + Math.sin(a) * d]; };
+function addSink(o) { let slot = sinks.findIndex((s, i) => i > 0 && !s.on); if (slot < 0) { slot = sinks.length; sinks.push({}); } sinks[slot] = o; return o; }
+const GIFTS = [
+  {k: '1', id: 'hole', ic: '🕳️', name: '쥐구멍', d: '쥐 100마리가 우르르', run() { const [x, z] = nearCat(6, 9); openHole(x, z, 100, 90); squeak(true); }},
+  {k: '2', id: 'bell', ic: '🔔', name: '방울 소리', d: '근처 쥐들이 멀리 도망', run() {
+    for (let i = 0; i < M.n; i++) {
+      if (M.st[i] === 2) continue;
+      const dx = M.px[i] - C.x, dz = M.pz[i] - C.z, d2 = dx * dx + dz * dz;
+      if (d2 < 18 * 18) { const d = Math.sqrt(d2) || 1; M.vx[i] = dx / d * 10 * MS; M.vz[i] = dz / d * 10 * MS; if (M.st[i] !== 1) { M.st[i] = 3; M.wt[i] = 1.4; } }
+    }
+    [1320, 1760, 1320, 1760].forEach((f, i) => tone(f, .25, 'sine', .06, 0, i * .12));
+    const w = mesh(new R.RingGeometry(.9, 1, 64), new R.MeshBasicMaterial({color: '#ffd84d', transparent: true, depthWrite: false}), C.x, .06, C.z, scene, false); w.rotation.x = -Math.PI / 2;
+    fx.push({g: w, t: 0, upd(f, dt) { f.t += dt; w.position.set(C.x, .06, C.z); w.scale.setScalar(.1 + f.t * 26); w.material.opacity = Math.max(0, 1 - f.t * 1.4); return f.t < .7; }});
+  }},
+  {k: '3', id: 'hammer', ic: '🔨', name: '쥐의 반격', d: '10초 동안 작아지고 느려짐', run() {
+    const g = makeHammer(); scene.add(g);
+    fx.push({g, t: 0, hit: false, upd(f, dt) {
+      f.t += dt; g.position.set(C.x - 2.4, 0, C.z); const p = Math.min(1, f.t / .22);
+      g.userData.arm.rotation.z = 1.4 - p * 2.2;
+      if (!f.hit && f.t > .22) { f.hit = true; C.shrink = 10; C.squash = 1; tone(140, .25, 'square', .07, .5); shake(.2, .25); }
+      return f.t < .8;
+    }});
+  }},
+  {k: '4', id: 'yarn', ic: '🧶', name: '털실 꽁꽁', d: '묶임! 스페이스 10번 연타', run() {
+    if (C.caged) return;
+    C.caged = true; C.hits = 0; basket = makeYarn(); basket.position.set(C.x, 9, C.z); scene.add(basket);
+    basket.userData = {t: 0, out: false}; updCage();
+  }},
+  {k: '5', id: 'dizzy', ic: '😵', name: '빙글빙글', d: '10초 동안 방향키 반대', run() { C.dizzy = 10; tone(600, .5, 'sine', .05, .4); }},
+  {k: '6', id: 'swarm', ic: '🐀', name: '쥐 떼 습격', d: '구멍 5개에서 1,000마리', run() {
+    for (let i = 0; i < 5; i++) { const a = i / 5 * 6.28 + rnd(0, .6), d = rnd(9, 15); openHole(C.x + Math.cos(a) * d, C.z + Math.sin(a) * d, 200, 120); }
+    boom(); shake(.4, .6); squeak(true);
+  }},
+  {k: '7', id: 'migrate', ic: '🏃', name: '쥐 대이동', d: '공원 곳곳에서 10,000마리', run() {
+    for (let i = 0; i < 16; i++) openHole(rnd(-BX + 2, BX - 2), rnd(BZ0 + 2, BZ1 - 2), 625, 160);
+    boom(); setTimeout(boom, 250); flash(); shake(.8, 1.4);
+  }},
+  {k: '8', id: 'friend', ic: '🐈', name: '친구 고양이', d: '20초 동안 같이 사냥', good: true, run() {
+    const a = makeAnimal({body: '#8d939c', belly: '#f2f2f2', stripes: '#6d737c', tailTip: '#6d737c', collar: true});
+    a.g.scale.setScalar(1.2); scene.add(a.g);
+    const s = addSink({x: C.x + 2, z: C.z + 2, y: .8, r: 1.6, on: true, t: 20, g: a.g, tx: C.x, tz: C.z, re: 0, ang: 0});
+    jingle();
+    fx.push({g: a.g, upd(f, dt) {
+      s.t -= dt; s.re -= dt;
+      if (s.re <= 0 || Math.hypot(s.tx - s.x, s.tz - s.z) < .8) {
+        s.re = 1.2; let best = 1e9; s.tx = s.x + rnd(-8, 8); s.tz = s.z + rnd(-8, 8);
+        for (let k = 0; k < 80 && M.n; k++) { const i = Math.floor(Math.random() * M.n), d = Math.hypot(M.px[i] - s.x, M.pz[i] - s.z); if (d < best) { best = d; s.tx = M.px[i]; s.tz = M.pz[i]; } }
+      }
+      const dx = s.tx - s.x, dz = s.tz - s.z, d = Math.hypot(dx, dz) || 1;
+      s.x = Math.max(-BX, Math.min(BX, s.x + dx / d * Math.min(d, 10 * dt))); s.z = Math.max(BZ0, Math.min(BZ1, s.z + dz / d * Math.min(d, 10 * dt)));
+      let an = Math.atan2(dx, dz) - s.ang; an = Math.atan2(Math.sin(an), Math.cos(an)); s.ang += an * Math.min(1, dt * 10);
+      a.g.position.set(s.x, 0, s.z); a.g.rotation.y = s.ang; animAnimal(a, t + 3, 1, 10);
+      if (s.t <= 0) { s.on = false; return false; } return true;
+    }});
+  }},
+  {k: '9', id: 'catnip', ic: '🌿', name: '캣닢', d: '10초 동안 빨라지고 범위 UP', good: true, run() { C.boost = 10; jingle(); }},
+  {k: '0', id: 'cheese', ic: '🧀', name: '치즈 미끼', d: '주변 쥐가 치즈로 몰려듦', good: true, run() {
+    if (lure) { lure.t = 10; return; }
+    const x = Math.max(-BX + 2, Math.min(BX - 2, C.x + Math.sin(C.ang) * 6)), z = Math.max(BZ0 + 2, Math.min(BZ1 - 2, C.z + Math.cos(C.ang) * 6));
+    const g = makeCheese(); g.position.set(x, 0, z); scene.add(g);
+    lure = {x, z, t: 10}; jingle();
+    fx.push({g, upd(f, dt) {
+      lure.t -= dt; g.rotation.y += dt * .6; g.position.y = Math.max(0, (lure.t - 9.7) * 20);
+      if (lure.t <= 0) { for (let i = 0; i < M.n; i++) if (M.st[i] === 0) M.wt[i] = rnd(0, 2); lure = null; return false; } return true;
+    }});
+  }},
+];
+function gift(id, nick) {
+  const g = GIFTS.find(x => x.id === id); if (!g) return;
+  nick = nick || '테스트';
+  g.run();
+  banner(`<span class="ic">${g.ic}</span>${esc(nick)}님의 ${esc(g.name)}!`);
+  feed(`<b>${esc(nick)}</b> ${g.ic} ${esc(g.name)}`);
+}
+window.giftEvent = gift; // 나중에 틱톡 선물 연동 프로그램에서 호출할 자리
+$('#gifts').innerHTML = GIFTS.map(g => `<button class="g ${g.good ? 'good' : ''}" data-id="${g.id}" type="button"><kbd>${g.k}</kbd><span class="ic">${g.ic}</span><span><b>${g.name}</b><span class="d">${g.d}</span></span></button>`).join('');
+$('#gifts').addEventListener('click', e => { const b = e.target.closest('.g'); if (b) gift(b.dataset.id); });
+
+
+/* mouse speed setting */
+{
+  const ms = $('#ms'), msv = $('#msv');
+  const setMS = v => { v = Math.max(40, Math.min(140, v)); ms.value = v; MS = v / 100; msv.textContent = v + '%'; try { localStorage.setItem('mouseSpeed', v); } catch (e) {} };
+  let saved = 80; try { saved = +localStorage.getItem('mouseSpeed') || 80; } catch (e) {}
+  setMS(saved);
+  ms.addEventListener('input', () => setMS(+ms.value));
+  ms.addEventListener('change', () => ms.blur());
+  addEventListener('keydown', e => { if (e.key === '[' || e.key === '-') setMS(+ms.value - 10); if (e.key === ']' || e.key === '=') setMS(+ms.value + 10); });
+}
+
+/* cage */
+function updCage() { const c = $('#cage'); c.style.display = C.caged ? 'block' : 'none'; c.textContent = `털실 풀기! 연타 ${C.hits}/10`; }
+function hitCage() {
+  if (!C.caged || !basket || basket.userData.t < .35) return;
+  C.hits++; tone(300 + C.hits * 40, .08, 'square', .04); basket.userData.wob = .25;
+  if (C.hits >= 10) { C.caged = false; basket.userData.out = true; basket.userData.vy = 14; jingle(); }
+  updCage();
+}
+$('#cage').addEventListener('pointerdown', e => { e.stopPropagation(); hitCage(); });
+
+/* ---------- input ---------- */
+const keys = {};
+addEventListener('keydown', e => {
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+  if (e.repeat) return;
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === ' ') hitCage();
+  const g = GIFTS.find(x => x.k === e.key); if (g && started) gift(g.id);
+});
+addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+let drag = null; const joy = $('#joy');
+stage.addEventListener('pointerdown', e => { drag = {x: e.clientX, y: e.clientY, dx: 0, dy: 0}; joy.style.left = e.clientX + 'px'; joy.style.top = e.clientY + 'px'; joy.style.display = 'block'; joy.firstChild.style.transform = ''; stage.setPointerCapture(e.pointerId); });
+stage.addEventListener('pointermove', e => { if (!drag) return; let dx = e.clientX - drag.x, dy = e.clientY - drag.y; const l = Math.hypot(dx, dy); if (l > 40) { dx *= 40 / l; dy *= 40 / l; } drag.dx = dx; drag.dy = dy; joy.firstChild.style.transform = `translate(${dx}px,${dy}px)`; });
+const endDrag = () => { drag = null; joy.style.display = 'none'; };
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+
+/* ---------- level flow ---------- */
+let level = 1, started = false, playing = false, clearT = 0;
+const levelCount = n => Math.round(300 * Math.pow(1.8, n - 1) / 10) * 10;
+function startLevel() { $('#lvl').textContent = 'LEVEL ' + level; const n = levelCount(level); for (let i = 0; i < n; i++) { let x, z; do { x = rnd(-BX, BX); z = rnd(BZ0, BZ1); } while (Math.hypot(x - C.x, z - C.z) < 10); spawnMouse(x, z); } playing = true; banner(`LEVEL ${level} 시작!`); }
+$('#go').onclick = () => {
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
+  $('#start').style.display = 'none'; started = true; startLevel();
+};
+
+
+/* ---------- minimap + arrow ---------- */
+const mapC = $('#map'), mg = mapC.getContext('2d');
+let mapT = 0;
+function drawMap(dt) {
+  mapT -= dt; if (mapT > 0) return; mapT = .12;
+  const S = mapC.width, k = S / 100, X = x => (x + 50) * k, Z = z => (z + 50) * k;
+  mg.fillStyle = '#7cc26a'; mg.fillRect(0, 0, S, S);
+  mg.strokeStyle = '#e6cf9f'; mg.lineWidth = 4.5 * k; mg.beginPath(); mg.arc(X(0), Z(0), 28.2 * k, 0, 7); mg.stroke();
+  mg.fillStyle = '#ddd4c4'; mg.beginPath(); mg.arc(X(0), Z(0), 10 * k, 0, 7); mg.fill();
+  mg.fillStyle = '#5fb6e6'; mg.beginPath(); mg.arc(X(0), Z(0), 3.4 * k, 0, 7); mg.fill();
+  mg.fillStyle = '#3f8c48'; for (const t of treeSpots) if (t.inside) mg.fillRect(X(t.x) - 1.5, Z(t.z) - 1.5, 3, 3);
+  mg.fillStyle = '#ff3b6b';
+  const step = Math.max(1, Math.floor(M.n / 6000));
+  for (let i = 0; i < M.n; i += step) mg.fillRect(X(M.px[i]) - 1, Z(M.pz[i]) - 1, 2, 2);
+  mg.fillStyle = '#24170f'; for (const h of holes) { mg.beginPath(); mg.arc(X(h.x), Z(h.z), 3.5, 0, 7); mg.fill(); }
+  if (lure) { mg.fillStyle = '#ffcf3f'; mg.beginPath(); mg.arc(X(lure.x), Z(lure.z), 5, 0, 7); mg.fill(); }
+  for (let i = 1; i < sinks.length; i++) { const s = sinks[i]; if (s.on && s.g) { mg.fillStyle = '#8d939c'; mg.beginPath(); mg.arc(X(s.x), Z(s.z), 3.5, 0, 7); mg.fill(); } }
+  mg.strokeStyle = 'rgba(255,255,255,.9)'; mg.lineWidth = 1.5; mg.strokeRect(X(C.x - 16), Z(C.z - 13), 32 * k, 24 * k);
+  mg.fillStyle = '#ffffff'; mg.beginPath(); mg.arc(X(C.x), Z(C.z), 5.5, 0, 7); mg.fill();
+  mg.fillStyle = '#f4a340'; mg.beginPath(); mg.arc(X(C.x), Z(C.z), 4, 0, 7); mg.fill();
+}
+const arrow = new R.Group(); scene.add(arrow);
+{ const m = mat('#ffde59', {emissive: '#ffb400', emissiveIntensity: .5}); const c = mesh(new R.ConeGeometry(.45, 1.1, 4), m, 0, 0, 3.4, arrow, false); c.rotation.x = Math.PI / 2; c.scale.set(1, 1, .35); }
+let arT = 0, arX = 0, arZ = 0, arOn = false;
+function updArrow(dt) {
+  arT -= dt;
+  if (arT <= 0) {
+    arT = .25; let best = 1e18; arOn = false;
+    for (let i = 0; i < M.n; i++) { const dx = M.px[i] - C.x, dz = M.pz[i] - C.z, d = dx * dx + dz * dz; if (d < best) { best = d; arX = M.px[i]; arZ = M.pz[i]; } }
+    arOn = best < 1e18 && best > 13 * 13;
+    if (!M.n && holes.length) { arX = holes[0].x; arZ = holes[0].z; arOn = true; }
+  }
+  arrow.visible = arOn && started;
+  arrow.position.set(C.x, 1.2 + Math.sin(t * 5) * .15, C.z); arrow.rotation.y = Math.atan2(arX - C.x, arZ - C.z);
+}
+
+/* ---------- main loop ---------- */
+const look = new R.Vector3(0, 0, 2), clock = new R.Clock();
+let shown = -1, t = 0;
+function loop() {
+  const dt = Math.min(clock.getDelta(), 1 / 30); t += dt;
+  // cat movement
+  let ix = 0, iz = 0;
+  if (started && !C.caged) {
+    if (keys.a || keys.arrowleft) ix--; if (keys.d || keys.arrowright) ix++;
+    if (keys.w || keys.arrowup) iz--; if (keys.s || keys.arrowdown) iz++;
+    if (drag && Math.hypot(drag.dx, drag.dy) > 8) { ix = drag.dx / 40; iz = drag.dy / 40; }
+    if (C.dizzy) { ix = -ix; iz = -iz; }
+  }
+  const il = Math.hypot(ix, iz); if (il > 1) { ix /= il; iz /= il; }
+  C.shrink = Math.max(0, C.shrink - dt); C.dizzy = Math.max(0, C.dizzy - dt); stars.visible = C.dizzy > 0; stars.position.set(C.x, 2.6 * cat.g.scale.y / 1.35 + .4, C.z); stars.rotation.y += dt * 5; C.boost = Math.max(0, C.boost - dt); C.squash = Math.max(0, C.squash - dt * 3);
+  const spd = 11 * (C.shrink ? .55 : 1) * (C.boost ? 1.6 : 1);
+  C.vx += (ix * spd - C.vx) * Math.min(1, dt * 10); C.vz += (iz * spd - C.vz) * Math.min(1, dt * 10);
+  C.x = Math.max(-BX, Math.min(BX, C.x + C.vx * dt)); C.z = Math.max(BZ0, Math.min(BZ1, C.z + C.vz * dt));
+  for (const o of OBS) { const dx = C.x - o.x, dz = C.z - o.z, d = Math.hypot(dx, dz), m = o.r + .7; if (d < m && d > 0) { C.x = o.x + dx / d * m; C.z = o.z + dz / d * m; } }
+  const mv = Math.min(1, Math.hypot(C.vx, C.vz) / 6);
+  if (mv > .05) { let a = Math.atan2(C.vx, C.vz) - C.ang; a = Math.atan2(Math.sin(a), Math.cos(a)); C.ang += a * Math.min(1, dt * 12); }
+  const sc = 1.35 * (C.shrink ? .55 : 1) * (C.boost ? 1.12 : 1);
+  const cs = cat.g.scale.x + (sc - cat.g.scale.x) * Math.min(1, dt * 8);
+  cat.g.scale.set(cs * (1 + C.squash * .4), cs * (1 - C.squash * .45), cs * (1 + C.squash * .4));
+  cat.g.position.set(C.x, 0, C.z); cat.g.rotation.y = C.ang;
+  animAnimal(cat, t, C.caged ? 0 : mv, C.caged ? 18 : 6 + mv * 6);
+  if (C.caged) cat.g.rotation.y = C.ang + Math.sin(t * 20) * .15;
+  catSink.x = C.x; catSink.z = C.z; catSink.on = !C.caged && started;
+  catSink.r = 1.9 * (C.shrink ? .55 : 1) * (C.boost ? 1.7 : 1);
+  ring.position.set(C.x, .03, C.z); ring.scale.setScalar(catSink.r * (1 + Math.sin(t * 6) * .03));
+  ring.material.color.set(C.boost ? '#7dffa8' : C.caged ? '#ff8e7a' : C.dizzy ? '#c9a2ff' : '#ffffff'); ring.visible = started;
+
+  // cage
+  if (basket) {
+    const u = basket.userData; u.t += dt; u.wob = Math.max(0, (u.wob || 0) - dt);
+    if (u.out) { u.vy -= 20 * dt; basket.position.y += u.vy * dt; basket.rotation.z += dt * 4; if (basket.position.y < -3) { scene.remove(basket); basket = null; updCage(); } }
+    else { basket.position.set(C.x, Math.max(0, 9 - u.t / .35 * 9), C.z); basket.rotation.z = Math.sin(t * 50) * u.wob * .4; if (u.t > .35 && !u.landed) { u.landed = true; tone(160, .2, 'square', .06); shake(.2, .2); } }
+  }
+  // effects
+  for (let i = fx.length - 1; i >= 0; i--) if (!fx[i].upd(fx[i], dt)) { scene.remove(fx[i].g); fx.splice(i, 1); }
+  updateMice(dt);
+  comboT -= dt; if (comboT <= 0) combo = Math.max(0, combo - 1);
+
+  // level
+  const left = M.n + pend;
+  if (left !== shown) { $('#count').textContent = left.toLocaleString('ko-KR'); shown = left; }
+  if (playing && left === 0) { playing = false; clearT = 3; banner(`🎉 LEVEL ${level} 클리어!`); jingle(); setTimeout(jingle, 450); }
+  if (!playing && started && clearT > 0) { clearT -= dt; if (clearT <= 0) { level++; startLevel(); } }
+
+  // camera
+  look.x += (C.x - look.x) * Math.min(1, dt * 4); look.z += (C.z - look.z) * Math.min(1, dt * 4);
+  sun.position.set(look.x - 12, 26, look.z + 16); sun.target.position.set(look.x, 0, look.z);
+  spout.scale.setScalar(1 + Math.sin(t * 6) * .12);
+  shakeT = Math.max(0, shakeT - dt); if (!shakeT) shakeA = 0;
+  const sx = (Math.random() - .5) * shakeA, sy = (Math.random() - .5) * shakeA;
+  camera.position.set(look.x + sx, 15 * camK + sy, look.z + 12.5 * camK);
+  camera.lookAt(look.x, 0, look.z - .5);
+  drawMap(dt); updArrow(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+loop();
+}
+</script>
+</body>
+</html>
