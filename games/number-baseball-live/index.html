@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>숫자야구 LIVE | 채팅으로 맞히는 틱톡 라이브 숫자야구 게임</title>
+<meta name="description" content="틱톡 라이브 방송용 숫자야구 게임이에요. 시청자가 채팅에 숫자를 치면 화면에 스트라이크·볼이 바로 뜨고, 가장 먼저 맞힌 사람의 닉네임이 우승으로 나와요. 누적 우승 순위와 선물 힌트를 지원해요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/number-baseball-live/">
+<meta property="og:title" content="숫자야구 LIVE | 틱톡 라이브 채팅 게임">
+<meta property="og:description" content="틱톡 라이브 방송용 숫자야구 게임이에요. 시청자가 채팅에 숫자를 치면 화면에 스트라이크·볼이 바로 뜨고, 가장 먼저 맞힌 사람의 닉네임이 우승으로 나와요. 누적 우승 순위와 선물 힌트를 지원해요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:relative;height:100vh;max-height:calc(100vw*16/9);aspect-ratio:9/16;margin:0 auto;overflow:hidden;background:linear-gradient(#123a7a,#0b1f45);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#fff}
+.top{text-align:center;padding:2.2vh 2vh 0}
+.top h1{margin:0;font-size:3.6vh}.top .rd{font-size:1.9vh;color:#ffd23f;font-weight:900}
+.how{margin:1vh auto 0;background:#ffffff1a;border-radius:999px;padding:.7vh 2vh;font-weight:900;font-size:2vh;display:inline-block}
+.slots{display:flex;gap:1.4vh;justify-content:center;margin:1.8vh 0 .6vh}
+.slots div{width:8.5vh;height:10vh;border-radius:1.6vh;background:#fff;color:#123a7a;display:flex;align-items:center;justify-content:center;font-size:6vh;font-weight:900;box-shadow:0 .6vh 0 #0005}
+.slots div.open{background:#ffd23f}
+.excl{text-align:center;font-size:1.8vh;min-height:2.4vh;color:#ffb3b3;font-weight:800}
+.best{margin:1vh 2vh;background:#ffffff14;border-radius:1.4vh;padding:.8vh 1.4vh;font-size:1.9vh;font-weight:800;text-align:center}
+.feed{margin:0 2vh;display:flex;flex-direction:column;gap:.7vh}
+.row{display:flex;align-items:center;gap:1.2vh;background:#ffffffeb;color:#1c2c44;border-radius:1.2vh;padding:.7vh 1.4vh;font-weight:900;font-size:2.2vh;animation:pop .25s}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.8vh;color:#62728a}
+.row .n{letter-spacing:.5vh;font-size:2.6vh}
+.row .s{color:#e5383b}.row .b{color:#2a9d4a}.row .o{color:#8c97a8}
+@keyframes pop{from{transform:translateX(-20px);opacity:0}}
+.board{position:absolute;left:2vh;right:2vh;bottom:8.5vh;background:#00000040;border-radius:1.4vh;padding:.8vh 1.4vh;font-size:1.8vh;font-weight:800}
+.board b{color:#ffd23f}
+#guide{position:absolute;left:1vh;right:1vh;bottom:1vh;pointer-events:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;background:#0b1f45ee;text-align:center;z-index:30;padding:3vh}
+.ov h1{margin:0;font-size:4.4vh}.ov p{margin:0;font-size:2vh;color:#d3def5;line-height:1.6}
+.ov button{font:900 2.4vh "Noto Sans KR",sans-serif;border:none;border-radius:999px;padding:1.2vh 3.4vh;cursor:pointer;background:#ff6b5b;color:#fff}
+.ov button.sub{background:#2a4a8a}
+.ov select{font:800 2vh sans-serif;padding:.6vh 1vh;border-radius:1vh}
+.win{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;background:#000a;z-index:20;text-align:center}
+.win h2{margin:0;font-size:6vh}.win .who{font-size:4.2vh;font-weight:900;color:#ffd23f}.win p{margin:0;font-size:2.2vh}
+#testBox{position:absolute;left:0;bottom:0;padding:1vh;z-index:25;width:45%}
+#testBox input{width:100%;font:800 1.8vh sans-serif;padding:.6vh 1vh;border-radius:1vh;border:none;opacity:0;transition:opacity .2s}
+#testBox:hover input,#testBox input:focus{opacity:1}
+
+#lkAlerts{position:absolute;left:0;right:0;top:12%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:50}
+.lkA{background:#000c;color:#fff;border-radius:999px;padding:8px 18px;font-weight:900;font-size:clamp(14px,3.4vh,26px);box-shadow:0 4px 14px #0008;animation:lkIn .25s;max-width:94%;text-align:center}
+.lkA.good{background:linear-gradient(90deg,#14a36acc,#2ad38bcc)}.lkA.bad{background:linear-gradient(90deg,#c2223acc,#ff5d6ccc)}
+.lkA.out{animation:lkOut .4s forwards}
+@keyframes lkIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes lkOut{to{transform:translateY(-14px);opacity:0}}
+#lkCfg{position:fixed;inset:0;background:#000b;display:none;align-items:flex-start;justify-content:center;z-index:2147483100;overflow:auto;padding:20px 10px}
+#lkCfg .in{background:#fff;color:#222;border-radius:16px;padding:16px 18px;max-width:560px;width:100%;font:14px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif}
+#lkCfg h3{margin:4px 0 8px;font-size:18px}#lkCfg h4{margin:14px 0 6px;font-size:15px}
+#lkCfg label{display:flex;align-items:center;gap:8px;margin:4px 0}
+#lkCfg input,#lkCfg select{font:inherit;padding:5px 8px;border:2px solid #ddd;border-radius:8px;min-height:34px}
+#lkCfg table{width:100%;border-collapse:collapse;font-size:13px}#lkCfg td,#lkCfg th{border-bottom:1px solid #eee;padding:4px 3px;text-align:left}
+#lkCfg td input{width:70px}
+#lkCfg button{font:inherit;font-weight:800;border-radius:10px;border:2px solid #ddd;background:#fff;padding:5px 12px;cursor:pointer;min-height:34px}
+#lkCfg .pri{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+#lkCfg .help{font-size:12px;color:#777;margin:4px 0}
+#lkGear{position:fixed;right:0;top:0;z-index:2147483050;padding:8px;width:150px;height:56px;text-align:right}
+#lkGear button{opacity:0;transition:opacity .2s;font:800 13px sans-serif;border-radius:999px;border:none;background:#333d;color:#fff;padding:6px 12px;cursor:pointer}
+#lkGear:hover button{opacity:1}
+#lkStat{position:fixed;right:8px;bottom:6px;font:700 11px sans-serif;color:#fff8;z-index:40;pointer-events:none}
+.lkGuide{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;font-size:clamp(10px,1.75vh,15px);font-weight:800}
+.lkGuide div{display:flex;gap:5px;align-items:center;background:#0006;border-radius:8px;padding:3px 7px;color:#fff;white-space:nowrap;overflow:hidden}
+.lkGuide .k{background:#fff;color:#222;border-radius:5px;padding:0 5px;font-size:.85em}
+.lkGuide .good{border-left:4px solid #2ad38b}.lkGuide .bad{border-left:4px solid #ff5d6c}
+
+#lkAlerts{top:auto!important;bottom:14vh}
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="top"><h1>⚾ 숫자야구 LIVE</h1><div class="rd" id="rd">ROUND 1</div><div class="how" id="how">채팅에 숫자 3개! 예) 123</div></div>
+<div class="slots" id="slots"></div>
+<div class="excl" id="excl"></div>
+<div class="best" id="best">아직 시도가 없어요 · 서로 다른 숫자로 쳐 주세요</div>
+<div class="feed" id="feed"></div>
+<div class="board" id="board"></div>
+<div id="lkAlerts"></div>
+<div id="guide"></div>
+<div class="win" id="win"><h2>⚾ 홈런!</h2><div class="who" id="winWho"></div><p id="winTxt"></p><p id="winNext" style="opacity:.75"></p></div>
+<div id="testBox"><input id="testIn" placeholder="테스트: 이름 숫자 (예: 민지 123) Enter"></div>
+<div class="ov" id="startOv"><h1>⚾ 숫자야구 LIVE</h1><p>시청자가 <b>채팅에 숫자를 치면</b> 바로 스트라이크·볼이 떠요.<br>가장 먼저 맞힌 사람이 우승! 우승 횟수는 순위판에 쌓여요.</p>
+<p>자릿수 <select id="digits"><option value="3">3자리</option><option value="4">4자리</option></select></p>
+<p style="color:#ffd23f;font-weight:800">⚠️ 채팅을 읽으려면 ⚙ 설정에서 틱파이니티(또는 tik.tools) 연결이 필요해요.</p>
+<button id="startBtn">▶ 방송 시작</button><button class="sub" id="cfgBtn">⚙ 연결·선물 설정</button><p style="font-size:1.6vh">왼쪽 아래 구석에 마우스를 올리면 테스트 입력칸이 나와요.</p></div>
+</div>
+<script>
+
+const LK=(()=>{let O,ws=null,want=false,C;const $$=id=>document.getElementById(id);
+ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+ function load(){const d={src:'none',port:21213,user:'',key:'',mins:O.effects.map(e=>e.min||0)};try{const s=JSON.parse(ls.get('lk_'+O.id));if(s){Object.assign(d,s);if(!Array.isArray(d.mins)||d.mins.length!==O.effects.length)d.mins=O.effects.map(e=>e.min||0)}}catch(e){}return d}
+ function save(){ls.set('lk_'+O.id,JSON.stringify(C))}
+ function alert(html,kind,ms){const box=$$('lkAlerts');if(!box)return;const d=document.createElement('div');d.className='lkA '+(kind||'');d.innerHTML=html;box.appendChild(d);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},ms||3200)}
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function fire(i,nm,gname){const e=O.effects[i];if(!e)return;O.onEffect(i,nm||'시청자',gname||'')}
+ function stat(t){const s=$$('lkStat');if(s)s.textContent=t}
+ function connect(){disconnect();if(C.src==='none'){stat('');return}want=true;let url;
+  if(C.src==='tiktools'){if(!C.user||!C.key){stat('아이디·API 키 필요');return}url=`wss://api.tik.tools?uniqueId=${encodeURIComponent(C.user.replace(/^@/,''))}&apiKey=${encodeURIComponent(C.key)}`}else url=`ws://localhost:${parseInt(C.port)||21213}/`;
+  stat('틱톡 연결 중…');try{ws=new WebSocket(url)}catch(e){stat('연결 실패');return}
+  ws.onopen=()=>stat('틱톡 연결됨 ✓');ws.onerror=()=>stat('연결 오류');
+  ws.onclose=()=>{ws=null;stat(want?'연결 끊김 · 5초 뒤 재연결':'');if(want)setTimeout(()=>{if(want&&!ws)connect()},5000)};
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(x){return}handle(m)}}
+ function disconnect(){want=false;if(ws){try{ws.close()}catch(e){}ws=null}}
+ function handle(m){const ev=String(m.event||m.type||'').toLowerCase(),d=m.data||m;const u=d.user||{};const id=String(u.uniqueId||d.uniqueId||u.userId||d.userId||u.nickname||d.nickname||'guest');const nm=String(u.nickname||d.nickname||u.uniqueId||d.uniqueId||'시청자').slice(0,14);
+  if(ev.includes('chat')||ev.includes('comment')){const t=d.comment??d.content??d.text??'';if(t&&O.onChat)O.onChat(nm,String(t),id)}
+  else if(ev.includes('gift')){if((d.giftType===1||d.gift?.gift_type===1)&&d.repeatEnd===false)return;const per=+(d.diamondCount??d.diamond_count??d.gift?.diamondCount??d.gift?.diamond_count??1)||1;const cnt=+(d.repeatCount??d.repeat_count??d.giftCount??1)||1;const dia=per*cnt;const gname=d.giftName||d.gift?.name||d.gift?.giftName||'선물';
+   if(O.onGiftRaw&&O.onGiftRaw(nm,gname,dia,id))return;
+   let best=-1,bm=0;const ties=[];C.mins.forEach((mn,i)=>{mn=+mn;if(mn>0&&mn<=dia){if(mn>bm){bm=mn;ties.length=0}if(mn===bm)ties.push(i)}});if(ties.length){best=ties[Math.random()*ties.length|0];fire(best,nm,gname)}}}
+ function guideHTML(){return'<div class="lkGuide">'+O.effects.map((e,i)=>`<div class="${e.kind||''}"><span class="k">${e.key}</span>${e.emoji} ${esc(e.label)}${+C.mins[i]>0&&C.src!=='none'?` <small style="opacity:.75">💎${C.mins[i]}</small>`:''}</div>`).join('')+'</div>'}
+ function openCfg(){const box=$$('lkCfg');const rows=O.effects.map((e,i)=>`<tr><td>${e.key}</td><td>${e.emoji} ${esc(e.label)} <span style="color:${e.kind==='good'?'#14a36a':e.kind==='bad'?'#c2223a':'#666'};font-size:11px">${e.kind==='good'?'도움':e.kind==='bad'?'방해':''}</span></td><td><input type="number" min="0" data-i="${i}" value="${C.mins[i]}"></td><td><button data-t="${i}">테스트</button></td></tr>`).join('');
+  box.innerHTML=`<div class="in"><h3>⚙ LIVE 설정</h3>
+  <h4>1) 선물 키 (틱파이니티 키 입력)</h4><p class="help">틱파이니티 › 액션 › 키 입력에서 선물마다 아래 표의 키(1~0, =, -)를 누르도록 설정하면, 그 선물이 들어올 때 효과가 나와요. 이 방식은 연결 설정이 필요 없어요(닉네임은 "시청자"로 나와요).</p>
+  <h4>2) 틱톡 직접 연결 (선택 · 닉네임 표시${O.needChat?' · 채팅 필요':''})</h4>
+  <label>연결 방식 <select id="lkSrc"><option value="none">사용 안 함</option><option value="tikfinity">틱파이니티 (내 PC)</option><option value="tiktools">tik.tools (API 키 필요)</option></select></label>
+  <label id="lkPortL">틱파이니티 포트 <input id="lkPort" type="number" value="${C.port}"></label>
+  <label id="lkUserL">틱톡 아이디 <input id="lkUser" value="${esc(C.user)}" placeholder="@아이디"></label><label id="lkKeyL">tik.tools API 키 <input id="lkKey" value="${esc(C.key)}"></label>
+  <p class="help">직접 연결하면 선물의 다이아(💎) 수에 따라 아래 표에서 조건에 맞는 가장 비싼 효과가 나와요. 0이면 직접 연결로는 안 나와요(키 입력으로는 나와요).</p>
+  <table><tr><th>키</th><th>효과</th><th>💎 이상</th><th></th></tr>${rows}</table>
+  ${O.extraCfg?O.extraCfg():''}
+  <p style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="lkClose">닫기</button><button class="pri" id="lkSave">저장하고 연결</button></p></div>`;
+  box.style.display='flex';const sv=()=>{$$('lkPortL').style.display=$$('lkSrc').value==='tikfinity'?'':'none';$$('lkUserL').style.display=$$('lkKeyL').style.display=$$('lkSrc').value==='tiktools'?'':'none'};$$('lkSrc').value=C.src;sv();$$('lkSrc').onchange=sv;
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>fire(+b.dataset.t,'테스트',''));
+  $$('lkClose').onclick=()=>{box.style.display='none'};
+  $$('lkSave').onclick=()=>{C.src=$$('lkSrc').value;C.port=+$$('lkPort').value||21213;C.user=$$('lkUser').value.trim();C.key=$$('lkKey').value.trim();box.querySelectorAll('input[data-i]').forEach(inp=>C.mins[+inp.dataset.i]=Math.max(0,+inp.value||0));if(O.saveExtra)O.saveExtra();save();box.style.display='none';connect();if(O.onCfg)O.onCfg()}}
+ function init(opts){O=opts;C=load();const gear=document.createElement('div');gear.id='lkGear';gear.innerHTML='<button>⚙ 설정</button>';gear.onclick=openCfg;document.body.appendChild(gear);
+  const cfg=document.createElement('div');cfg.id='lkCfg';document.body.appendChild(cfg);const st=document.createElement('div');st.id='lkStat';document.body.appendChild(st);
+  document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA')return;const i=O.effects.findIndex(x=>x.key===e.key);if(i>=0){e.preventDefault();fire(i,'시청자','')}});
+  connect()}
+ return{init,alert,openCfg,guideHTML,esc,get C(){return C},fire}})();
+
+{
+const $=id=>document.getElementById(id);
+const EFFECTS=[{key:'1',emoji:'💡',label:'한 자리 공개',kind:'good',min:10},{key:'2',emoji:'🚫',label:'없는 숫자 3개 공개',kind:'good',min:5},{key:'3',emoji:'⏭️',label:'새 문제로 바꾸기',kind:'bad',min:99}];
+let D=3,secret,round=0,tries,open,excl,feed,best,wins={},last={},phase='idle',winTimer=null;
+function makeSecret(){const d=[0,1,2,3,4,5,6,7,8,9];for(let i=9;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d.slice(0,D).join('')}
+function judge(g){let s=0,b=0;for(let i=0;i<D;i++){if(g[i]===secret[i])s++;else if(secret.includes(g[i]))b++}return[s,b]}
+function newRound(){round++;secret=makeSecret();tries=0;open=[];excl=[];feed=[];best=null;last={};phase='play';$('win').style.display='none';render()}
+function render(){$('rd').textContent=`ROUND ${round} · 시도 ${tries}번`;$('how').textContent=`채팅에 숫자 ${D}개! 예) ${D===3?'123':'1234'}`;
+ $('slots').innerHTML=Array.from({length:D},(_,i)=>`<div class="${open.includes(i)?'open':''}">${open.includes(i)||phase==='won'?secret[i]:'?'}</div>`).join('');
+ $('excl').textContent=excl.length?`🚫 없는 숫자: ${excl.join(' · ')}`:'';
+ $('best').innerHTML=best?`🔥 가장 가까운 시도: <b>${LK.esc(best.nm)}</b> ${best.g} → ${res(best.s,best.b)}`:'아직 시도가 없어요 · 서로 다른 숫자로 쳐 주세요';
+ $('feed').innerHTML=feed.slice(0,7).map(f=>`<div class="row"><span class="nm">${LK.esc(f.nm)}</span><span class="n">${f.g}</span><span>${res(f.s,f.b)}</span></div>`).join('');
+ const top=Object.entries(wins).sort((a,b)=>b[1]-a[1]).slice(0,5);$('board').innerHTML=top.length?'🏆 우승 순위 '+top.map((t,k)=>`${k+1}. ${LK.esc(t[0])} <b>${t[1]}승</b>`).join(' &nbsp;'):'🏆 우승 순위: 첫 우승자를 기다려요!'}
+function res(s,b){return s===D?'<span class="s">⚾ 홈런!</span>':(s||b)?`${s?`<span class="s">${s}S</span> `:''}${b?`<span class="b">${b}B</span>`:''}`:'<span class="o">OUT</span>'}
+function onChat(nm,text,id){if(phase!=='play')return;const t=String(text).replace(/\s/g,'');if(!new RegExp(`^\\d{${D}}$`).test(t))return;if(new Set(t).size!==D)return;const key=id||nm,now=Date.now();if(last[key]&&now-last[key]<2000)return;last[key]=now;
+ tries++;const[s,b]=judge(t);const f={nm,g:t,s,b};feed.unshift(f);if(feed.length>30)feed.pop();if(!best||s*3+b>best.s*3+best.b)best=f;
+ if(s===D){phase='won';wins[nm]=(wins[nm]||0)+1;render();$('winWho').textContent=nm;$('winTxt').textContent=`정답 ${secret} · ${tries}번째 시도에서 맞혔어요! (누적 ${wins[nm]}승)`;$('win').style.display='flex';let k=7;const tk=()=>{if(phase!=='won')return;$('winNext').textContent=`${k}초 뒤 다음 문제`;if(k--<=0){newRound();return}winTimer=setTimeout(tk,1000)};tk();return}
+ render()}
+function effect(i,nm,gname){const e=EFFECTS[i];LK.alert(`${LK.esc(nm)}${gname?' · '+LK.esc(gname):''} → ${e.emoji} ${e.label}`,e.kind);if(phase!=='play')return;
+ if(i===0){const c=[...Array(D).keys()].filter(k=>!open.includes(k));if(c.length>1)open.push(c[Math.random()*c.length|0]);else LK.alert('더 공개할 자리가 없어요','');}
+ else if(i===1){const c=[...'0123456789'].filter(d=>!secret.includes(d)&&!excl.includes(d));for(let k=0;k<3&&c.length;k++)excl.push(c.splice(Math.random()*c.length|0,1)[0]);excl.sort()}
+ else if(i===2){LK.alert(`이전 정답은 ${secret}이었어요`,'');round--;newRound();return}render()}
+$('testIn').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const v=e.target.value.trim();const m=v.match(/^(\S+)\s+(\S+)$/);if(m)onChat(m[1],m[2]);else onChat('호스트',v);e.target.value=''});
+LK.init({id:'baseballLive',effects:EFFECTS,needChat:true,onEffect:effect,onChat,onCfg:()=>{$('guide').innerHTML=LK.guideHTML()}});$('guide').innerHTML=LK.guideHTML();
+$('startBtn').onclick=()=>{D=+$('digits').value;$('startOv').style.display='none';round=0;newRound()};$('cfgBtn').onclick=LK.openCfg;
+secret='000'.slice(0,D);open=[];excl=[];feed=[];render();
+window.__nbl={onChat,effect,get secret(){return secret},get phase(){return phase},get wins(){return wins}};
+}
+</script>
+
+<div id="ppHomeWrap"><a id="ppHome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈</a></div>
+<style>#ppHomeWrap{position:fixed;top:0;left:0;z-index:2147483000;padding:8px;width:150px;height:56px}#ppHome{display:inline-block;padding:6px 12px;border-radius:999px;background:#ff6b5bee;color:#fff;font:800 13px/1.2 "Noto Sans KR","Malgun Gothic",sans-serif;text-decoration:none;box-shadow:0 2px 6px #0004;opacity:0;transition:opacity .2s}#ppHomeWrap:hover #ppHome{opacity:1}</style>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

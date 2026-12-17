@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>윷놀이 LIVE | 호스트 vs 시청자, 틱톡 선물로 윷 던지는 라이브 윷놀이</title>
+<meta name="description" content="틱톡 라이브 방송용 윷놀이 게임이에요. 호스트팀과 시청자팀이 대결하고, 시청자는 선물로 윷을 던지거나 모·윷 확정, 호스트 한 턴 쉬기 같은 효과를 쓸 수 있어요. 명절 특집 방송에 딱 좋아요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/yut-live/">
+<meta property="og:title" content="윷놀이 LIVE | 틱톡 라이브 게임">
+<meta property="og:description" content="틱톡 라이브 방송용 윷놀이 게임이에요. 호스트팀과 시청자팀이 대결하고, 시청자는 선물로 윷을 던지거나 모·윷 확정, 호스트 한 턴 쉬기 같은 효과를 쓸 수 있어요. 명절 특집 방송에 딱 좋아요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:relative;height:100vh;max-height:calc(100vw*16/9);aspect-ratio:9/16;margin:0 auto;overflow:hidden;background:linear-gradient(#5a2d12,#2e1607);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#fff}
+.teams{display:flex;gap:1vh;padding:1.4vh 1.4vh 0}
+.team{flex:1;border-radius:1.4vh;padding:.8vh 1.2vh;background:#0004;border:.35vh solid transparent;font-weight:900;font-size:2vh}
+.team.on{border-color:#ffd23f;background:#0007}
+.team small{display:block;font-size:1.6vh;opacity:.85;font-weight:800}
+.turn{text-align:center;font-weight:900;font-size:2.4vh;margin:.8vh 0 0;min-height:3.2vh}
+.boardbox{margin:.6vh auto 0;width:86%;background:#f3d9a8;border-radius:2vh;padding:1.2vh;box-shadow:0 .7vh 0 #00000055}
+svg#board{display:block;width:100%;height:auto}
+.mid{display:flex;align-items:center;justify-content:center;gap:2vh;margin-top:1vh}
+.sticks{display:flex;gap:.8vh;height:9vh;align-items:center}
+.stick{width:2.2vh;height:8.4vh;border-radius:1.1vh;position:relative}
+.stick.flat{background:#fff7e6;border:.25vh solid #c9a46a}.stick.round{background:linear-gradient(90deg,#8a5a2b,#c08a4f,#8a5a2b);border:.25vh solid #6d4520}
+.stick.mark.flat::before{content:'';position:absolute;left:50%;top:.6vh;width:.8vh;height:.8vh;margin-left:-.4vh;border-radius:50%;background:#e5383b}
+.res{font-size:4.4vh;font-weight:900;min-width:12vh;text-align:center;text-shadow:0 .4vh 0 #0006}
+.ctl{display:flex;gap:1vh;justify-content:center;margin-top:.8vh;flex-wrap:wrap}
+.ctl button{font:900 2vh "Noto Sans KR",sans-serif;border:none;border-radius:999px;padding:.9vh 2.2vh;cursor:pointer;background:#ff6b5b;color:#fff}
+.ctl button.chip{background:#fff;color:#3b2716}.ctl button.chip.sel{background:#ffd23f}
+.ctl button:disabled{opacity:.4;cursor:default}
+#guide{position:absolute;left:1vh;right:1vh;bottom:1vh;pointer-events:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;background:#2e1607ee;text-align:center;z-index:30;padding:3vh}
+.ov h1{margin:0;font-size:4.4vh}.ov p{margin:0;font-size:2vh;color:#f3e1c8;line-height:1.6}
+.ov button{font:900 2.4vh "Noto Sans KR",sans-serif;border:none;border-radius:999px;padding:1.2vh 3.4vh;cursor:pointer;background:#ff6b5b;color:#fff}
+.ov button.sub{background:#7a4a24}
+.ov select{font:800 1.9vh sans-serif;padding:.5vh .8vh;border-radius:1vh}
+.ov label{font-size:2vh;font-weight:800}
+
+#lkAlerts{position:absolute;left:0;right:0;top:12%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:50}
+.lkA{background:#000c;color:#fff;border-radius:999px;padding:8px 18px;font-weight:900;font-size:clamp(14px,3.4vh,26px);box-shadow:0 4px 14px #0008;animation:lkIn .25s;max-width:94%;text-align:center}
+.lkA.good{background:linear-gradient(90deg,#14a36acc,#2ad38bcc)}.lkA.bad{background:linear-gradient(90deg,#c2223acc,#ff5d6ccc)}
+.lkA.out{animation:lkOut .4s forwards}
+@keyframes lkIn{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes lkOut{to{transform:translateY(-14px);opacity:0}}
+#lkCfg{position:fixed;inset:0;background:#000b;display:none;align-items:flex-start;justify-content:center;z-index:2147483100;overflow:auto;padding:20px 10px}
+#lkCfg .in{background:#fff;color:#222;border-radius:16px;padding:16px 18px;max-width:560px;width:100%;font:14px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif}
+#lkCfg h3{margin:4px 0 8px;font-size:18px}#lkCfg h4{margin:14px 0 6px;font-size:15px}
+#lkCfg label{display:flex;align-items:center;gap:8px;margin:4px 0}
+#lkCfg input,#lkCfg select{font:inherit;padding:5px 8px;border:2px solid #ddd;border-radius:8px;min-height:34px}
+#lkCfg table{width:100%;border-collapse:collapse;font-size:13px}#lkCfg td,#lkCfg th{border-bottom:1px solid #eee;padding:4px 3px;text-align:left}
+#lkCfg td input{width:70px}
+#lkCfg button{font:inherit;font-weight:800;border-radius:10px;border:2px solid #ddd;background:#fff;padding:5px 12px;cursor:pointer;min-height:34px}
+#lkCfg .pri{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+#lkCfg .help{font-size:12px;color:#777;margin:4px 0}
+#lkGear{position:fixed;right:0;top:0;z-index:2147483050;padding:8px;width:150px;height:56px;text-align:right}
+#lkGear button{opacity:0;transition:opacity .2s;font:800 13px sans-serif;border-radius:999px;border:none;background:#333d;color:#fff;padding:6px 12px;cursor:pointer}
+#lkGear:hover button{opacity:1}
+#lkStat{position:fixed;right:8px;bottom:6px;font:700 11px sans-serif;color:#fff8;z-index:40;pointer-events:none}
+.lkGuide{display:grid;grid-template-columns:1fr 1fr;gap:3px 8px;font-size:clamp(10px,1.75vh,15px);font-weight:800}
+.lkGuide div{display:flex;gap:5px;align-items:center;background:#0006;border-radius:8px;padding:3px 7px;color:#fff;white-space:nowrap;overflow:hidden}
+.lkGuide .k{background:#fff;color:#222;border-radius:5px;padding:0 5px;font-size:.85em}
+.lkGuide .good{border-left:4px solid #2ad38b}.lkGuide .bad{border-left:4px solid #ff5d6c}
+
+#lkAlerts{top:46%!important}
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="teams"><div class="team" id="tH">🔴 <span id="hostName">호스트팀</span><small id="sH"></small></div><div class="team" id="tV">🔵 시청자팀<small id="sV"></small></div></div>
+<div class="turn" id="turn"></div>
+<div class="boardbox"><svg id="board" viewBox="-12 -12 124 124"></svg></div>
+<div class="mid"><div class="sticks" id="sticks"></div><div class="res" id="res"></div></div>
+<div class="ctl" id="ctl"></div>
+<div id="lkAlerts"></div>
+<div id="guide"></div>
+<div class="ov" id="startOv"><h1>🎲 윷놀이 LIVE</h1><p><b>호스트팀 vs 시청자팀</b> 대결! 호스트는 버튼(또는 스페이스)으로 윷을 던지고 말을 눌러 옮겨요.<br>시청자팀은 <b>선물로 윷을 던지고</b>, 말은 자동으로 가장 좋은 곳에 옮겨져요.</p>
+<p><label>말 <select id="pieces"><option value="4">4개</option><option value="3">3개</option><option value="2">2개</option></select></label> &nbsp; <label>빽도 <select id="back"><option value="1">있음</option><option value="0">없음</option></select></label></p>
+<p><label>시청자 차례 대기 <select id="wait"><option value="20">20초</option><option value="30" selected>30초</option><option value="45">45초</option><option value="60">60초</option></select></label> &nbsp; <label>시간 지나면 <select id="auto"><option value="1">자동 1번 던지기</option><option value="0">차례 넘기기</option></select></label></p>
+<p><label><input type="checkbox" id="hostAuto"> 호스트 말도 자동으로 옮기기</label></p>
+<button id="startBtn">▶ 방송 시작</button><button class="sub" id="cfgBtn">⚙ 선물·연결 설정</button></div>
+<div class="ov" id="winOv" style="display:none"><h1 id="winT"></h1><p id="winP"></p><p id="winN" style="opacity:.75"></p><button id="againBtn">▶ 바로 다시</button></div>
+</div>
+<script>
+
+const LK=(()=>{let O,ws=null,want=false,C;const $$=id=>document.getElementById(id);
+ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+ function load(){const d={src:'none',port:21213,user:'',key:'',mins:O.effects.map(e=>e.min||0)};try{const s=JSON.parse(ls.get('lk_'+O.id));if(s){Object.assign(d,s);if(!Array.isArray(d.mins)||d.mins.length!==O.effects.length)d.mins=O.effects.map(e=>e.min||0)}}catch(e){}return d}
+ function save(){ls.set('lk_'+O.id,JSON.stringify(C))}
+ function alert(html,kind,ms){const box=$$('lkAlerts');if(!box)return;const d=document.createElement('div');d.className='lkA '+(kind||'');d.innerHTML=html;box.appendChild(d);while(box.children.length>4)box.firstChild.remove();setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),400)},ms||3200)}
+ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ function fire(i,nm,gname){const e=O.effects[i];if(!e)return;O.onEffect(i,nm||'시청자',gname||'')}
+ function stat(t){const s=$$('lkStat');if(s)s.textContent=t}
+ function connect(){disconnect();if(C.src==='none'){stat('');return}want=true;let url;
+  if(C.src==='tiktools'){if(!C.user||!C.key){stat('아이디·API 키 필요');return}url=`wss://api.tik.tools?uniqueId=${encodeURIComponent(C.user.replace(/^@/,''))}&apiKey=${encodeURIComponent(C.key)}`}else url=`ws://localhost:${parseInt(C.port)||21213}/`;
+  stat('틱톡 연결 중…');try{ws=new WebSocket(url)}catch(e){stat('연결 실패');return}
+  ws.onopen=()=>stat('틱톡 연결됨 ✓');ws.onerror=()=>stat('연결 오류');
+  ws.onclose=()=>{ws=null;stat(want?'연결 끊김 · 5초 뒤 재연결':'');if(want)setTimeout(()=>{if(want&&!ws)connect()},5000)};
+  ws.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(x){return}handle(m)}}
+ function disconnect(){want=false;if(ws){try{ws.close()}catch(e){}ws=null}}
+ function handle(m){const ev=String(m.event||m.type||'').toLowerCase(),d=m.data||m;const u=d.user||{};const id=String(u.uniqueId||d.uniqueId||u.userId||d.userId||u.nickname||d.nickname||'guest');const nm=String(u.nickname||d.nickname||u.uniqueId||d.uniqueId||'시청자').slice(0,14);
+  if(ev.includes('chat')||ev.includes('comment')){const t=d.comment??d.content??d.text??'';if(t&&O.onChat)O.onChat(nm,String(t),id)}
+  else if(ev.includes('gift')){if((d.giftType===1||d.gift?.gift_type===1)&&d.repeatEnd===false)return;const per=+(d.diamondCount??d.diamond_count??d.gift?.diamondCount??d.gift?.diamond_count??1)||1;const cnt=+(d.repeatCount??d.repeat_count??d.giftCount??1)||1;const dia=per*cnt;const gname=d.giftName||d.gift?.name||d.gift?.giftName||'선물';
+   if(O.onGiftRaw&&O.onGiftRaw(nm,gname,dia,id))return;
+   let best=-1,bm=0;const ties=[];C.mins.forEach((mn,i)=>{mn=+mn;if(mn>0&&mn<=dia){if(mn>bm){bm=mn;ties.length=0}if(mn===bm)ties.push(i)}});if(ties.length){best=ties[Math.random()*ties.length|0];fire(best,nm,gname)}}}
+ function guideHTML(){return'<div class="lkGuide">'+O.effects.map((e,i)=>`<div class="${e.kind||''}"><span class="k">${e.key}</span>${e.emoji} ${esc(e.label)}${+C.mins[i]>0&&C.src!=='none'?` <small style="opacity:.75">💎${C.mins[i]}</small>`:''}</div>`).join('')+'</div>'}
+ function openCfg(){const box=$$('lkCfg');const rows=O.effects.map((e,i)=>`<tr><td>${e.key}</td><td>${e.emoji} ${esc(e.label)} <span style="color:${e.kind==='good'?'#14a36a':e.kind==='bad'?'#c2223a':'#666'};font-size:11px">${e.kind==='good'?'도움':e.kind==='bad'?'방해':''}</span></td><td><input type="number" min="0" data-i="${i}" value="${C.mins[i]}"></td><td><button data-t="${i}">테스트</button></td></tr>`).join('');
+  box.innerHTML=`<div class="in"><h3>⚙ LIVE 설정</h3>
+  <h4>1) 선물 키 (틱파이니티 키 입력)</h4><p class="help">틱파이니티 › 액션 › 키 입력에서 선물마다 아래 표의 키(1~0, =, -)를 누르도록 설정하면, 그 선물이 들어올 때 효과가 나와요. 이 방식은 연결 설정이 필요 없어요(닉네임은 "시청자"로 나와요).</p>
+  <h4>2) 틱톡 직접 연결 (선택 · 닉네임 표시${O.needChat?' · 채팅 필요':''})</h4>
+  <label>연결 방식 <select id="lkSrc"><option value="none">사용 안 함</option><option value="tikfinity">틱파이니티 (내 PC)</option><option value="tiktools">tik.tools (API 키 필요)</option></select></label>
+  <label id="lkPortL">틱파이니티 포트 <input id="lkPort" type="number" value="${C.port}"></label>
+  <label id="lkUserL">틱톡 아이디 <input id="lkUser" value="${esc(C.user)}" placeholder="@아이디"></label><label id="lkKeyL">tik.tools API 키 <input id="lkKey" value="${esc(C.key)}"></label>
+  <p class="help">직접 연결하면 선물의 다이아(💎) 수에 따라 아래 표에서 조건에 맞는 가장 비싼 효과가 나와요. 0이면 직접 연결로는 안 나와요(키 입력으로는 나와요).</p>
+  <table><tr><th>키</th><th>효과</th><th>💎 이상</th><th></th></tr>${rows}</table>
+  ${O.extraCfg?O.extraCfg():''}
+  <p style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="lkClose">닫기</button><button class="pri" id="lkSave">저장하고 연결</button></p></div>`;
+  box.style.display='flex';const sv=()=>{$$('lkPortL').style.display=$$('lkSrc').value==='tikfinity'?'':'none';$$('lkUserL').style.display=$$('lkKeyL').style.display=$$('lkSrc').value==='tiktools'?'':'none'};$$('lkSrc').value=C.src;sv();$$('lkSrc').onchange=sv;
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>fire(+b.dataset.t,'테스트',''));
+  $$('lkClose').onclick=()=>{box.style.display='none'};
+  $$('lkSave').onclick=()=>{C.src=$$('lkSrc').value;C.port=+$$('lkPort').value||21213;C.user=$$('lkUser').value.trim();C.key=$$('lkKey').value.trim();box.querySelectorAll('input[data-i]').forEach(inp=>C.mins[+inp.dataset.i]=Math.max(0,+inp.value||0));if(O.saveExtra)O.saveExtra();save();box.style.display='none';connect();if(O.onCfg)O.onCfg()}}
+ function init(opts){O=opts;C=load();const gear=document.createElement('div');gear.id='lkGear';gear.innerHTML='<button>⚙ 설정</button>';gear.onclick=openCfg;document.body.appendChild(gear);
+  const cfg=document.createElement('div');cfg.id='lkCfg';document.body.appendChild(cfg);const st=document.createElement('div');st.id='lkStat';document.body.appendChild(st);
+  document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT'||e.target.tagName==='TEXTAREA')return;const i=O.effects.findIndex(x=>x.key===e.key);if(i>=0){e.preventDefault();fire(i,'시청자','')}});
+  connect()}
+ return{init,alert,openCfg,guideHTML,esc,get C(){return C},fire}})();
+
+{
+const $=id=>document.getElementById(id),svg=$('board'),NS='http://www.w3.org/2000/svg';
+const EFFECTS=[{key:'1',emoji:'🎲',label:'윷 던지기 1번',kind:'good',min:1},{key:'2',emoji:'🎲',label:'윷 던지기 2번',kind:'good',min:10},{key:'3',emoji:'🐴',label:'모 확정',kind:'good',min:30},{key:'4',emoji:'🎯',label:'윷 확정',kind:'good',min:20},{key:'5',emoji:'😴',label:'호스트 한 턴 쉬기',kind:'bad',min:99},{key:'6',emoji:'💥',label:'호스트 말 집으로',kind:'bad',min:299}];
+const COL=['#e5383b','#2f6fed'],RN={'-1':'빽도',1:'도',2:'개',3:'걸',4:'윷',5:'모'};
+const XY={};for(let i=0;i<=4;i++){XY[i]=[100,100-i*20];XY[5+i]=[100-i*20,0];XY[10+i]=[0,i*20];XY[15+i]=[i*20,100]}
+[[20,1],[21,2],[22,3],[23,4],[24,5]].forEach(([n,k])=>XY[n]=[100-k*16.67,k*16.67]);[[25,1],[26,2],[27,4],[28,5]].forEach(([n,k])=>XY[n]=[k*16.67,k*16.67]);
+let pieces,cur,state,pending,selRes,backOn,over=false,anim=false,bank,skipHost=0,timer=0,waitT=30,autoThrow=true,hostAuto=false,fans,queue=[],tick=null,restart=0;
+function stepF(pos,line,first){if(pos===-1)return{pos:1,line:null};if(pos===0)return{fin:true};if(first){if(pos===5)return{pos:20,line:'A'};if(pos===10)return{pos:25,line:'B'};if(pos===22)return{pos:27,line:'B'}}
+ let n;if(pos<=18)n=pos+1;else if(pos===19)return{fin:true};else if(pos===20)n=21;else if(pos===21)n=22;else if(pos===22)n=line==='A'?23:27;else if(pos===23)n=24;else if(pos===24)return{pos:15,line:null};else if(pos===25)n=26;else if(pos===26)n=22;else if(pos===27)n=28;else if(pos===28)return{fin:true};return{pos:n,line}}
+function stepB(pos,line){const m={20:[5,null],21:[20,'A'],23:[22,'A'],24:[23,'A'],25:[10,null],26:[25,'B'],27:[22,'B'],28:[27,'B']};if(pos===22)return line==='A'?{pos:21,line:'A'}:{pos:26,line:'B'};if(m[pos])return{pos:m[pos][0],line:m[pos][1]};if(pos===0)return{pos:19,line:null};if(pos===1)return{pos:0,line:null};return{pos:pos-1,line:null}}
+function sim(pos,line,r){const path=[];if(r<0){if(pos<0)return null;const s=stepB(pos,line);return{pos:s.pos,line:s.line,fin:false}}for(let i=0;i<r;i++){const s=stepF(pos,line,i===0);if(s.fin)return{fin:true,pos:99};pos=s.pos;line=s.line;path.push(pos)}return{pos,line,fin:false}}
+const REM={};for(let n=-1;n<=28;n++){if(n===0){REM[0]=1;continue}let b=99;for(const ln of[null,'A','B'])for(let k=1;k<=30;k++){const r=sim(n,ln,k);if(r&&r.fin){b=Math.min(b,k);break}}REM[n]=b}
+const groupAt=(pl,pos)=>pieces.filter(p=>p.pl===pl&&p.pos===pos);
+function movable(pl,r){const o=[],seen=new Set();for(const p of pieces){if(p.pl!==pl||p.pos===99)continue;if(p.pos===-1){if(r<0||seen.has(-1))continue;seen.add(-1);o.push({pos:-1,grp:[p]})}else{if(seen.has(p.pos))continue;seen.add(p.pos);o.push({pos:p.pos,grp:groupAt(pl,p.pos)})}}return o.filter(x=>sim(x.pos,x.grp[0].line,r))}
+function throwYut(force){if(force)return{f:force===5?[false,false,false,false]:[true,true,true,true],r:force};const f=[0,1,2,3].map(()=>Math.random()<.5);const n=f.filter(Boolean).length;let r=n===0?5:n;if(n===1&&f[0]&&backOn)r=-1;return{f,r}}
+function sticks(f){$('sticks').innerHTML=f.map((x,i)=>`<div class="stick ${x?'flat':'round'} ${i===0&&backOn?'mark':''}"></div>`).join('')}
+function evalMove(pl,pos,r){const grp=pos===-1?[pieces.find(p=>p.pl===pl&&p.pos===-1)]:groupAt(pl,pos);const s=sim(pos,grp[0].line,r);if(!s)return -1e9;const n=grp.length;if(s.fin)return 1000*n+200;let v=((pos===-1?REM[-1]+1:REM[pos])-REM[s.pos])*10*n;
+ const en=pieces.filter(p=>p.pl!==pl&&p.pos===s.pos);if(en.length)v+=400+en.length*150;if(groupAt(pl,s.pos).filter(p=>!grp.includes(p)).length)v+=40;if([5,10,22].includes(s.pos))v+=35;
+ let d=0;for(const e of pieces){if(e.pl===pl||e.pos===99)continue;for(let k=1;k<=5;k++){const t=sim(e.pos,e.line,k);if(t&&!t.fin&&t.pos===s.pos){d=Math.max(d,[0,4,6,4,1,1][k]);break}}}v-=d*14*n;return v+Math.random()*3}
+// ---- 진행 ----
+function newGame(){const k=+$('pieces').value;backOn=$('back').value==='1';waitT=+$('wait').value;autoThrow=$('auto').value==='1';hostAuto=$('hostAuto').checked;
+ pieces=[];for(let pl=0;pl<2;pl++)for(let i=0;i<k;i++)pieces.push({pl,pos:-1,line:null});cur=0;state='throw';pending=[];selRes=0;over=false;bank=[];skipHost=0;fans={};queue=[];
+ $('winOv').style.display='none';$('startOv').style.display='none';sticks([true,false,true,false]);$('res').textContent='';startTurn()}
+function startTurn(){clearInterval(tick);state='throw';pending=[];selRes=0;
+ if(cur===0&&skipHost>0){skipHost--;LK.alert('😴 호스트팀 한 턴 쉬어요!','bad');cur=1;}
+ if(cur===1){timer=waitT;tick=setInterval(()=>{if(over||cur!==1||state!=='throw'||anim)return;timer--;if(timer<=0){clearInterval(tick);if(autoThrow){LK.alert('⏰ 시간 끝! 자동으로 던져요','');queue.push({n:1})}else{LK.alert('⏰ 시간 끝! 시청자팀 차례를 넘겨요','');endTurn();return}}render();runQueue()},1000);if(bank.length&&!queue.length)queue.push(bank.shift());runQueue()}
+ else if(hostAuto)setTimeout(()=>doThrow(),900);render()}
+function runQueue(){if(cur!==1||state!=='throw'||anim||over||!queue.length||pending.length)return;const q=queue.shift();doThrow(q.force)}
+function doThrow(force){if(state!=='throw'||anim||over)return;anim=true;render();let k=0;const sp=setInterval(()=>{sticks([0,1,2,3].map(()=>Math.random()<.5));if(++k>=8){clearInterval(sp);const t=throwYut(force);sticks(t.f);anim=false;afterThrow(t.r)}},70)}
+function afterThrow(r){pending.push(r);$('res').textContent=RN[r]+(r===4||r===5?'!':'');if(r===4||r===5){state='throw';LK.alert(`${RN[r]}! 한 번 더`,'');render();if(cur===1)setTimeout(()=>{anim=false;doThrowExtra()},700);else if(hostAuto)setTimeout(doThrow,800);return}
+ state='move';selRes=pending.length-1;checkStuck()}
+function doThrowExtra(){if(cur===1&&state==='throw')doThrow()}
+function checkStuck(){pending=pending.filter(r=>movable(cur,r).length>0);if(!pending.length){endTurn();return}selRes=Math.min(selRes,pending.length-1);render();if(cur===1||hostAuto)setTimeout(aiMove,650)}
+function aiMove(){if(over||state!=='move')return;let best=null;pending.forEach((r,ri)=>{for(const o of movable(cur,r)){const v=evalMove(cur,o.pos,r);if(!best||v>best.v)best={v,pos:o.pos,ri}}});if(!best){endTurn();return}apply(best.pos,best.ri)}
+function apply(pos,ri){const r=pending[ri];const grp=pos===-1?[pieces.find(p=>p.pl===cur&&p.pos===-1)]:groupAt(cur,pos);const s=sim(pos,grp[0].line,r);pending.splice(ri,1);selRes=0;let cap=false;
+ if(s.fin){grp.forEach(p=>{p.pos=99;p.line=null});LK.alert(`${cur?'🔵 시청자팀':'🔴 호스트팀'} 말 ${grp.length}개 나감!`,cur?'good':'bad')}
+ else{const en=pieces.filter(p=>p.pl!==cur&&p.pos===s.pos);if(en.length){en.forEach(p=>{p.pos=-1;p.line=null});cap=true;LK.alert(`${cur?'🔵 시청자팀':'🔴 호스트팀'}이 말 ${en.length}개를 잡았어요! 한 번 더`,cur?'good':'bad')}grp.forEach(p=>{p.pos=s.pos;p.line=s.line})}
+ if(pieces.filter(p=>p.pl===cur).every(p=>p.pos===99)){return win(cur)}
+ if(cap){state='throw';render();if(cur===1)setTimeout(doThrow,800);else if(hostAuto)setTimeout(doThrow,800);return}
+ if(pending.length)checkStuck();else endTurn()}
+function endTurn(){clearInterval(tick);if(queue.length){bank.unshift(...queue);queue=[]}cur=1-cur;$('res').textContent='';startTurn()}
+function win(pl){over=true;clearInterval(tick);render();const fl=Object.entries(fans).filter(([n])=>n!=='시청자'&&n!=='테스트').sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $('winT').textContent=pl?'🎉 시청자팀 승리!':'🎉 호스트팀 승리!';$('winP').innerHTML=fl.length?'🔵 시청자팀 MVP: '+fl.map(f=>LK.esc(f[0])).join(', '):'';$('winOv').style.display='flex';restart=12;const t=()=>{if(!over)return;$('winN').textContent=`${restart}초 뒤 새 판`;if(restart--<=0){newGame();return}setTimeout(t,1000)};t()}
+function effect(i,nm,gname){const e=EFFECTS[i];if(i<=3)fans[nm]=(fans[nm]||0)+1;LK.alert(`${LK.esc(nm)}${gname?' · '+LK.esc(gname):''} → ${e.emoji} ${e.label}`,e.kind);if(over||!pieces)return;
+ if(i<=3){const items=i===0?[{}]:i===1?[{},{}]:[{force:i===2?5:4}];for(const it of items){if(cur===1&&state==='throw'&&!queue.length&&!pending.length&&!anim)queue.push(it);else bank.push(it)}runQueue()}
+ else if(i===4)skipHost++;
+ else if(i===5){const on=pieces.filter(p=>p.pl===0&&p.pos>=0&&p.pos!==99);if(on.length){on.sort((a,b)=>REM[a.pos]-REM[b.pos]);const pos=on[0].pos;groupAt(0,pos).forEach(p=>{p.pos=-1;p.line=null})}else LK.alert('판 위에 호스트 말이 없어요','')}
+ render()}
+// ---- 그리기 ----
+function el(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e}
+function render(){svg.innerHTML='';const L=(a,b)=>el('line',{x1:XY[a][0],y1:XY[a][1],x2:XY[b][0],y2:XY[b][1],stroke:'#8a5a2b','stroke-width':1.2});L(0,5);L(5,10);L(10,15);L(15,0);L(5,15);L(10,0);
+ for(let n=0;n<=28;n++){const big=[0,5,10,15,22].includes(n);el('circle',{cx:XY[n][0],cy:XY[n][1],r:big?6:4,fill:big?'#fff1d6':'#fffaf0',stroke:'#8a5a2b','stroke-width':big?1.4:1})}
+ el('text',{x:100,y:110.5,'text-anchor':'middle','font-size':5,'font-weight':900,fill:'#8a5a2b'}).textContent='출발';
+ if(!pieces)return;const hostTurn=cur===0&&state==='move'&&!anim&&!over&&!hostAuto;const r=pending[selRes];const opts=hostTurn&&r!=null?movable(0,r):[];
+ const byPos={};for(const p of pieces)if(p.pos>=0&&p.pos!==99)(byPos[p.pos]||(byPos[p.pos]=[])).push(p);
+ for(const pos in byPos){const g=byPos[pos],pl=g[0].pl,[x,y]=XY[pos];const can=opts.some(o=>o.pos===+pos&&pl===0);const gg=document.createElementNS(NS,'g');if(can){gg.style.cursor='pointer';const h=document.createElementNS(NS,'circle');h.setAttribute('cx',x);h.setAttribute('cy',y);h.setAttribute('r',8.4);h.setAttribute('fill','none');h.setAttribute('stroke','#ffbf3c');h.setAttribute('stroke-width',1.8);gg.appendChild(h);gg.onclick=()=>apply(+pos,selRes)}
+  const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y-1);c.setAttribute('r',5.8);c.setAttribute('fill',COL[pl]);c.setAttribute('stroke','#fff');c.setAttribute('stroke-width',1.2);gg.appendChild(c);
+  if(g.length>1){const t=document.createElementNS(NS,'text');t.setAttribute('x',x);t.setAttribute('y',y+1);t.setAttribute('text-anchor','middle');t.setAttribute('font-size',6);t.setAttribute('font-weight',900);t.setAttribute('fill','#fff');t.textContent='×'+g.length;gg.appendChild(t)}svg.appendChild(gg)}
+ const st=pl=>{const m=pieces.filter(p=>p.pl===pl);return`대기 ${m.filter(p=>p.pos===-1).length} · 완주 ${m.filter(p=>p.pos===99).length}/${m.length}`};$('sH').textContent=st(0)+(skipHost?` · 😴×${skipHost}`:'');$('sV').textContent=st(1)+(bank.length?` · 🎲 대기 ${bank.length}`:'');
+ $('tH').classList.toggle('on',cur===0&&!over);$('tV').classList.toggle('on',cur===1&&!over);
+ $('turn').innerHTML=over?'':cur===0?(state==='throw'?'🔴 호스트팀 차례 · 윷을 던져요!':'🔴 호스트팀 · 말을 골라요'):(state==='throw'?`🔵 시청자팀 차례 · 선물로 윷을 던져 주세요! <span style="color:#ffd23f">${timer}초</span>`:'🔵 시청자팀 · 말 옮기는 중');
+ let c='';if(cur===0&&!over&&!hostAuto){if(state==='throw')c=`<button id="thBtn" ${anim?'disabled':''}>🎲 윷 던지기 (스페이스)</button>`;else{c=pending.map((v,i)=>`<button class="chip ${i===selRes?'sel':''}" data-i="${i}">${RN[v]}</button>`).join('');if(opts.some(o=>o.pos===-1))c+=`<button id="npBtn">＋ 새 말</button>`}}
+ $('ctl').innerHTML=c;const tb=$('thBtn');if(tb)tb.onclick=()=>doThrow();const nb=$('npBtn');if(nb)nb.onclick=()=>apply(-1,selRes);$('ctl').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{selRes=+b.dataset.i;render()})}
+document.addEventListener('keydown',e=>{if(e.key===' '&&cur===0&&state==='throw'&&!over&&pieces&&$('startOv').style.display==='none'){e.preventDefault();doThrow()}});
+LK.init({id:'yutLive',effects:EFFECTS,onEffect:effect,onCfg:()=>{$('guide').innerHTML=LK.guideHTML()}});$('guide').innerHTML=LK.guideHTML();
+$('startBtn').onclick=newGame;$('againBtn').onclick=()=>{restart=-99;over=false;newGame()};$('cfgBtn').onclick=LK.openCfg;sticks([true,false,true,false]);render();
+window.__yl={effect,get cur(){return cur},get state(){return state},get over(){return over},get pieces(){return pieces},doThrow,newGame,setHostAuto(v){hostAuto=v}};
+}
+</script>
+
+<div id="ppHomeWrap"><a id="ppHome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈</a></div>
+<style>#ppHomeWrap{position:fixed;top:0;left:0;z-index:2147483000;padding:8px;width:150px;height:56px}#ppHome{display:inline-block;padding:6px 12px;border-radius:999px;background:#ff6b5bee;color:#fff;font:800 13px/1.2 "Noto Sans KR","Malgun Gothic",sans-serif;text-decoration:none;box-shadow:0 2px 6px #0004;opacity:0;transition:opacity .2s}#ppHomeWrap:hover #ppHome{opacity:1}</style>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>
