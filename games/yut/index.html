@@ -23,6 +23,8 @@ button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default
 button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
 .status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
 .note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
 .foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
 :root{--bg:#fbf1e1;--ink:#3b2716;--sub:#7f6650}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:14px;margin-top:12px;align-items:start}
@@ -54,6 +56,7 @@ svg#board{display:block;width:100%;height:auto;user-select:none}
 </head>
 <body>
 <div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
 <h1>윷놀이</h1>
 <p class="sub">윷을 던져 나온 만큼 말을 옮겨요. 내 말을 모두 먼저 한 바퀴 돌려 내보내면 이겨요! 모서리와 가운데에 딱 멈추면 지름길로 갈 수 있어요.</p>
 <div class="bar">
@@ -162,5 +165,6 @@ window.__yut={sim,REM,get state(){return state},get cur(){return cur},get over()
 newGame();
 }
 </script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
 </body>
 </html>

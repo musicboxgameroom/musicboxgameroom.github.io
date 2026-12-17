@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>벽돌깨기 | 추억의 무료 온라인 벽돌깨기 게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 벽돌깨기 게임이에요. 튕기는 공으로 벽돌을 모두 깨고 다음 스테이지로! 공 늘리기·판 길어지기·느린 공 아이템, 단단한 벽돌, 최고 점수 저장을 지원하고 마우스와 휴대폰 터치로 할 수 있어요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/brick-breaker/">
+<meta property="og:title" content="벽돌깨기 | 추억의 무료 게임">
+<meta property="og:description" content="설치 없이 바로 하는 무료 벽돌깨기 게임이에요. 튕기는 공으로 벽돌을 모두 깨고 다음 스테이지로! 공 늘리기·판 길어지기·느린 공 아이템, 단단한 벽돌, 최고 점수 저장을 지원하고 마우스와 휴대폰 터치로 할 수 있어요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#10162b;--ink:#eef2ff;--sub:#9aa6cc}
+.bar{background:#1d2645;box-shadow:none}
+select,button{background:#283357;border-color:#38457a;color:#eef2ff}
+.hud{display:flex;justify-content:space-between;margin:12px 2px 8px;font-weight:800;color:var(--sub);font-size:15px}
+.hud b{color:#fff}
+.box{position:relative;max-width:min(100%,calc((100vh - 230px)*0.75),560px);margin:0 auto}
+canvas{display:block;width:100%;height:auto;background:#0a0f20;border-radius:14px;border:3px solid #283357;touch-action:none;cursor:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#0a0f20d9;border-radius:14px;font-size:24px;font-weight:900;text-align:center}
+.note,.foot a{color:#8f9bc4}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>🧱 벽돌깨기</h1>
+<p class="sub">판을 움직여 공을 튕겨 내고, 벽돌을 모두 깨면 다음 스테이지로 넘어가요. 공을 3번 놓치면 끝!</p>
+<div class="bar">
+ <label>속도 <select id="speed"><option value="0.85">느리게</option><option value="1" selected>보통</option><option value="1.2">빠르게</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+ <button id="pauseBtn">⏸ 일시정지</button>
+</div>
+<div class="hud"><span>스테이지 <b id="stage">1</b></span><span>❤️ <b id="lives">3</b></span><span>점수 <b id="score">0</b> · 최고 <b id="best">0</b></span></div>
+<div class="box"><canvas id="cv" width="480" height="640"></canvas><div class="ov" id="ov"><span id="ovText">🧱 벽돌깨기</span><button class="main" id="startBtn">▶ 시작</button></div></div>
+<p class="note">PC는 마우스나 ←→ 키, 휴대폰은 화면을 좌우로 밀어서 판을 움직여요. 공은 클릭·탭·스페이스로 발사해요. 아이템: 🟢 공 3개로 늘리기, 🔵 판 길어지기, 🟣 공 느려지기, ❤️ 목숨 +1. 테두리가 굵은 벽돌은 여러 번 맞혀야 깨져요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d'),W=480,H=640;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const COLS=10,BW=44,BH=18,BX=(W-COLS*BW)/2,BY=70;
+const PAL=['#ff5d6c','#ff9f40','#ffd23f','#5ee07a','#38d6f5','#4f7dff','#b47cff','#ff7eb6'];
+let bricks,balls,items,pad,lives,score,stage,best,running=false,paused=false,held=true,wideT=0,slowT=0,last,keys={},speedMul=1;
+function layout(n){const rows=Math.min(5+Math.floor(n/2),9),b=[];const pat=n%5;
+ for(let r=0;r<rows;r++)for(let c=0;c<COLS;c++){let on=true;
+  if(pat===1)on=(r+c)%2===0||r<2;else if(pat===2)on=Math.abs(c-4.5)<=r*0.7+0.6;else if(pat===3)on=!(r%3===1&&c%3!==0);else if(pat===4)on=c!==4&&c!==5||r%2===0;
+  if(!on)continue;const hp=n>=2&&(r===0||(n>=4&&r===1&&c%2===0))?(n>=6?3:2):1;b.push({x:BX+c*BW,y:BY+r*BH,hp,max:hp,col:PAL[r%PAL.length]})}return b}
+function newBall(){return{x:pad.x,y:pad.y-10,vx:0,vy:0,r:7}}
+function baseSpeed(){return(5.2+stage*0.25)*speedMul}
+function resetBall(){balls=[newBall()];held=true}
+function newGame(){speedMul=+$('speed').value;stage=1;lives=3;score=0;best=+(ls.get('brickBest')||0);pad={x:W/2,y:H-40,w:90};items=[];bricks=layout(stage);resetBall();wideT=slowT=0;running=true;paused=false;$('ov').style.display='none';hud()}
+function launch(){if(!held||!running||paused)return;held=false;const a=-Math.PI/2+(Math.random()-.5)*.6,s=baseSpeed();balls[0].vx=Math.cos(a)*s;balls[0].vy=Math.sin(a)*s}
+function hud(){$('stage').textContent=stage;$('lives').textContent=lives;$('score').textContent=score;if(score>best){best=score;ls.set('brickBest',best)}$('best').textContent=best}
+function drop(x,y){if(Math.random()>.14)return;const t=['multi','wide','slow','life'][Math.random()<.08?3:Math.floor(Math.random()*3)];items.push({x,y,t,vy:2.2})}
+function step(dt){const pw=pad.w*(wideT>0?1.5:1);if(keys.ArrowLeft)pad.x-=8*dt;if(keys.ArrowRight)pad.x+=8*dt;pad.x=Math.max(pw/2,Math.min(W-pw/2,pad.x));
+ if(bricks.every(k=>k.hp<=0)){stage++;score+=100;bricks=layout(stage);items=[];resetBall();hud();flash=90}
+ wideT=Math.max(0,wideT-dt);slowT=Math.max(0,slowT-dt);
+ if(held){balls[0].x=pad.x;balls[0].y=pad.y-12;return}
+ const slow=slowT>0?.65:1,sub=3;
+ for(const b of balls){for(let s=0;s<sub;s++){b.x+=b.vx*dt*slow/sub;b.y+=b.vy*dt*slow/sub;
+  if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)}if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)}
+  // 판
+  if(b.vy>0&&b.y+b.r>=pad.y-6&&b.y+b.r<=pad.y+10&&Math.abs(b.x-pad.x)<=pw/2+b.r){const rel=(b.x-pad.x)/(pw/2);const a=-Math.PI/2+rel*1.05;const sp=Math.hypot(b.vx,b.vy);b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;b.y=pad.y-6-b.r}
+  // 벽돌
+  for(const k of bricks){if(k.hp<=0)continue;if(b.x+b.r<k.x||b.x-b.r>k.x+BW||b.y+b.r<k.y||b.y-b.r>k.y+BH)continue;
+   const ox=Math.min(b.x+b.r-k.x,k.x+BW-(b.x-b.r)),oy=Math.min(b.y+b.r-k.y,k.y+BH-(b.y-b.r));if(ox<oy)b.vx*=-1;else b.vy*=-1;
+   k.hp--;score+=k.hp<=0?10*k.max:2;if(k.hp<=0)drop(k.x+BW/2,k.y+BH/2);break}}}
+ balls=balls.filter(b=>b.y<H+20);
+ if(!balls.length){lives--;hud();if(lives<=0)return over(false);resetBall()}
+ for(const it of items){it.y+=it.vy*dt;if(it.y>pad.y-8&&it.y<pad.y+12&&Math.abs(it.x-pad.x)<pw/2+10){it.got=true;
+  if(it.t==='multi'){const src=balls[0];for(const a of[-.5,.5]){const sp=Math.hypot(src.vx,src.vy)||baseSpeed();const ang=Math.atan2(src.vy,src.vx)+a;balls.push({x:src.x,y:src.y,vx:Math.cos(ang)*sp,vy:-Math.abs(Math.sin(ang)*sp),r:7})}}
+  else if(it.t==='wide')wideT=600;else if(it.t==='slow')slowT=480;else{lives++;}score+=20;hud()}}
+ items=items.filter(i=>!i.got&&i.y<H+20);
+ if(bricks.every(k=>k.hp<=0)){stage++;score+=100;bricks=layout(stage);items=[];resetBall();hud();flash=90}
+ hud()}
+let flash=0;
+function over(win){running=false;$('ovText').innerHTML=`게임 끝!<br><span style="font-size:16px">스테이지 ${stage} · 점수 ${score}</span>`;$('startBtn').textContent='다시 하기';$('ov').style.display='flex'}
+function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
+function draw(){ctx.clearRect(0,0,W,H);
+ for(const k of bricks){if(k.hp<=0)continue;ctx.globalAlpha=k.max>1?.55+.45*k.hp/k.max:1;ctx.fillStyle=k.col;rr(k.x+2,k.y+2,BW-4,BH-4,4);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle='#ffffff40';ctx.fillRect(k.x+4,k.y+3,BW-8,4);if(k.max>1){ctx.strokeStyle='#fff';ctx.lineWidth=k.hp;rr(k.x+3,k.y+3,BW-6,BH-6,3);ctx.stroke()}}
+ const pw=pad.w*(wideT>0?1.5:1);const g=ctx.createLinearGradient(0,pad.y-6,0,pad.y+8);g.addColorStop(0,'#ffcf6b');g.addColorStop(1,'#ff6b5b');ctx.fillStyle=g;rr(pad.x-pw/2,pad.y-6,pw,13,7);ctx.fill();
+ for(const b of balls){ctx.fillStyle=slowT>0?'#c9a8ff':'#fff';ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,7);ctx.fill()}
+ ctx.font='18px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';for(const it of items){ctx.fillStyle={multi:'#5ee07a',wide:'#38a0f5',slow:'#b47cff',life:'#ff5d6c'}[it.t];ctx.beginPath();ctx.arc(it.x,it.y,11,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 12px sans-serif';ctx.fillText({multi:'×3',wide:'↔',slow:'◷',life:'♥'}[it.t],it.x,it.y+1)}
+ if(held&&running){ctx.fillStyle='#ffffffaa';ctx.font='bold 16px sans-serif';ctx.fillText('클릭·탭·스페이스로 발사!',W/2,H/2+60)}
+ if(flash>0){ctx.fillStyle='#ffd23f';ctx.font='900 34px sans-serif';ctx.fillText(`STAGE ${stage}`,W/2,H/2);flash--}}
+function loop(t){const dt=Math.min(2.5,(t-(last||t))/16.67);last=t;if(running&&!paused)step(dt);draw();requestAnimationFrame(loop)}
+function toX(e){const r=cv.getBoundingClientRect();return(e.clientX-r.left)/r.width*W}
+cv.addEventListener('pointermove',e=>{if(running&&!paused)pad.x=toX(e)});
+cv.addEventListener('pointerdown',e=>{if(running&&!paused){pad.x=toX(e);launch()}});
+document.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();launch()}if(e.key==='p'||e.key==='P')togglePause();if(e.key.startsWith('Arrow'))e.preventDefault()});
+document.addEventListener('keyup',e=>keys[e.key]=false);
+function togglePause(){if(!running)return;paused=!paused;$('pauseBtn').textContent=paused?'▶ 계속':'⏸ 일시정지';$('ovText').textContent='일시정지';$('startBtn').textContent='▶ 계속';$('ov').style.display=paused?'flex':'none'}
+$('startBtn').onclick=()=>{if(paused)togglePause();else newGame()};$('newBtn').onclick=newGame;$('pauseBtn').onclick=togglePause;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
+pad={x:W/2,y:H-40,w:90};stage=1;bricks=layout(1);balls=[newBall()];items=[];score=0;lives=3;best=+(ls.get('brickBest')||0);hud();requestAnimationFrame(loop);
+window.__brick={get bricks(){return bricks},get running(){return running},get stage(){return stage},newGame,launch,clear(){bricks.forEach(k=>k.hp=0)}};
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

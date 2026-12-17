@@ -30,10 +30,12 @@ button.ok{background:#2a9d8f;border-color:#2a9d8f;color:#fff}
 canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
 .note{font-size:13px;color:var(--sub);margin-top:10px}
 .foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub)}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}.pphome:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
 <div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
 <h1>바둑</h1>
 <p class="sub">집(둘러싼 빈 자리)과 돌을 더 많이 차지하면 이겨요. 흑이 먼저 두고, 백은 덤 6.5집을 받아요.</p>
 <div class="bar">
@@ -160,5 +162,6 @@ window.__baduk={newGame,think,play,pass,finish,get turn(){return turn},get scori
 newGame();
 }
 </script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
 </body>
 </html>

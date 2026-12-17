@@ -27,10 +27,12 @@ button.main{background:var(--acc);border-color:var(--acc);color:#fff}
 canvas{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
 .note{font-size:13px;color:var(--sub);margin-top:10px}
 .foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub)}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}.pphome:hover{filter:brightness(1.08)}
 </style>
 </head>
 <body>
 <div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
 <h1>장기</h1>
 <p class="sub">상대 궁(장군)이 더 이상 피할 곳이 없게 만들면(외통) 이겨요. 초(파랑)가 먼저 둬요.</p>
 <div class="bar">
@@ -143,5 +145,6 @@ window.__janggi={newGame,bestMove,doMove,legal:()=>legal(turn),get over(){return
 newGame();
 }
 </script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
 </body>
 </html>

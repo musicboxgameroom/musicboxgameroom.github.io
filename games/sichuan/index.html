@@ -23,6 +23,8 @@ button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default
 button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
 .status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
 .note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
 .foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
 :root{--bg:#eef6ef;--ink:#21352a;--sub:#5f7467}
 .hud{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 8px;font-weight:800;color:var(--sub);font-size:15px;flex-wrap:wrap;gap:6px}
@@ -43,6 +45,7 @@ svg.path{position:absolute;inset:0;pointer-events:none;overflow:visible}
 </head>
 <body>
 <div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
 <h1>사천성</h1>
 <p class="sub">같은 그림 두 개를 골라요. 두 그림 사이를 빈 칸으로 이은 선이 <b>두 번 이하로 꺾이면</b> 사라져요. 판 바깥으로 돌아가도 괜찮아요.</p>
 <div class="bar">
@@ -114,5 +117,6 @@ window.__scs={allMoves,click,get bd(){return bd},tilesLeft,get done(){return don
 newGame();
 }
 </script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
 </body>
 </html>

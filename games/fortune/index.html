@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오늘의 운세 | 띠별 운세·별자리 운세 무료 (출생년도별)</title>
+<meta name="description" content="매일 바뀌는 무료 오늘의 운세예요. 12띠 출생년도별 운세와 12별자리 운세를 총운·애정운·금전운·건강운, 행운의 색과 숫자까지 한눈에 볼 수 있어요. 생년월일을 넣으면 내 띠와 별자리를 바로 찾아 줘요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/fortune/">
+<meta property="og:title" content="오늘의 운세 | 띠별·별자리 운세">
+<meta property="og:description" content="매일 바뀌는 무료 오늘의 운세예요. 12띠 출생년도별 운세와 12별자리 운세를 총운·애정운·금전운·건강운, 행운의 색과 숫자까지 한눈에 볼 수 있어요. 생년월일을 넣으면 내 띠와 별자리를 바로 찾아 줘요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#fff6ee;--ink:#3a2618;--sub:#8a6d58}
+.tabs{display:flex;gap:6px;margin:12px 0 8px}
+.tabs button{flex:1;font-size:16px;min-height:46px}
+.tabs button.on{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.datebar{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:900;font-size:18px;margin:6px 0 10px}
+.datebar button{min-height:34px;padding:2px 12px;font-size:14px}
+.find{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--sub);background:#fff;border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.find input{font:inherit;border:2px solid #eadccf;border-radius:10px;padding:5px 8px;min-height:40px}
+.grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+@media (max-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
+.sign{background:#fff;border:2px solid #f0e2d4;border-radius:14px;padding:8px 2px;text-align:center;cursor:pointer;font-weight:800;font-size:13px;min-height:0}
+.sign .e{font-size:30px;display:block;line-height:1.2}
+.sign small{display:block;color:var(--sub);font-weight:700;font-size:10px}
+.sign.on{border-color:#ff6b5b;background:#fff0ec}
+.res{background:#fff;border-radius:18px;padding:16px 18px;margin-top:12px;box-shadow:0 4px 0 #0000000d}
+.res h2{margin:0 0 2px;font-size:22px}
+.score{display:flex;align-items:center;gap:12px;margin:8px 0 12px}
+.score .big{font-size:40px;font-weight:900;color:#ff6b5b}
+.score .rank{font-weight:800;color:var(--sub)}
+.row{display:grid;grid-template-columns:88px 1fr;gap:6px;padding:9px 0;border-top:1px dashed #eadccf;line-height:1.65}
+.row b{color:#3a2618}.stars{color:#ffb020;letter-spacing:1px;font-size:13px;display:block}
+.lucky{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.lucky div{background:#fff6ee;border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--sub);font-weight:700}
+.lucky b{display:block;font-size:15px;color:#3a2618;margin-top:2px}
+.years{margin-top:10px}
+.years div{padding:7px 0;border-top:1px dashed #eadccf;line-height:1.6}
+.years b{display:inline-block;min-width:66px;color:#ff6b5b}
+.rankList{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 14px;font-size:14px;margin-top:6px}
+.disc{font-size:12px;color:var(--sub);text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>🍀 오늘의 운세</h1>
+<p class="sub">띠별 운세와 별자리 운세를 매일 새로 알려 드려요. 내 띠나 별자리를 눌러 보세요.</p>
+<div class="tabs"><button id="tabZ" class="on">🐯 띠별 운세</button><button id="tabS">✨ 별자리 운세</button></div>
+<div class="datebar"><button id="prevD">◀ 어제</button><span id="dateTxt"></span><button id="nextD">내일 ▶</button></div>
+<div class="find">생년월일로 찾기 <input type="date" id="birth" min="1930-01-01" max="2030-12-31"> <button id="findBtn">내 운세 보기</button></div>
+<div class="grid" id="grid"></div>
+<div id="out"></div>
+<p class="disc">오늘의 운세는 재미로 보는 콘텐츠예요. 좋은 말은 힘을 얻는 데 쓰고, 나쁜 말은 조심하자는 정도로만 가볍게 받아들여 주세요.</p>
+<p class="note">띠는 양력 1월 1일이 아니라 설날(음력 1월 1일)을 기준으로 바뀌어요. 1월이나 2월 초에 태어났다면 앞 해의 띠일 수 있어요. 별자리 날짜는 해마다 하루 정도 차이가 날 수 있어요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ZOD=[['쥐','🐭'],['소','🐮'],['호랑이','🐯'],['토끼','🐰'],['용','🐲'],['뱀','🐍'],['말','🐴'],['양','🐑'],['원숭이','🐵'],['닭','🐔'],['개','🐶'],['돼지','🐷']];
+const STAR=[['물병자리','♒','1.20~2.18',[1,20]],['물고기자리','♓','2.19~3.20',[2,19]],['양자리','♈','3.21~4.19',[3,21]],['황소자리','♉','4.20~5.20',[4,20]],['쌍둥이자리','♊','5.21~6.21',[5,21]],['게자리','♋','6.22~7.22',[6,22]],['사자자리','♌','7.23~8.22',[7,23]],['처녀자리','♍','8.23~9.22',[8,23]],['천칭자리','♎','9.23~10.22',[9,23]],['전갈자리','♏','10.23~11.22',[10,23]],['사수자리','♐','11.23~12.24',[11,23]],['염소자리','♑','12.25~1.19',[12,25]]];
+const TOTAL=[
+['기분 좋은 일이 하나둘 이어지는 날이에요. 미뤄 둔 일을 시작하기에도 좋아요.',5],['노력한 만큼 결과가 보이는 날이에요. 작은 칭찬이 큰 힘이 돼요.',5],['뜻밖의 반가운 소식이 들려올 수 있어요. 휴대폰 알림을 잘 확인하세요.',5],['주변 사람의 도움으로 일이 술술 풀려요. 고마운 마음을 표현해 보세요.',5],['자신감이 넘치고 표정이 밝아져 좋은 인상을 줘요.',4],['평소처럼 차분하게 보내면 무난한 하루예요. 작은 행복을 찾아보세요.',4],['계획대로만 움직이면 실수 없이 하루를 마칠 수 있어요.',4],['새로운 사람과의 대화에서 좋은 아이디어를 얻어요.',4],['생각지 못한 곳에서 기회가 보여요. 호기심을 따라가 보세요.',4],['오전보다 오후에 운이 살아나요. 중요한 일은 오후로 미뤄도 좋아요.',3],['조금 피곤할 수 있지만 큰 문제는 없어요. 무리하지 말고 쉬엄쉬엄 가세요.',3],['결정할 일이 있다면 하루 더 생각해도 괜찮아요. 서두르면 손해예요.',3],['말 한마디가 분위기를 바꿔요. 부드럽게 말하면 일이 잘 풀려요.',3],['작은 일에 신경이 쓰일 수 있어요. 큰 그림을 보면 마음이 편해져요.',3],['예상과 다르게 흘러가도 당황하지 마세요. 오히려 더 나은 길이 열려요.',3],['서두르다 놓치는 게 생길 수 있어요. 나가기 전에 소지품을 확인하세요.',2],['오늘은 고집을 조금 내려놓으면 갈등을 피할 수 있어요.',2],['약속 시간이나 일정이 꼬일 수 있어요. 미리 한 번 더 확인하세요.',2],['기운이 다소 가라앉는 날이에요. 좋아하는 음악으로 기분을 바꿔 보세요.',2],['남의 말에 휘둘리기 쉬워요. 내 판단을 믿으세요.',2]];
+const LOVE=['연인과 다정한 대화가 오가며 사이가 더 가까워져요.','솔로라면 가까운 곳에서 좋은 인연을 만날 수 있어요.','작은 선물이나 메시지 하나가 큰 감동을 줘요.','상대의 이야기에 귀 기울이면 마음이 통해요.','연락을 기다리기보다 먼저 안부를 물어보세요.','오해가 생기기 쉬워요. 짐작하지 말고 직접 물어보세요.','함께 맛있는 음식을 먹으면 분위기가 좋아져요.','오늘은 내 마음을 솔직하게 표현해도 좋은 날이에요.','지나친 질투는 관계를 지치게 해요. 믿음을 보여 주세요.','친구처럼 편안한 사람이 특별하게 느껴질 수 있어요.','옛 인연에게서 연락이 올 수 있어요. 차분하게 생각하세요.','혼자만의 시간도 사랑을 키우는 데 도움이 돼요.','칭찬 한마디가 상대의 하루를 밝혀 줘요.','약속을 잘 지키는 모습이 신뢰를 쌓아요.','새로운 모임에서 눈길이 가는 사람이 생겨요.','가족과의 사랑도 챙기면 마음이 넉넉해져요.'];
+const MONEY=['기대하지 않던 작은 수입이 생길 수 있어요.','계획적인 소비가 돈을 모으는 지름길이에요. 가계부를 써 보세요.','충동구매를 조심하세요. 장바구니에 담아 두고 하루 뒤에 결정해요.','할인이나 이벤트로 알뜰하게 살 수 있는 날이에요.','빌려준 돈이나 받을 돈을 정리하기 좋아요.','큰 지출은 오늘보다 다음으로 미루는 게 좋아요.','꾸준히 모아 온 것이 든든하게 느껴져요.','일에서 성과를 인정받아 보상으로 이어질 수 있어요.','지갑을 자주 확인하세요. 작은 분실을 조심하세요.','정보를 잘 비교하면 손해를 막을 수 있어요.','친구와의 돈 거래는 오늘은 피하는 게 좋아요.','작은 저축을 시작하기 좋은 날이에요.','필요한 물건만 사면 마음도 지갑도 가벼워요.','예상보다 지출이 늘 수 있으니 여유를 두세요.','부업이나 새로운 수입 아이디어가 떠올라요.','오늘 아낀 돈이 다음 주 기쁨이 돼요.'];
+const WORK=['집중력이 좋아 어려운 일도 척척 해내요.','동료나 친구와 협력하면 결과가 더 좋아요.','새로운 업무나 과제를 맡게 될 수 있어요. 기회로 삼으세요.','꼼꼼하게 확인하면 실수를 막을 수 있어요.','아이디어를 적극적으로 말해 보세요. 좋은 반응이 와요.','오늘 할 일을 목록으로 정리하면 훨씬 수월해요.','공부한 내용이 머리에 쏙쏙 들어오는 날이에요.','급하게 처리하기보다 정확하게 하는 게 중요해요.','윗사람이나 선생님의 조언이 큰 도움이 돼요.','미뤄 둔 일을 끝내면 마음이 한결 가벼워져요.','회의나 발표에서 실력을 보여 줄 기회가 있어요.','작은 성공이 쌓여 자신감이 커져요.'];
+const HEALTH=['가벼운 산책이 기분 전환에 좋아요.','물을 자주 마시고 수분을 챙기세요.','오늘은 일찍 자면 내일 컨디션이 좋아요.','스트레칭으로 굳은 몸을 풀어 주세요.','따뜻한 차 한 잔으로 마음을 편하게 해 보세요.','과식을 피하고 천천히 먹어요.','눈이 피곤할 수 있어요. 화면에서 잠깐씩 눈을 떼세요.','바른 자세로 앉으면 피로가 덜해요.','햇볕을 쬐며 걸으면 활력이 생겨요.','무리한 운동보다 가볍게 몸을 움직이세요.','깊게 숨을 쉬며 긴장을 풀어 보세요.','제철 과일로 기분 좋게 영양을 챙기세요.'];
+const COLORS=[['빨강','#e5383b'],['주황','#f77f00'],['노랑','#f2c200'],['초록','#2a9d4a'],['하늘','#4cc9f0'],['파랑','#2f6fed'],['보라','#7b4fd6'],['분홍','#ff7eb6'],['하양','#bbbbbb'],['검정','#222'],['베이지','#d6b98c'],['민트','#43d9b0']];
+const DIRS=['동쪽','서쪽','남쪽','북쪽','남동쪽','남서쪽','북동쪽','북서쪽'];
+const ITEMS=['손수건','텀블러','이어폰','책','볼펜','향수','모자','반지','시계','우산','초콜릿','사탕','열쇠고리','수첩','안경','운동화','머리끈','화분','동전 지갑','커피'];
+const YEARLINE=['작은 친절이 큰 복으로 돌아와요.','건강을 먼저 챙기면 모든 일이 잘 풀려요.','가족과의 대화가 큰 힘이 돼요.','새로운 것을 배우기 좋은 날이에요.','반가운 연락이 기다리고 있어요.','서두르지 말고 한 걸음씩 가세요.','지갑 관리에 신경 쓰면 좋아요.','오랜 친구를 만나면 기분이 좋아져요.','욕심을 조금 줄이면 마음이 편해요.','미뤄 둔 일을 정리하기 좋아요.','칭찬받을 일이 생겨요.','말을 아끼면 실수가 줄어요.','뜻밖의 선물을 받을 수 있어요.','몸을 가볍게 움직이면 활력이 생겨요.','기다리던 일이 조금씩 풀려요.','주변 사람에게 먼저 웃어 주세요.','좋은 정보를 얻을 수 있어요.','오늘은 쉬어 가는 것도 지혜예요.','작은 저축이 든든함이 돼요.','나를 위한 작은 선물을 해 보세요.','약속은 꼭 미리 확인하세요.','도움을 청하면 쉽게 해결돼요.','자신감을 가지면 일이 잘 돼요.','감사 인사가 좋은 인연을 만들어요.'];
+// 시드 난수
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let mode='z',sel=null,day=0;
+function dkey(){const d=new Date();d.setDate(d.getDate()+day);return d}
+function dstr(d){return`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`}
+function fortune(kind,idx,d){const r=rng(hash(kind+idx+'|'+d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()));const pick=a=>a[Math.floor(r()*a.length)];
+ const t=pick(TOTAL);const st=()=>Math.max(1,Math.min(5,t[1]+Math.round(r()*2-1)));const love=st(),money=st(),health=Math.max(2,st()),work=st();
+ const score=Math.round((t[1]*2+love+money+health+work)/30*100*.85+r()*12);
+ return{total:t[0],tScore:t[1],love:[pick(LOVE),love],money:[pick(MONEY),money],work:[pick(WORK),work],health:[pick(HEALTH),health],score:Math.min(99,score),color:pick(COLORS),num:1+Math.floor(r()*45),dir:pick(DIRS),item:pick(ITEMS),r}}
+function stars(n){return'★'.repeat(n)+'☆'.repeat(5-n)}
+function list(){return mode==='z'?ZOD:STAR}
+function ranks(d){const arr=list().map((_,i)=>({i,s:fortune(mode,i,d).score}));arr.sort((a,b)=>b.s-a.s||a.i-b.i);const r={};arr.forEach((o,k)=>r[o.i]=k+1);return{r,arr}}
+function render(){const d=dkey();$('dateTxt').textContent=(day===0?'오늘 ':day===1?'내일 ':'어제 ')+dstr(d);$('prevD').disabled=day<=-1;$('nextD').disabled=day>=1;
+ $('tabZ').classList.toggle('on',mode==='z');$('tabS').classList.toggle('on',mode==='s');
+ $('grid').innerHTML=list().map((x,i)=>`<button class="sign ${sel===i?'on':''}" data-i="${i}"><span class="e">${mode==='z'?x[1]:x[1]}</span>${mode==='z'?x[0]+'띠':x[0]}${mode==='s'?`<small>${x[2]}</small>`:''}</button>`).join('');
+ const R=ranks(d);
+ if(sel==null){$('out').innerHTML=`<div class="res"><h2>🏆 ${day===0?'오늘':day===1?'내일':'어제'}의 ${mode==='z'?'띠':'별자리'} 운세 순위</h2><p style="color:#8a6d58;margin:4px 0 8px">위에서 내 ${mode==='z'?'띠':'별자리'}를 누르면 자세한 운세가 나와요.</p><div class="rankList">${R.arr.map((o,k)=>`<div>${k+1}위 ${list()[o.i][1]} ${list()[o.i][0]}${mode==='z'?'띠':''} <b style="color:#ff6b5b">${o.s}점</b></div>`).join('')}</div></div>`;return}
+ const f=fortune(mode,sel,d),x=list()[sel];
+ let years='';if(mode==='z'){const y0=new Date().getFullYear();const ys=[];for(let y=y0;y>=1936;y--)if(((y-4)%12+12)%12===sel)ys.push(y);years=`<div class="years"><h3 style="margin:14px 0 4px">📅 출생년도별 한마디</h3>${ys.slice(0,8).map(y=>`<div><b>${String(y).slice(2)}년생</b> ${YEARLINE[Math.floor(rng(hash(y+'|'+dstr(d)))()*YEARLINE.length)]}</div>`).join('')}</div>`}
+ $('out').innerHTML=`<div class="res"><h2>${x[1]} ${x[0]}${mode==='z'?'띠':''} ${day===0?'오늘':day===1?'내일':'어제'}의 운세</h2>
+ <div class="score"><span class="big">${f.score}점</span><span class="rank">12${mode==='z'?'띠':'별자리'} 중 ${R.r[sel]}위</span></div>
+ <div class="row"><b>총운<span class="stars">${stars(f.tScore)}</span></b><span>${f.total}</span></div>
+ <div class="row"><b>애정운<span class="stars">${stars(f.love[1])}</span></b><span>${f.love[0]}</span></div>
+ <div class="row"><b>금전운<span class="stars">${stars(f.money[1])}</span></b><span>${f.money[0]}</span></div>
+ <div class="row"><b>일·학업<span class="stars">${stars(f.work[1])}</span></b><span>${f.work[0]}</span></div>
+ <div class="row"><b>건강운<span class="stars">${stars(f.health[1])}</span></b><span>${f.health[0]}</span></div>
+ <div class="lucky"><div>행운의 색<b><span style="color:${f.color[1]}">●</span> ${f.color[0]}</b></div><div>행운의 숫자<b>${f.num}</b></div><div>행운의 방향<b>${f.dir}</b></div><div>행운의 물건<b>${f.item}</b></div></div>${years}</div>`;
+ try{localStorage.setItem('fortuneSel',JSON.stringify({mode,sel}))}catch(e){}}
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.sign');if(!b)return;sel=+b.dataset.i;render();$('out').scrollIntoView({behavior:'smooth',block:'nearest'})});
+$('tabZ').onclick=()=>{if(mode!=='z'){mode='z';sel=null;render()}};$('tabS').onclick=()=>{if(mode!=='s'){mode='s';sel=null;render()}};
+$('prevD').onclick=()=>{day=Math.max(-1,day-1);render()};$('nextD').onclick=()=>{day=Math.min(1,day+1);render()};
+$('findBtn').onclick=()=>{const v=$('birth').value;if(!v)return;const[y,m,dd]=v.split('-').map(Number);
+ if(mode==='z'){sel=((y-4)%12+12)%12}else{let k=11;for(let i=0;i<12;i++){const[sm,sd]=STAR[i][3];const[nm,nd]=STAR[(i+1)%12][3];const a=m*100+dd,s=sm*100+sd,n=nm*100+nd;if(s<n?(a>=s&&a<n):(a>=s||a<n)){k=i;break}}sel=k}render()};
+try{const s=JSON.parse(localStorage.getItem('fortuneSel'));if(s){mode=s.mode;sel=s.sel}}catch(e){}
+window.__ft={fortune,ranks,setMode(m){mode=m;sel=null;render()},select(i){sel=i;render()}};
+render();
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

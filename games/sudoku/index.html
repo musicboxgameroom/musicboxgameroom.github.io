@@ -23,6 +23,8 @@ button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default
 button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
 .status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
 .note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
 .foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
 :root{--bg:#f1f4fa;--ink:#1f2a44;--sub:#66708a}
 .hud{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 8px;font-weight:800;color:var(--sub);font-size:15px}
@@ -49,6 +51,7 @@ button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
 </head>
 <body>
 <div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
 <h1>스도쿠</h1>
 <p class="sub">가로줄, 세로줄, 굵은 3×3 칸 안에 1~9가 한 번씩만 들어가도록 빈칸을 채워요.</p>
 <div class="bar">
@@ -132,5 +135,6 @@ window.__sdk={makePuzzle,countSol,get sol(){return sol},get puz(){return puz},in
 newGame();
 }
 </script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
 </body>
 </html>

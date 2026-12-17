@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>알까기 | 컴퓨터와 또는 둘이서 하는 무료 온라인 알까기 게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 알까기 게임이에요. 바둑알을 당겼다 놓아 튕겨서 상대 알을 판 밖으로 떨어뜨리세요. 컴퓨터와 쉬움·보통·어려움으로 대결하거나 한 화면에서 둘이 번갈아 할 수 있어요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/alkkagi/">
+<meta property="og:title" content="알까기 | 추억의 무료 게임">
+<meta property="og:description" content="설치 없이 바로 하는 무료 알까기 게임이에요. 바둑알을 당겼다 놓아 튕겨서 상대 알을 판 밖으로 떨어뜨리세요. 컴퓨터와 쉬움·보통·어려움으로 대결하거나 한 화면에서 둘이 번갈아 할 수 있어요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#f3ecdf;--ink:#33281c;--sub:#7b6b58}
+.status{text-align:center}
+.score{display:flex;justify-content:center;gap:24px;font-weight:900;font-size:18px;margin-bottom:8px}
+.score span{display:flex;align-items:center;gap:6px}
+.dot{width:20px;height:20px;border-radius:50%;display:inline-block}
+.dot.b{background:radial-gradient(circle at 35% 35%,#666,#111)}.dot.w{background:radial-gradient(circle at 35% 35%,#fff,#bbb);border:1px solid #aaa}
+.box{max-width:min(100%,calc(100vh - 250px),600px);margin:0 auto}
+canvas{display:block;width:100%;height:auto;border-radius:16px;touch-action:none;box-shadow:0 6px 0 #a57b40}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>⚫ 알까기</h1>
+<p class="sub">내 알을 눌러 뒤로 당겼다가 놓으면 튕겨 나가요. 상대 알을 모두 판 밖으로 떨어뜨리면 이겨요!</p>
+<div class="bar">
+ <label>방식 <select id="mode"><option value="ai">컴퓨터와 대결</option><option value="pvp">둘이서 번갈아</option></select></label>
+ <label id="levelL">난이도 <select id="level"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></label>
+ <label>알 개수 <select id="count"><option value="5">5개씩</option><option value="8" selected>8개씩</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+</div>
+<div class="status" id="status"></div>
+<div class="score"><span><i class="dot b"></i> 흑 <b id="nb">8</b></span><span><i class="dot w"></i> 백 <b id="nw">8</b></span></div>
+<div class="box"><canvas id="cv" width="600" height="600"></canvas></div>
+<p class="note">많이 당길수록 세게 나가요(화살표 색이 빨개질수록 강해요). 내 알이 판 밖으로 나가도 잃어요. 흑이 먼저 쏴요. 컴퓨터와 할 때는 내가 흑이에요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const SZ=600,M=40,B=SZ-2*M,R=15,MAXV=26,FR=0.986,FC=0.035,REST=0.93;
+let st,turn,ai,level,moving=false,aim=null,over=false,thinking=false;
+function setup(n){const s=[];const xs=n===5?[0.2,0.35,0.5,0.65,0.8]:[0.2,0.4,0.6,0.8];const rows=n===5?[0.83]:[0.8,0.9];const rowsW=n===5?[0.17]:[0.2,0.1];
+ rows.forEach((y,ri)=>xs.forEach(x=>s.push({c:1,x:M+B*(ri?x-0.1:x),y:M+B*y,vx:0,vy:0,out:0})));rowsW.forEach((y,ri)=>xs.forEach(x=>s.push({c:2,x:M+B*(ri?x+0.1:x),y:M+B*y,vx:0,vy:0,out:0})));return s}
+function newGame(){ai=$('mode').value==='ai';level=+$('level').value;st=setup(+$('count').value);turn=1;moving=false;aim=null;over=false;thinking=false;$('levelL').style.display=ai?'':'none';status();}
+function alive(s,c){return s.filter(o=>o.c===c&&!o.out)}
+function status(msg){$('nb').textContent=alive(st,1).length;$('nw').textContent=alive(st,2).length;
+ let t;if(over)t=over;else if(moving)t='…';else if(thinking)t='컴퓨터가 노리는 중…';else t=ai?(turn===1?'내 차례예요 (흑)':'컴퓨터 차례 (백)'):(turn===1?'흑 차례':'백 차례');$('status').textContent=msg||t}
+// 물리 한 단계 (s 배열 직접 수정), 움직이면 true
+function physStep(s){let mv=false;const live=s.filter(o=>!o.out);
+ for(const o of live){o.x+=o.vx;o.y+=o.vy;const sp=Math.hypot(o.vx,o.vy);if(sp>0){const ns=Math.max(0,sp*FR-FC);o.vx*=ns/sp;o.vy*=ns/sp;if(ns>0.01)mv=true;else{o.vx=o.vy=0}}}
+ for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){const a=live[i],b=live[j];const dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2>=4*R*R||d2===0)continue;const d=Math.sqrt(d2),nx=dx/d,ny=dy/d;
+  const ov=2*R-d;a.x-=nx*ov/2;a.y-=ny*ov/2;b.x+=nx*ov/2;b.y+=ny*ov/2;const rv=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;if(rv<=0)continue;const imp=rv*(1+REST)/2;a.vx-=imp*nx;a.vy-=imp*ny;b.vx+=imp*nx;b.vy+=imp*ny;mv=true}
+ for(const o of live)if(o.x<M||o.x>SZ-M||o.y<M||o.y>SZ-M){o.out=1}
+ return mv}
+function simulate(s,idx,vx,vy){const c=s.map(o=>({...o}));c[idx].vx=vx;c[idx].vy=vy;for(let k=0;k<900;k++){if(!physStep(c))break}return c}
+function shoot(idx,vx,vy){st[idx].vx=vx;st[idx].vy=vy;moving=true;status()}
+function endTurn(){const b=alive(st,1).length,w=alive(st,2).length;
+ if(!b||!w){over=!b&&!w?'무승부!':ai?(b?'🎉 이겼어요!':'😢 컴퓨터가 이겼어요'):(b?'🎉 흑 승리!':'🎉 백 승리!');status();return}
+ turn=3-turn;status();if(ai&&turn===2)aiTurn()}
+// ---- 컴퓨터 ----
+function evalState(s,me){const op=3-me;let v=(8-alive(s,op).length)*100-(8-alive(s,me).length)*130;
+ for(const o of s){if(o.out)continue;const edge=Math.min(o.x-M,SZ-M-o.x,o.y-M,SZ-M-o.y);v+=o.c===me?Math.min(edge,80)*0.4:-Math.min(edge,80)*0.25}return v}
+function aiTurn(){thinking=true;status();setTimeout(()=>{const me=2;const mine=st.map((o,i)=>[o,i]).filter(([o])=>o.c===me&&!o.out),ens=st.filter(o=>o.c!==me&&!o.out);const base=evalState(st,me);let cands=[];
+  const pw=level===2?[0.55,0.75,0.9,1]:[0.6,0.85,1],offs=level===2?[-0.06,-0.03,0,0.03,0.06]:[-0.04,0,0.04];
+  for(const[o,i]of mine)for(const e of ens){const a0=Math.atan2(e.y-o.y,e.x-o.x);for(const p of pw)for(const da of offs){const a=a0+da,v=MAXV*p;const r=simulate(st,i,Math.cos(a)*v,Math.sin(a)*v);cands.push({i,a,v,score:evalState(r,me)-base})}}
+  cands.sort((x,y)=>y.score-x.score);let pick=cands[0];
+  if(level===0){const pool=cands.slice(0,Math.max(3,cands.length*.4|0));pick=pool[Math.random()*pool.length|0]}
+  const noise=[0.09,0.035,0.008][level];const a=pick.a+(Math.random()-.5)*2*noise,v=pick.v*(1+(Math.random()-.5)*[0.25,0.1,0.03][level]);
+  thinking=false;shoot(pick.i,Math.cos(a)*v,Math.sin(a)*v)},350)}
+// ---- 입력 ----
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*SZ,y:(e.clientY-r.top)/r.height*SZ}}
+cv.addEventListener('pointerdown',e=>{if(moving||over||thinking||(ai&&turn!==1))return;const p=pos(e);let best=-1,bd=1e9;st.forEach((o,i)=>{if(o.out||o.c!==turn)return;const d=Math.hypot(o.x-p.x,o.y-p.y);if(d<bd){bd=d;best=i}});if(best>=0&&bd<R*2.2){aim={i:best,x:p.x,y:p.y};cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{if(!aim)return;const p=pos(e);aim.x=p.x;aim.y=p.y});
+cv.addEventListener('pointerup',e=>{if(!aim)return;const o=st[aim.i];const dx=o.x-aim.x,dy=o.y-aim.y,d=Math.hypot(dx,dy);const a=aim;aim=null;if(d<12)return;const pw=Math.min(1,d/170);shoot(a.i,dx/d*MAXV*pw,dy/d*MAXV*pw)});
+// ---- 그리기 ----
+function draw(){const g=ctx.createLinearGradient(0,0,SZ,SZ);g.addColorStop(0,'#e7bf7a');g.addColorStop(1,'#d9a85e');ctx.fillStyle=g;ctx.fillRect(0,0,SZ,SZ);
+ ctx.fillStyle='#c79650';ctx.fillRect(0,0,SZ,M);ctx.fillRect(0,SZ-M,SZ,M);ctx.fillRect(0,0,M,SZ);ctx.fillRect(SZ-M,0,M,SZ);
+ ctx.strokeStyle='#6b4a1f';ctx.lineWidth=1.2;const n=12;for(let i=0;i<=n;i++){const p=M+B*i/n;ctx.beginPath();ctx.moveTo(M,p);ctx.lineTo(SZ-M,p);ctx.stroke();ctx.beginPath();ctx.moveTo(p,M);ctx.lineTo(p,SZ-M);ctx.stroke()}
+ ctx.lineWidth=3;ctx.strokeRect(M,M,B,B);
+ for(const o of st){if(o.out===1||o.out>1){if(o.out<12){o.out++;ctx.globalAlpha=1-o.out/12}else continue}stone(o);ctx.globalAlpha=1}
+ if(aim){const o=st[aim.i];const dx=o.x-aim.x,dy=o.y-aim.y,d=Math.min(170,Math.hypot(dx,dy));if(d>12){const ux=dx/Math.hypot(dx,dy),uy=dy/Math.hypot(dx,dy);const len=40+d*1.3;const p=d/170;ctx.strokeStyle=`hsl(${120-p*120},85%,45%)`;ctx.lineWidth=6;ctx.setLineDash([12,8]);ctx.beginPath();ctx.moveTo(o.x,o.y);ctx.lineTo(o.x+ux*len,o.y+uy*len);ctx.stroke();ctx.setLineDash([]);
+  const hx=o.x+ux*len,hy=o.y+uy*len;ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.moveTo(hx+ux*14,hy+uy*14);ctx.lineTo(hx-uy*10,hy+ux*10);ctx.lineTo(hx+uy*10,hy-ux*10);ctx.fill();
+  ctx.fillStyle='#000a';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText(Math.round(p*100)+'%',o.x,o.y-R-10)}}
+ else if(!moving&&!over&&!thinking&&!(ai&&turn!==1)){ctx.strokeStyle='#ff6b5b';ctx.lineWidth=2;for(const o of st)if(!o.out&&o.c===turn){ctx.beginPath();ctx.arc(o.x,o.y,R+4,0,7);ctx.stroke()}}}
+function stone(o){const g=ctx.createRadialGradient(o.x-R*.35,o.y-R*.35,R*.1,o.x,o.y,R);if(o.c===1){g.addColorStop(0,'#666');g.addColorStop(1,'#0d0d0d')}else{g.addColorStop(0,'#fff');g.addColorStop(1,'#c4c4c4')}ctx.shadowColor='#0006';ctx.shadowBlur=4;ctx.shadowOffsetY=2;ctx.fillStyle=g;ctx.beginPath();ctx.arc(o.x,o.y,R,0,7);ctx.fill();ctx.shadowColor='transparent'}
+function loop(){if(moving){let mv=false;for(let k=0;k<2;k++)mv=physStep(st)||mv;status();if(!mv){moving=false;endTurn()}}draw();requestAnimationFrame(loop)}
+$('newBtn').onclick=newGame;['mode','level','count'].forEach(id=>$(id).onchange=newGame);
+window.__alk={get st(){return st},shoot,simulate,get turn(){return turn},get moving(){return moving},get over(){return over},aiTurn,setAI(v){ai=v},newGame};
+newGame();requestAnimationFrame(loop);
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

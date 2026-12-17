@@ -23,6 +23,8 @@ button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default
 button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
 .status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
 .note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
 .foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
 :root{--bg:#151a2d;--ink:#eef1ff;--sub:#9aa3c7}
 .bar{background:#222a45;box-shadow:none}
@@ -44,6 +46,7 @@ button.main{background:#ff6b5b;border-color:#ff6b5b}
 </head>
 <body>
 <div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
 <h1>블록 쌓기</h1>
 <p class="sub">떨어지는 블록을 돌리고 옮겨서 가로줄을 빈틈없이 채우면 줄이 사라져요. 블록이 꼭대기까지 쌓이면 끝!</p>
 <div class="bar">
@@ -108,5 +111,6 @@ grid=Array.from({length:H},()=>Array(W).fill(0));queue=[];bag=[];score=0;lines=0
 window.__blk={act,get running(){return running},get score(){return score},get lines(){return lines},newGame,get grid(){return grid}};
 }
 </script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
 </body>
 </html>

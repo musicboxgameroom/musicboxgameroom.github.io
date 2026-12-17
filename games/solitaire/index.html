@@ -23,6 +23,8 @@ button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default
 button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
 .status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
 .note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
 .foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
 :root{--bg:#1f6b45;--ink:#fff;--sub:#cfe9da}
 body{background:radial-gradient(circle at 50% 20%,#2a8558,#175236)}
@@ -52,6 +54,7 @@ select,button{background:#ffffffee;border-color:#ffffff;color:#1d3b2b}
 </head>
 <body>
 <div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
 <h1>카드 솔리테어</h1>
 <p class="sub">클론다이크는 A부터 K까지 무늬별로 4줄을 쌓으면, 스파이더는 K부터 A까지 같은 무늬 8줄을 완성하면 이겨요.</p>
 <div class="bar">
@@ -139,5 +142,6 @@ window.__sol={get piles(){return piles},tapCard,clickStock,seqFrom,bestDest,doMo
 newGame();
 }
 </script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
 </body>
 </html>
