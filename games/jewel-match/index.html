@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>보석 맞추기 | 같은 보석 3개를 맞추는 무료 퍼즐 게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 보석 맞추기(3매치) 퍼즐이에요. 보석을 바꿔 같은 색 3개 이상을 맞추면 터지고, 연쇄 콤보와 줄 폭탄·폭탄·무지개 보석으로 큰 점수를 노려요. 이동 횟수 모드와 시간 모드를 지원해요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/jewel-match/">
+<meta property="og:title" content="보석 맞추기 | 3매치 퍼즐">
+<meta property="og:description" content="설치 없이 바로 하는 무료 보석 맞추기(3매치) 퍼즐이에요. 보석을 바꿔 같은 색 3개 이상을 맞추면 터지고, 연쇄 콤보와 줄 폭탄·폭탄·무지개 보석으로 큰 점수를 노려요. 이동 횟수 모드와 시간 모드를 지원해요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#1d1636;--ink:#f3eeff;--sub:#b3a8d8}
+.bar{background:#2c2350;box-shadow:none}
+select,button{background:#3a2f66;border-color:#4d3f85;color:#f3eeff}
+.hud{display:flex;justify-content:space-between;margin:12px 2px 8px;font-weight:900;font-size:17px}
+.hud b{color:#ffd23f}
+.box{position:relative;max-width:min(100%,calc(100vh - 250px),560px);margin:0 auto}
+canvas{display:block;width:100%;height:auto;border-radius:16px;background:#2a2150;touch-action:none;user-select:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#1d1636dd;border-radius:16px;font-size:24px;font-weight:900;text-align:center}
+.note,.foot a{color:#a99fd0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>💎 보석 맞추기</h1>
+<p class="sub">이웃한 보석 두 개를 바꿔서 같은 색을 가로나 세로로 3개 이상 맞추면 터져요. 연쇄로 터질수록 점수가 커져요!</p>
+<div class="bar">
+ <label>모드 <select id="mode"><option value="moves">이동 30번</option><option value="time">시간 90초</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+ <button id="hintBtn">💡 힌트</button>
+</div>
+<div class="hud"><span>점수 <b id="score">0</b></span><span id="left"></span><span>최고 <b id="best">0</b></span></div>
+<div class="box"><canvas id="cv" width="560" height="560"></canvas><div class="ov" id="ov"><span id="ovText">💎 보석 맞추기</span><button class="main" id="startBtn">▶ 시작</button></div></div>
+<p class="note">보석을 끌어서 옆 칸으로 밀거나, 두 보석을 차례로 눌러 바꿔요. 4개를 맞추면 ⇆·⇅ 줄 폭탄(가로·세로 한 줄 전체), ㄱ·ㅗ 모양 5개는 💥 폭탄(주변 3×3), 일자 5개는 🌈 무지개 보석(바꾼 색 전부)이 생겨요. 둘 곳이 없으면 자동으로 섞여요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const N=8,S=70,COLS=['#ff4d6d','#ff9f1c','#ffd23f','#2ec4b6','#3a86ff','#b15cff'];
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+// 칸: {c:색 0~5 또는 6(무지개), sp:''|'h'|'v'|'b', y:그려질 위치(애니메이션), s:크기}
+let g,score,best,movesLeft,timeLeft,mode,running=false,busy=false,sel=null,drag=null,combo=0,parts=[],floats=[],idle=0,hint=null,t0,timer;
+const at=(x,y)=>g[y*N+x];
+function rnd(){return Math.random()*6|0}
+function fill(){g=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){let c;do{c=rnd()}while((x>=2&&g[y*N+x-1].c===c&&g[y*N+x-2].c===c)||(y>=2&&g[(y-1)*N+x].c===c&&g[(y-2)*N+x].c===c));g.push({c,sp:'',y:y-N-2,s:1})}if(!findMoves().length)fill()}
+function same(a,b){return a&&b&&a.c===b.c&&a.c<6}
+function findMatches(){const runs=[];for(let y=0;y<N;y++){let x=0;while(x<N){let e=x;while(e+1<N&&same(at(x,y),at(e+1,y)))e++;if(e-x>=2)runs.push({cells:Array.from({length:e-x+1},(_,k)=>(y*N+x+k)),dir:'h'});x=e+1}}
+ for(let x=0;x<N;x++){let y=0;while(y<N){let e=y;while(e+1<N&&same(at(x,y),at(x,e+1)))e++;if(e-y>=2)runs.push({cells:Array.from({length:e-y+1},(_,k)=>((y+k)*N+x)),dir:'v'});y=e+1}}return runs}
+function swap(i,j){[g[i],g[j]]=[g[j],g[i]]}
+function findMoves(){const m=[];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;for(const j of[x<N-1?i+1:-1,y<N-1?i+N:-1]){if(j<0)continue;if(g[i].c===6||g[j].c===6){m.push([i,j]);continue}swap(i,j);if(findMatches().length)m.push([i,j]);swap(i,j)}}return m}
+function hud(){$('score').textContent=score.toLocaleString();$('best').textContent=Math.max(best,score).toLocaleString();$('left').innerHTML=mode==='moves'?`남은 이동 <b>${movesLeft}</b>`:`⏱ <b>${Math.ceil(timeLeft)}</b>초`}
+function newGame(){mode=$('mode').value;best=+(ls.get('gemBest'+mode)||0);score=0;movesLeft=30;timeLeft=90;combo=0;sel=null;hint=null;idle=0;fill();running=true;busy=true;animFall().then(()=>busy=false);$('ov').style.display='none';clearInterval(timer);if(mode==='time'){t0=Date.now();timer=setInterval(()=>{if(!running)return;timeLeft=90-(Date.now()-t0)/1000;if(timeLeft<=0){timeLeft=0;if(!busy)end()}hud()},200)}hud()}
+function end(){running=false;clearInterval(timer);const nb=score>best;if(nb){best=score;ls.set('gemBest'+mode,best)}hud();$('ovText').innerHTML=`${mode==='moves'?'이동 끝!':'⏰ 시간 끝!'}<br><span style="font-size:18px">점수 ${score.toLocaleString()}${nb?' · 🏆 새 최고 기록!':''}</span>`;$('startBtn').textContent='다시 하기';$('ov').style.display='flex'}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function trySwap(i,j){if(busy||!running)return;busy=true;sel=null;hint=null;idle=0;const a=g[i],b=g[j];
+ await animSwap(i,j);swap(i,j);
+ if(a.c===6||b.c===6){const rb=a.c===6?a:b,other=a.c===6?b:a;const target=other.c===6?-1:other.c;const kill=new Set([g.indexOf(rb)]);for(let k=0;k<N*N;k++)if(target<0||g[k].c===target)kill.add(k);if(mode==='moves')movesLeft--;combo=0;await clearSet(kill,null);await cascade();finishTurn();return}
+ const runs=findMatches();if(!runs.length){await animSwap(i,j);swap(i,j);busy=false;return}
+ if(mode==='moves')movesLeft--;combo=0;await resolve(runs,[i,j]);await cascade();finishTurn()}
+function finishTurn(){busy=false;combo=0;if(!findMoves().length){floats.push({x:280,y:280,t:'섞는 중…',l:60});fill();busy=true;animFall().then(()=>busy=false)}hud();if(mode==='moves'&&movesLeft<=0)end();else if(mode==='time'&&timeLeft<=0)end()}
+async function resolve(runs,swapped){combo++;const kill=new Set();const create=[];const count={};for(const r of runs)for(const c of r.cells)count[c]=(count[c]||0)+1;
+ for(const r of runs){for(const c of r.cells)kill.add(c);const pivot=r.cells.find(c=>swapped&&swapped.includes(c))??r.cells[r.cells.length>>1];const inter=r.cells.find(c=>count[c]>1);
+  if(r.cells.length>=5)create.push({i:pivot,c:6,sp:''});else if(inter!=null&&!create.some(k=>k.i===inter))create.push({i:inter,c:g[inter].c,sp:'b'});else if(r.cells.length===4)create.push({i:pivot,c:g[pivot].c,sp:r.dir==='h'?'v':'h'})}
+ await clearSet(kill,create)}
+async function clearSet(kill,create){// 특수 보석 연쇄
+ const q=[...kill];while(q.length){const i=q.pop();const c=g[i];if(!c||!c.sp)continue;const x=i%N,y=(i/N)|0;const add=[];if(c.sp==='h')for(let k=0;k<N;k++)add.push(y*N+k);if(c.sp==='v')for(let k=0;k<N;k++)add.push(k*N+x);if(c.sp==='b')for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<N&&yy<N)add.push(yy*N+xx)}c.sp='';for(const a of add)if(!kill.has(a)){kill.add(a);q.push(a)}}
+ const keep=new Set((create||[]).map(k=>k.i));let n=0;for(const i of kill){if(keep.has(i))continue;const c=g[i];if(!c)continue;n++;boom(i,c.c)}
+ const pts=n*10*combo*(n>=5?2:1);score+=pts;const cx=[...kill].reduce((s,i)=>s+i%N,0)/kill.size,cy=[...kill].reduce((s,i)=>s+((i/N)|0),0)/kill.size;floats.push({x:cx*S+S/2,y:cy*S+S/2,t:`+${pts}${combo>1?` 콤보×${combo}`:''}`,l:50});
+ for(const i of kill)if(!keep.has(i)&&g[i])g[i].dying=true;await animShrink();for(const i of kill)if(!keep.has(i))g[i]=null;for(const k of create||[]){g[k.i]={c:k.c,sp:k.sp,y:(k.i/N)|0,s:1}}hud()}
+async function cascade(){while(true){for(let x=0;x<N;x++){let w=N-1;for(let y=N-1;y>=0;y--){const c=g[y*N+x];if(c){if(w!==y){g[w*N+x]=c;g[y*N+x]=null}w--}}let k=0;for(let y=w;y>=0;y--){k++;g[y*N+x]={c:rnd(),sp:'',y:-k,s:1}}}await animFall();const runs=findMatches();if(!runs.length)break;await resolve(runs,null)}}
+// 애니메이션
+let swapAnim=null;function animSwap(i,j){return new Promise(r=>{swapAnim={i,j,t:0,done:r}})}
+function animShrink(){return new Promise(r=>{let t=0;const f=()=>{t+=.12;for(const c of g)if(c&&c.dying)c.s=Math.max(0,1-t);if(t>=1)r();else requestAnimationFrame(f)};f()})}
+function animFall(){return new Promise(r=>{const f=()=>{let mv=false;for(let i=0;i<N*N;i++){const c=g[i];if(!c)continue;const ty=(i/N)|0;if(c.y<ty){c.y=Math.min(ty,c.y+.35);mv=true}}if(mv)requestAnimationFrame(f);else r()};f()})}
+function boom(i,c){const x=(i%N)*S+S/2,y=((i/N)|0)*S+S/2;for(let k=0;k<8;k++){const a=Math.random()*7,s=2+Math.random()*4;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:24,col:COLS[c]||'#fff'})}}
+function gem(x,y,c,sc){const cx=x*S+S/2,cy=y*S+S/2,r=S*.38*sc;if(r<=0)return;ctx.save();ctx.translate(cx,cy);
+ if(c.c===6){const gr=ctx.createConicGradient?ctx.createConicGradient(Date.now()/500,0,0):null;if(gr){COLS.forEach((k,i)=>gr.addColorStop(i/6,k));gr.addColorStop(1,COLS[0]);ctx.fillStyle=gr}else ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,r,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,r*.35,0,7);ctx.fill();ctx.restore();return}
+ const col=COLS[c.c];ctx.fillStyle=col;ctx.beginPath();const sides=[6,4,3,5,8,4][c.c];const rot=[0,Math.PI/4,-Math.PI/2,-Math.PI/2,Math.PI/8,0][c.c];
+ if(c.c===5){ctx.ellipse(0,0,r*.8,r,0,0,7)}else for(let k=0;k<sides;k++){const a=rot+k*2*Math.PI/sides;ctx[k?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();
+ ctx.fillStyle='#ffffff66';ctx.beginPath();ctx.ellipse(-r*.25,-r*.3,r*.3,r*.18,-.6,0,7);ctx.fill();ctx.strokeStyle='#0003';ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<sides&&c.c!==5;k++){const a=rot+k*2*Math.PI/sides;ctx[k?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}if(c.c!==5){ctx.closePath();ctx.stroke()}
+ if(c.sp){ctx.fillStyle='#fff';ctx.font=`900 ${r*.9}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.sp==='b'?'💥':c.sp==='h'?'⇆':'⇅',0,2);ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.globalAlpha=.6+.4*Math.sin(Date.now()/150);ctx.beginPath();ctx.arc(0,0,r+3,0,7);ctx.stroke()}ctx.restore()}
+function draw(){ctx.clearRect(0,0,560,560);for(let y=0;y<N;y++)for(let x=0;x<N;x++){ctx.fillStyle=(x+y)%2?'#2f2659':'#362c66';ctx.fillRect(x*S,y*S,S,S)}
+ if(sel!=null){ctx.fillStyle='#ffffff30';ctx.fillRect((sel%N)*S,((sel/N)|0)*S,S,S)}
+ if(hint){for(const i of hint){ctx.strokeStyle=`rgba(255,210,63,${.5+.5*Math.sin(Date.now()/150)})`;ctx.lineWidth=4;ctx.strokeRect((i%N)*S+3,((i/N)|0)*S+3,S-6,S-6)}}
+ if(!g)return;let sa=swapAnim;if(sa){sa.t+=.18;if(sa.t>=1){swapAnim=null;sa.done();sa=null}}
+ for(let i=0;i<N*N;i++){const c=g[i];if(!c)continue;let x=i%N,y=c.y;if(sa&&(i===sa.i||i===sa.j)){const o=i===sa.i?sa.j:sa.i;const k=Math.min(1,sa.t);x+=((o%N)-(i%N))*k;y+=(((o/N)|0)-((i/N)|0))*k}gem(x,y,c,c.s)}
+ for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.15;p.l--;ctx.globalAlpha=p.l/24;ctx.fillStyle=p.col;ctx.fillRect(p.x-3,p.y-3,6,6)}parts=parts.filter(p=>p.l>0);ctx.globalAlpha=1;
+ ctx.textAlign='center';for(const f of floats){f.y-=1;f.l--;ctx.globalAlpha=Math.min(1,f.l/20);ctx.fillStyle='#fff';ctx.strokeStyle='#0008';ctx.lineWidth=4;ctx.font='900 26px "Noto Sans KR",sans-serif';ctx.strokeText(f.t,f.x,f.y);ctx.fillText(f.t,f.x,f.y)}floats=floats.filter(f=>f.l>0);ctx.globalAlpha=1}
+function loop(){if(running&&!busy){idle++;if(idle>360&&!hint){const m=findMoves();if(m.length)hint=m[0]}}draw();requestAnimationFrame(loop)}
+function cellOf(e){const r=cv.getBoundingClientRect();const x=Math.floor((e.clientX-r.left)/r.width*N),y=Math.floor((e.clientY-r.top)/r.height*N);return x>=0&&y>=0&&x<N&&y<N?y*N+x:-1}
+function adj(a,b){const ax=a%N,ay=(a/N)|0,bx=b%N,by=(b/N)|0;return Math.abs(ax-bx)+Math.abs(ay-by)===1}
+cv.addEventListener('pointerdown',e=>{if(!running||busy)return;const i=cellOf(e);if(i<0)return;drag={i,x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;const th=cv.getBoundingClientRect().width/N*.35;if(Math.max(Math.abs(dx),Math.abs(dy))<th)return;const i=drag.i,x=i%N,y=(i/N)|0;let j=-1;if(Math.abs(dx)>Math.abs(dy))j=dx>0&&x<N-1?i+1:dx<0&&x>0?i-1:-1;else j=dy>0&&y<N-1?i+N:dy<0&&y>0?i-N:-1;drag=null;if(j>=0)trySwap(i,j)});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const i=drag.i;drag=null;if(sel==null)sel=i;else if(sel===i)sel=null;else if(adj(sel,i))trySwap(sel,i);else sel=i});
+$('newBtn').onclick=newGame;$('startBtn').onclick=newGame;$('hintBtn').onclick=()=>{if(!running||busy)return;const m=findMoves();if(m.length)hint=m[0]};
+$('mode').onchange=()=>{if(!running){mode=$('mode').value;best=+(ls.get('gemBest'+mode)||0);hud()}};
+mode='moves';best=+(ls.get('gemBestmoves')||0);score=0;movesLeft=30;fill();for(const c of g)c.y=g.indexOf(c)/N|0;hud();requestAnimationFrame(loop);
+window.__gem={findMoves,trySwap,get running(){return running},get busy(){return busy},get score(){return score},get moves(){return movesLeft},newGame,get g(){return g}};
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

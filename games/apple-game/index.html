@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사과 게임 | 합이 10이 되게 묶는 무료 온라인 사과게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 사과 게임이에요. 숫자 사과를 드래그로 묶어 합이 10이 되면 사라져요. 제한 시간 안에 최대한 많은 사과를 없애고 최고 기록에 도전하세요. PC와 휴대폰 모두 돼요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/apple-game/">
+<meta property="og:title" content="사과 게임 | 합 10 만들기">
+<meta property="og:description" content="설치 없이 바로 하는 무료 사과 게임이에요. 숫자 사과를 드래그로 묶어 합이 10이 되면 사라져요. 제한 시간 안에 최대한 많은 사과를 없애고 최고 기록에 도전하세요. PC와 휴대폰 모두 돼요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#fff3ee;--ink:#4a2318;--sub:#8d6356}
+.hud{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 8px;font-weight:900;font-size:17px}
+.hud b{color:#e5383b}
+.timebar{height:12px;background:#f3d6cc;border-radius:999px;overflow:hidden;margin-bottom:10px}
+.timebar div{height:100%;background:linear-gradient(90deg,#5ee07a,#ffd23f,#ff5d6c);background-size:300% 100%;width:100%;transition:width .25s linear}
+.box{position:relative;max-width:min(100%,900px);margin:0 auto}
+canvas{display:block;width:100%;height:auto;background:#eaf7df;border-radius:14px;border:4px solid #8bc56b;touch-action:none;user-select:none}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#fff3eedd;border-radius:14px;font-size:24px;font-weight:900;text-align:center}
+.sum{position:absolute;pointer-events:none;background:#000c;color:#fff;font-weight:900;border-radius:999px;padding:2px 10px;font-size:16px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>🍎 사과 게임</h1>
+<p class="sub">사과에 적힌 숫자를 드래그로 네모나게 묶어서 <b>합이 딱 10</b>이 되면 사과가 사라져요. 시간 안에 최대한 많이 없애 보세요!</p>
+<div class="bar">
+ <label>시간 <select id="time"><option value="120">2분 (기본)</option><option value="60">1분</option><option value="180">3분</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+</div>
+<div class="hud"><span>🍎 없앤 사과 <b id="score">0</b></span><span>최고 <b id="best">0</b></span><span>⏱ <b id="time2">2:00</b></span></div>
+<div class="timebar"><div id="tb"></div></div>
+<div class="box"><canvas id="cv"></canvas><div class="sum" id="sum"></div><div class="ov" id="ov"><span id="ovText">🍎 사과 게임</span><button class="main" id="startBtn">▶ 시작</button></div></div>
+<p class="note">사과를 누른 채 끌어서 네모 영역을 만들어요. 네모 안 사과의 합이 10이면 손을 뗄 때 사라지고, 없앤 사과 수가 점수예요. 많은 사과를 한 번에 묶을수록 유리해요(예: 1+2+3+4). 빈 칸이 생기면 멀리 떨어진 사과도 한 번에 묶을 수 있어요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let C,R,S=48,PAD=12,grid,score,best,timeLeft,total,running=false,drag=null,timer,popping=[];
+function dims(){const portrait=window.innerWidth<700&&window.innerHeight>window.innerWidth;if(portrait){C=10;R=17}else{C=17;R=10}cv.width=C*S+PAD*2;cv.height=R*S+PAD*2}
+function newGame(){dims();grid=[];for(let i=0;i<C*R;i++)grid.push(1+Math.floor(Math.random()*9));total=+$('time').value;timeLeft=total;score=0;best=+(ls.get('appleBest'+total)||0);running=true;popping=[];$('ov').style.display='none';
+ clearInterval(timer);let t0=Date.now();timer=setInterval(()=>{timeLeft=total-(Date.now()-t0)/1000;if(timeLeft<=0){timeLeft=0;end()}hud()},200);hud();draw()}
+function end(){running=false;clearInterval(timer);drag=null;$('sum').style.display='none';const nb=score>best;if(nb){best=score;ls.set('appleBest'+total,best)}hud();$('ovText').innerHTML=`⏰ 시간 끝!<br><span style="font-size:18px">사과 ${score}개를 없앴어요${nb?' · 🏆 새 최고 기록!':''}</span>`;$('startBtn').textContent='다시 하기';$('ov').style.display='flex';draw()}
+function hud(){$('score').textContent=score;$('best').textContent=Math.max(best,score);const t=Math.ceil(timeLeft);$('time2').textContent=`${t/60|0}:${String(t%60).padStart(2,'0')}`;const p=timeLeft/total*100;const b=$('tb');b.style.width=p+'%';b.style.backgroundPosition=`${100-p}% 0`}
+function cellAt(x,y){return[Math.floor((x-PAD)/S),Math.floor((y-PAD)/S)]}
+function rect(){if(!drag)return null;const x1=Math.min(drag.x0,drag.x1),x2=Math.max(drag.x0,drag.x1),y1=Math.min(drag.y0,drag.y1),y2=Math.max(drag.y0,drag.y1);return{x1,x2,y1,y2}}
+function inside(){const r=rect();if(!r)return[];const out=[];for(let y=0;y<R;y++)for(let x=0;x<C;x++){const i=y*C+x;if(!grid[i])continue;const cx=PAD+x*S+S/2,cy=PAD+y*S+S/2;if(cx>=r.x1&&cx<=r.x2&&cy>=r.y1&&cy<=r.y2)out.push(i)}return out}
+function apple(x,y,n,sel,scale){const cx=PAD+x*S+S/2,cy=PAD+y*S+S/2+2,r=S*.4*(scale||1);ctx.save();ctx.translate(cx,cy);
+ ctx.fillStyle=sel?'#ff8f3f':'#e5383b';ctx.beginPath();ctx.arc(-r*.32,0,r*.75,0,7);ctx.arc(r*.32,0,r*.75,0,7);ctx.fill();ctx.beginPath();ctx.arc(0,r*.1,r*.82,0,7);ctx.fill();
+ ctx.fillStyle='#ffffff55';ctx.beginPath();ctx.ellipse(-r*.4,-r*.35,r*.18,r*.28,-.5,0,7);ctx.fill();
+ ctx.strokeStyle='#6b3d1f';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(0,-r*.6);ctx.quadraticCurveTo(r*.05,-r*1.05,r*.2,-r*1.15);ctx.stroke();ctx.fillStyle='#4caf50';ctx.beginPath();ctx.ellipse(r*.35,-r*.95,r*.3,r*.14,-.4,0,7);ctx.fill();
+ ctx.fillStyle='#fff';ctx.font=`900 ${r*1.05}px "Noto Sans KR",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(n,0,r*.15);ctx.restore()}
+function draw(){ctx.clearRect(0,0,cv.width,cv.height);const sel=new Set(drag?inside():[]);let sum=0;for(const i of sel)sum+=grid[i];
+ for(let y=0;y<R;y++)for(let x=0;x<C;x++){const i=y*C+x;if(grid[i])apple(x,y,grid[i],sel.has(i))}
+ for(const p of popping){ctx.globalAlpha=1-p.t;apple(p.x,p.y,p.n,true,1+p.t*.6);ctx.globalAlpha=1}
+ const r=rect();if(r){ctx.fillStyle=sum===10?'#5ee07a33':'#4f7dff22';ctx.strokeStyle=sum===10?'#2a9d4a':sum>10?'#e5383b':'#4f7dff';ctx.lineWidth=3;ctx.fillRect(r.x1,r.y1,r.x2-r.x1,r.y2-r.y1);ctx.strokeRect(r.x1,r.y1,r.x2-r.x1,r.y2-r.y1)}
+ const sb=$('sum');if(drag&&sel.size){sb.style.display='block';sb.textContent=`합 ${sum}`;sb.style.background=sum===10?'#2a9d4a':sum>10?'#e5383b':'#000c';const rc=cv.getBoundingClientRect(),k=rc.width/cv.width;sb.style.left=(drag.x1*k+10)+'px';sb.style.top=(drag.y1*k-34)+'px'}else sb.style.display='none'}
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*cv.width,(e.clientY-r.top)/r.height*cv.height]}
+cv.addEventListener('pointerdown',e=>{if(!running)return;const[x,y]=pos(e);drag={x0:x,y0:y,x1:x,y1:y};cv.setPointerCapture(e.pointerId);draw()});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const[x,y]=pos(e);drag.x1=x;drag.y1=y;draw()});
+cv.addEventListener('pointerup',()=>{if(!drag)return;const sel=inside();let sum=0;for(const i of sel)sum+=grid[i];if(sum===10){for(const i of sel){popping.push({x:i%C,y:(i/C)|0,n:grid[i],t:0});grid[i]=0}score+=sel.length;hud()}drag=null;draw()});
+function anim(){if(popping.length){for(const p of popping)p.t+=.08;popping=popping.filter(p=>p.t<1);draw()}requestAnimationFrame(anim)}
+$('newBtn').onclick=newGame;$('startBtn').onclick=newGame;$('time').onchange=()=>{if(!running){best=+(ls.get('appleBest'+$('time').value)||0);hud()}};
+window.addEventListener('resize',()=>{if(!running){dims();draw()}});
+window.__apple={get grid(){return grid},get C(){return C},get R(){return R},get score(){return score},newGame,select(x0,y0,x1,y1){drag={x0:PAD+x0*S+2,y0:PAD+y0*S+2,x1:PAD+(x1+1)*S-2,y1:PAD+(y1+1)*S-2};const sel=inside();let s=0;for(const i of sel)s+=grid[i];cv.dispatchEvent(new PointerEvent('pointerup'));return s}};
+dims();grid=Array.from({length:C*R},()=>1+Math.floor(Math.random()*9));total=120;timeLeft=120;score=0;best=+(ls.get('appleBest120')||0);hud();draw();requestAnimationFrame(anim);
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

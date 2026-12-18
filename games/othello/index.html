@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>오델로 | 컴퓨터와 또는 둘이서 하는 무료 온라인 리버시 게임</title>
+<meta name="description" content="설치 없이 바로 하는 무료 오델로(리버시) 게임이에요. 상대 돌을 내 돌 사이에 끼워 뒤집고, 마지막에 돌이 더 많으면 이겨요. 컴퓨터와 쉬움·보통·어려움으로 대결하거나 둘이 번갈아 둘 수 있어요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/othello/">
+<meta property="og:title" content="오델로 | 무료 리버시 게임">
+<meta property="og:description" content="설치 없이 바로 하는 무료 오델로(리버시) 게임이에요. 상대 돌을 내 돌 사이에 끼워 뒤집고, 마지막에 돌이 더 많으면 이겨요. 컴퓨터와 쉬움·보통·어려움으로 대결하거나 둘이 번갈아 둘 수 있어요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#e9f3ec;--ink:#17321f;--sub:#5d7465}
+.score{display:flex;justify-content:center;gap:28px;font-weight:900;font-size:20px;margin:4px 0 8px}
+.score span{display:flex;align-items:center;gap:8px}
+.dot{width:24px;height:24px;border-radius:50%;display:inline-block}
+.dot.b{background:radial-gradient(circle at 35% 35%,#555,#0c0c0c)}.dot.w{background:radial-gradient(circle at 35% 35%,#fff,#cfcfcf);border:1px solid #aaa}
+.box{max-width:min(100%,calc(100vh - 270px),600px);margin:0 auto}
+.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;background:#1f7a46;border:8px solid #155a33;border-radius:12px;gap:2px;padding:2px;box-shadow:0 6px 0 #0d3d22;user-select:none}
+.c{background:#2a9257;border-radius:3px;position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.c .s{width:84%;height:84%;border-radius:50%;transition:transform .25s}
+.c .s.b{background:radial-gradient(circle at 35% 35%,#555,#0c0c0c);box-shadow:0 2px 3px #0007}
+.c .s.w{background:radial-gradient(circle at 35% 35%,#fff,#cfcfcf);box-shadow:0 2px 3px #0005}
+.c .s.flip{animation:flip .35s}
+@keyframes flip{50%{transform:scaleX(.05)}}
+.c .h{width:26%;height:26%;border-radius:50%;background:#0003}
+.c.last::after{content:'';position:absolute;width:12%;height:12%;border-radius:50%;background:#ff5d6c}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>⚫ 오델로</h1>
+<p class="sub">상대 돌을 내 돌 두 개 사이에 끼우면 내 색으로 뒤집혀요. 판이 다 차거나 둘 곳이 없을 때 돌이 더 많은 쪽이 이겨요.</p>
+<div class="bar">
+ <label>방식 <select id="mode"><option value="ai">컴퓨터와 대결</option><option value="pvp">둘이서 번갈아</option></select></label>
+ <label id="colorL">내 돌 <select id="color"><option value="1">흑 (먼저)</option><option value="2">백 (나중)</option></select></label>
+ <label id="levelL">난이도 <select id="level"><option value="0">쉬움</option><option value="1" selected>보통</option><option value="2">어려움</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+ <button id="undoBtn">무르기</button>
+</div>
+<div class="status" id="status" style="text-align:center"></div>
+<div class="score"><span><i class="dot b"></i><b id="nb">2</b></span><span><i class="dot w"></i><b id="nw">2</b></span></div>
+<div class="box"><div class="board" id="board"></div></div>
+<p class="note">작은 점이 찍힌 칸이 둘 수 있는 자리예요. 둘 곳이 없으면 자동으로 차례가 넘어가요. 네 귀퉁이를 차지하면 절대 뒤집히지 않아서 아주 유리해요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DIR=[-9,-8,-7,-1,1,7,8,9];
+const W8=[100,-20,10,5,5,10,-20,100,-20,-50,-2,-2,-2,-2,-50,-20,10,-2,1,1,1,1,-2,10,5,-2,1,0,0,1,-2,5,5,-2,1,0,0,1,-2,5,10,-2,1,1,1,1,-2,10,-20,-50,-2,-2,-2,-2,-50,-20,100,-20,10,5,5,10,-20,100];
+let bd,turn,hist,ai,human,level,over,thinking=false,last=-1,flipped=[];
+function flips(b,p,c){if(b[p])return[];const o=3-c,out=[];const x=p%8;for(const d of DIR){const dx=d===-9||d===-1||d===7?-1:d===-7||d===1||d===9?1:0;let q=p+d,qx=x+dx;const line=[];while(q>=0&&q<64&&qx>=0&&qx<8&&b[q]===o){line.push(q);q+=d;qx+=dx}if(line.length&&q>=0&&q<64&&qx>=0&&qx<8&&b[q]===c)out.push(...line)}return out}
+function moves(b,c){const m=[];for(let p=0;p<64;p++)if(!b[p]&&flips(b,p,c).length)m.push(p);return m}
+function play(b,p,c){const f=flips(b,p,c);b[p]=c;for(const q of f)b[q]=c;return f}
+function count(b,c){let n=0;for(const v of b)if(v===c)n++;return n}
+function evalB(b,c){const o=3-c;let s=0;const empty=b.filter(v=>!v).length;if(empty<10)return count(b,c)-count(b,o);for(let p=0;p<64;p++){if(b[p]===c)s+=W8[p];else if(b[p]===o)s-=W8[p]}s+=(moves(b,c).length-moves(b,o).length)*6;return s}
+function negamax(b,c,d,a,be){const ms=moves(b,c);if(d===0)return evalB(b,c);if(!ms.length){if(!moves(b,3-c).length){const diff=count(b,c)-count(b,3-c);return diff>0?10000+diff:diff<0?-10000+diff:0}return -negamax(b,3-c,d-1,-be,-a)}
+ ms.sort((x,y)=>W8[y]-W8[x]);for(const p of ms){const nb=b.slice();play(nb,p,c);const v=-negamax(nb,3-c,d-1,-be,-a);if(v>a)a=v;if(a>=be)break}return a}
+function aiMove(){const ms=moves(bd,turn);if(!ms.length)return -1;if(level===0){if(Math.random()<.5)return ms[Math.random()*ms.length|0];let best=ms[0],bv=-1;for(const p of ms){const n=flips(bd,p,turn).length;if(n>bv){bv=n;best=p}}return best}
+ const empty=bd.filter(v=>!v).length;const depth=level===1?3:(empty<=10?10:5);let best=ms[0],bv=-1e9;for(const p of ms.sort((x,y)=>W8[y]-W8[x])){const nb=bd.slice();play(nb,p,turn);const v=-negamax(nb,3-turn,depth-1,-1e9,1e9)+Math.random()*.5;if(v>bv){bv=v;best=p}}return best}
+function render(){const b=$('board');if(!b.children.length)for(let i=0;i<64;i++){const d=document.createElement('div');d.className='c';d.dataset.p=i;b.appendChild(d)}
+ const ms=over||thinking||(ai&&turn!==human)?[]:moves(bd,turn);
+ for(let i=0;i<64;i++){const d=b.children[i];d.classList.toggle('last',i===last);d.innerHTML=bd[i]?`<div class="s ${bd[i]===1?'b':'w'} ${flipped.includes(i)?'flip':''}"></div>`:(ms.includes(i)?'<div class="h"></div>':'')}
+ const nb=count(bd,1),nw=count(bd,2);$('nb').textContent=nb;$('nw').textContent=nw;let t;const nm=c=>c===1?'흑':'백';
+ if(over){t=nb===nw?'무승부예요!':ai?((nb>nw)===(human===1)?`🎉 이겼어요! (${Math.max(nb,nw)} : ${Math.min(nb,nw)})`:`😢 컴퓨터가 이겼어요 (${Math.max(nb,nw)} : ${Math.min(nb,nw)})`):`🎉 ${nb>nw?'흑':'백'} 승리! (${Math.max(nb,nw)} : ${Math.min(nb,nw)})`}
+ else if(thinking)t='컴퓨터가 생각하는 중…';else t=ai?(turn===human?'내 차례예요':'컴퓨터 차례'):`${nm(turn)} 차례`;$('status').textContent=t}
+function next(msg){turn=3-turn;if(!moves(bd,turn).length){if(!moves(bd,3-turn).length){over=true;render();return}turn=3-turn;render();$('status').textContent=(msg||'')+`${turn===1?'백':'흑'}은 둘 곳이 없어 차례를 넘겨요`;setTimeout(()=>{render();aiTurn()},1200);return}render();aiTurn()}
+function doMove(p){hist.push({bd:bd.slice(),turn,last});flipped=play(bd,p,turn);last=p;next()}
+function aiTurn(){if(!ai||over||turn===human)return;thinking=true;render();setTimeout(()=>{const p=aiMove();thinking=false;if(p>=0)doMove(p)},level===2?350:500)}
+$('board').addEventListener('click',e=>{const c=e.target.closest('.c');if(!c||over||thinking)return;if(ai&&turn!==human)return;const p=+c.dataset.p;if(!flips(bd,p,turn).length)return;doMove(p)});
+function newGame(){bd=Array(64).fill(0);bd[27]=bd[36]=2;bd[28]=bd[35]=1;turn=1;hist=[];over=false;thinking=false;last=-1;flipped=[];ai=$('mode').value==='ai';human=+$('color').value;level=+$('level').value;$('colorL').style.display=$('levelL').style.display=ai?'':'none';render();aiTurn()}
+function undo(){if(thinking||!hist.length)return;let h=hist.pop();while(ai&&h.turn!==human&&hist.length)h=hist.pop();bd=h.bd;turn=h.turn;last=h.last;over=false;flipped=[];render();aiTurn()}
+$('newBtn').onclick=newGame;$('undoBtn').onclick=undo;['mode','color','level'].forEach(id=>$(id).onchange=newGame);
+window.__oth={get bd(){return bd},get turn(){return turn},get over(){return over},aiMove,doMove,setLevel(l){level=l},newGame,moves:()=>moves(bd,turn)};
+newGame();
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

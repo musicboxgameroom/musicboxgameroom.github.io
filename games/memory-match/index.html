@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>같은 그림 짝맞추기 | 무료 기억력 카드 게임 (아이·어르신 두뇌 게임)</title>
+<meta name="description" content="설치 없이 바로 하는 무료 같은 그림 짝맞추기 게임이에요. 뒤집힌 카드 중 같은 그림 두 장을 찾아요. 6쌍부터 18쌍까지 단계, 동물·과일·탈것·음식 테마, 혼자 기록 도전과 둘이서 대결을 지원해요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/memory-match/">
+<meta property="og:title" content="같은 그림 짝맞추기 | 기억력 게임">
+<meta property="og:description" content="설치 없이 바로 하는 무료 같은 그림 짝맞추기 게임이에요. 뒤집힌 카드 중 같은 그림 두 장을 찾아요. 6쌍부터 18쌍까지 단계, 동물·과일·탈것·음식 테마, 혼자 기록 도전과 둘이서 대결을 지원해요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#f4f0ff;--ink:#2d2350;--sub:#6e6596}
+.hud{display:flex;justify-content:space-between;align-items:center;margin:12px 2px 8px;font-weight:800;color:var(--sub);font-size:15px;flex-wrap:wrap;gap:6px}
+.hud b{color:var(--ink)}
+.players{display:flex;gap:8px;margin:8px 0}
+.pl{flex:1;background:#fff;border-radius:12px;padding:6px 10px;font-weight:900;border:3px solid transparent;text-align:center}
+.pl.on{border-color:#ff6b5b}
+.grid{display:grid;gap:8px;margin:0 auto;perspective:900px}
+.card{position:relative;aspect-ratio:3/4;cursor:pointer;transform-style:preserve-3d;transition:transform .45s}
+.card.open,.card.done{transform:rotateY(180deg)}
+.card .f,.card .b{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 0 #0002}
+.card .b{background:repeating-linear-gradient(45deg,#7b5cff 0 8px,#8f74ff 8px 16px);border:3px solid #fff}
+.card .b::after{content:'?';color:#fff;font-weight:900;font-size:calc(var(--cw)*.35)}
+.card .f{background:#fff;transform:rotateY(180deg);font-size:calc(var(--cw)*.55)}
+.card.done .f{background:#e7fbe9;animation:ok .5s}
+@keyframes ok{50%{transform:rotateY(180deg) scale(1.12)}}
+.done2{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;z-index:9}
+.done2 div{background:#fff;border-radius:18px;padding:24px 28px;text-align:center;max-width:320px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>🃏 같은 그림 짝맞추기</h1>
+<p class="sub">카드를 두 장씩 뒤집어서 같은 그림을 찾아요. 그림 위치를 잘 기억하면 더 빨리 끝낼 수 있어요!</p>
+<div class="bar">
+ <label>단계 <select id="level"><option value="6">1단계 · 6쌍</option><option value="8" selected>2단계 · 8쌍</option><option value="10">3단계 · 10쌍</option><option value="15">4단계 · 15쌍</option><option value="18">5단계 · 18쌍</option></select></label>
+ <label>그림 <select id="theme"><option value="animal">동물</option><option value="fruit">과일</option><option value="car">탈것</option><option value="food">음식</option></select></label>
+ <label>방식 <select id="mode"><option value="1">혼자 하기</option><option value="2">둘이서 대결</option></select></label>
+ <button class="main" id="newBtn">새 게임</button>
+</div>
+<div class="players" id="players" style="display:none"><div class="pl" id="p1">🔴 1번 <span id="s1">0</span>쌍</div><div class="pl" id="p2">🔵 2번 <span id="s2">0</span>쌍</div></div>
+<div class="hud"><span>찾은 짝 <b id="found">0</b>/<b id="total">8</b></span><span>뒤집은 횟수 <b id="moves">0</b></span><span>⏱ <b id="time">0:00</b></span></div>
+<div class="grid" id="grid"></div>
+<p class="note" id="rec" style="text-align:center"></p>
+<p class="note">둘이서 대결에서는 짝을 맞히면 한 번 더, 틀리면 상대 차례예요. 더 많은 짝을 찾은 사람이 이겨요. 처음에 3초 동안 모든 카드를 보여 주는 "미리 보기"가 있어요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<div class="done2" id="done"><div><h2 id="doneT" style="margin:0 0 8px"></h2><p id="doneP"></p><button class="main" id="doneBtn">새 게임</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const TH={animal:'🐶🐱🐭🐹🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐤🦄🐙',fruit:'🍎🍊🍋🍉🍇🍓🍒🍑🥝🍍🥥🍌🍐🫐🥭🍈🍏🥑🌽🥕',car:'🚗🚕🚙🚌🚓🚑🚒🚜🏎️🚲🛵🚂✈️🚀🚁⛵🚢🛸🚠🛴',food:'🍔🍟🍕🌭🌮🍙🍣🍜🍩🍪🎂🍰🧁🍫🍭🍦🥐🥨🧀🍗'};
+let cards,open,lock,found,moves,t0,timer,elapsed,players,cur,sc,pairs,started;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function newGame(){pairs=+$('level').value;players=+$('mode').value;const src=TH[$('theme').value];const list=Intl.Segmenter?[...new Intl.Segmenter('ko',{granularity:'grapheme'}).segment(src)].map(x=>x.segment):Array.from(src).filter(x=>x!=='\uFE0F');const icons=shuffle(list).slice(0,pairs);
+ cards=shuffle([...icons,...icons].map((e,i)=>({e,id:i,st:0})));open=[];lock=true;found=0;moves=0;cur=0;sc=[0,0];started=false;clearInterval(timer);elapsed=0;$('time').textContent='0:00';$('done').style.display='none';
+ const n=cards.length;const cols=n<=12?4:n<=16?4:n<=20?5:6;const maxW=Math.min(window.innerWidth-28,720);const rows=Math.ceil(n/cols);const maxH=window.innerHeight-260;const cw=Math.floor(Math.min((maxW-8*(cols-1))/cols,((maxH-8*(rows-1))/rows)*.75,130));
+ const g=$('grid');g.style.gridTemplateColumns=`repeat(${cols},${cw}px)`;g.style.setProperty('--cw',cw+'px');g.innerHTML=cards.map((c,i)=>`<div class="card open" data-i="${i}"><div class="b"></div><div class="f">${c.e}</div></div>`).join('');
+ $('players').style.display=players===2?'flex':'none';hud();showRec();setTimeout(()=>{g.querySelectorAll('.card').forEach(e=>e.classList.remove('open'));setTimeout(()=>lock=false,450)},pairs>=15?4000:3000)}
+function hud(){$('found').textContent=found;$('total').textContent=pairs;$('moves').textContent=moves;$('s1').textContent=sc[0];$('s2').textContent=sc[1];$('p1').classList.toggle('on',cur===0);$('p2').classList.toggle('on',cur===1)}
+function fmt(s){return`${s/60|0}:${String(s%60).padStart(2,'0')}`}
+function flip(i){if(lock)return;const c=cards[i];if(c.st!==0)return;if(!started){started=true;t0=Date.now();timer=setInterval(()=>{elapsed=(Date.now()-t0)/1000|0;$('time').textContent=fmt(elapsed)},500)}
+ c.st=1;el(i).classList.add('open');open.push(i);if(open.length<2)return;moves++;const[a,b]=open;open=[];
+ if(cards[a].e===cards[b].e){cards[a].st=cards[b].st=2;setTimeout(()=>{el(a).classList.add('done');el(b).classList.add('done')},300);found++;sc[cur]++;hud();if(found===pairs)setTimeout(finish,700)}
+ else{lock=true;hud();setTimeout(()=>{cards[a].st=cards[b].st=0;el(a).classList.remove('open');el(b).classList.remove('open');lock=false;if(players===2){cur=1-cur;hud()}},850)}}
+function el(i){return $('grid').children[i]}
+function finish(){clearInterval(timer);let t,p;if(players===2){t=sc[0]===sc[1]?'🤝 무승부!':`🎉 ${sc[0]>sc[1]?'🔴 1번':'🔵 2번'} 승리!`;p=`${sc[0]} : ${sc[1]}`}else{const k='memBest'+pairs,b=JSON.parse(ls.get(k)||'null');const nb=!b||moves<b.m||(moves===b.m&&elapsed<b.t);if(nb)ls.set(k,JSON.stringify({m:moves,t:elapsed}));t='🎉 모두 찾았어요!';p=`뒤집은 횟수 ${moves}번 · ${fmt(elapsed)}${nb?'<br>🏆 새 최고 기록!':''}`}
+ $('doneT').textContent=t;$('doneP').innerHTML=p;$('done').style.display='flex';showRec()}
+function showRec(){const b=JSON.parse(ls.get('memBest'+pairs)||'null');$('rec').textContent=b?`이 단계 최고 기록: ${b.m}번 · ${fmt(b.t)}`:''}
+$('grid').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)flip(+c.dataset.i)});
+$('newBtn').onclick=newGame;$('doneBtn').onclick=newGame;['level','theme','mode'].forEach(id=>$(id).onchange=newGame);
+window.__mem={get cards(){return cards},flip,get found(){return found},get lock(){return lock},newGame};
+newGame();
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>
