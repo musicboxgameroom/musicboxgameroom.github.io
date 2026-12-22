@@ -27,31 +27,34 @@ button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
 .pphome:hover{filter:brightness(1.08)}
 .foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
-#stage{position:relative;height:100vh;max-height:calc(100vw*16/9);aspect-ratio:9/16;margin:0 auto;overflow:hidden;background:linear-gradient(#5a2d12,#2e1607);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#fff}
-.teams{display:flex;gap:1vh;padding:1.4vh 1.4vh 0}
-.team{flex:1;border-radius:1.4vh;padding:.8vh 1.2vh;background:#0004;border:.35vh solid transparent;font-weight:900;font-size:2vh}
+#stage{position:relative;width:100vw;max-width:calc(100vh*16/9);aspect-ratio:16/9;max-height:100vh;margin:0 auto;top:50%;transform:translateY(-50%);overflow:hidden;--h:calc(var(--h)*1);background:linear-gradient(#5a2d12,#2e1607);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#fff}
+.teams{display:flex;gap:calc(var(--h)*1.4)}
+.team{flex:1;border-radius:calc(var(--h)*1.4);padding:calc(var(--h)*1.2) calc(var(--h)*1.6);background:#0004;border:calc(var(--h)*.45) solid transparent;font-weight:900;font-size:calc(var(--h)*2.9)}
 .team.on{border-color:#ffd23f;background:#0007}
-.team small{display:block;font-size:1.6vh;opacity:.85;font-weight:800}
-.turn{text-align:center;font-weight:900;font-size:2.4vh;margin:.8vh 0 0;min-height:3.2vh}
-.boardbox{margin:.6vh auto 0;width:86%;background:#f3d9a8;border-radius:2vh;padding:1.2vh;box-shadow:0 .7vh 0 #00000055}
-svg#board{display:block;width:100%;height:auto}
-.mid{display:flex;align-items:center;justify-content:center;gap:2vh;margin-top:1vh}
-.sticks{display:flex;gap:.8vh;height:9vh;align-items:center}
-.stick{width:2.2vh;height:8.4vh;border-radius:1.1vh;position:relative}
-.stick.flat{background:#fff7e6;border:.25vh solid #c9a46a}.stick.round{background:linear-gradient(90deg,#8a5a2b,#c08a4f,#8a5a2b);border:.25vh solid #6d4520}
-.stick.mark.flat::before{content:'';position:absolute;left:50%;top:.6vh;width:.8vh;height:.8vh;margin-left:-.4vh;border-radius:50%;background:#e5383b}
-.res{font-size:4.4vh;font-weight:900;min-width:12vh;text-align:center;text-shadow:0 .4vh 0 #0006}
-.ctl{display:flex;gap:1vh;justify-content:center;margin-top:.8vh;flex-wrap:wrap}
-.ctl button{font:900 2vh "Noto Sans KR",sans-serif;border:none;border-radius:999px;padding:.9vh 2.2vh;cursor:pointer;background:#ff6b5b;color:#fff}
+.team small{display:block;font-size:calc(var(--h)*2.2);opacity:.85;font-weight:800}
+.turn{text-align:center;font-weight:900;font-size:calc(var(--h)*3.4);min-height:calc(var(--h)*4.4)}
+.boardbox{box-sizing:border-box;height:92%;aspect-ratio:1;background:#f3d9a8;border-radius:calc(var(--h)*2.4);padding:calc(var(--h)*1.6);box-shadow:0 calc(var(--h)*.7) 0 #00000055}
+svg#board{display:block;width:100%;height:100%}
+#ymain{position:absolute;left:0;top:0;bottom:0;width:56%;display:flex;align-items:center;justify-content:center}
+#yside{position:absolute;right:0;top:0;bottom:0;width:44%;box-sizing:border-box;padding:calc(var(--h)*3.5) calc(var(--h)*3) calc(var(--h)*2.5) 0;display:flex;flex-direction:column;gap:calc(var(--h)*1.8)}
+.mid{display:flex;align-items:center;justify-content:center;gap:calc(var(--h)*3)}
+.sticks{display:flex;gap:calc(var(--h)*1.2);height:calc(var(--h)*14);align-items:center}
+.stick{width:calc(var(--h)*3.2);height:calc(var(--h)*13);border-radius:calc(var(--h)*1.6);position:relative}
+.stick.flat{background:#fff7e6;border:calc(var(--h)*.25) solid #c9a46a}.stick.round{background:linear-gradient(90deg,#8a5a2b,#c08a4f,#8a5a2b);border:calc(var(--h)*.25) solid #6d4520}
+.stick.mark.flat::before{content:'';position:absolute;left:50%;top:calc(var(--h)*.6);width:calc(var(--h)*.8);height:calc(var(--h)*.8);margin-left:-calc(var(--h)*.4);border-radius:50%;background:#e5383b}
+.res{font-size:calc(var(--h)*6.5);font-weight:900;min-width:calc(var(--h)*16);text-align:center;text-shadow:0 calc(var(--h)*.4) 0 #0006}
+.ctl{display:flex;gap:calc(var(--h)*1.2);justify-content:center;flex-wrap:wrap}
+.ctl button{font:900 calc(var(--h)*2.8) "Noto Sans KR",sans-serif;border:none;border-radius:999px;padding:calc(var(--h)*1.1) calc(var(--h)*2.8);cursor:pointer;background:#ff6b5b;color:#fff}
 .ctl button.chip{background:#fff;color:#3b2716}.ctl button.chip.sel{background:#ffd23f}
 .ctl button:disabled{opacity:.4;cursor:default}
-#guide{position:absolute;left:1vh;right:1vh;bottom:1vh;pointer-events:none}
-.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vh;background:#2e1607ee;text-align:center;z-index:30;padding:3vh}
-.ov h1{margin:0;font-size:4.4vh}.ov p{margin:0;font-size:2vh;color:#f3e1c8;line-height:1.6}
-.ov button{font:900 2.4vh "Noto Sans KR",sans-serif;border:none;border-radius:999px;padding:1.2vh 3.4vh;cursor:pointer;background:#ff6b5b;color:#fff}
+#guide{pointer-events:none;margin-top:auto}
+#guide .lkGuide{font-size:calc(var(--h)*2.4)!important;gap:calc(var(--h)*.7) calc(var(--h)*1)}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h)*1.5);background:#2e1607ee;text-align:center;z-index:30;padding:calc(var(--h)*3)}
+.ov h1{margin:0;font-size:calc(var(--h)*4.4)}.ov p{margin:0;font-size:calc(var(--h)*2);color:#f3e1c8;line-height:1.6}
+.ov button{font:900 calc(var(--h)*2.4) "Noto Sans KR",sans-serif;border:none;border-radius:999px;padding:calc(var(--h)*1.2) calc(var(--h)*3.4);cursor:pointer;background:#ff6b5b;color:#fff}
 .ov button.sub{background:#7a4a24}
-.ov select{font:800 1.9vh sans-serif;padding:.5vh .8vh;border-radius:1vh}
-.ov label{font-size:2vh;font-weight:800}
+.ov select{font:800 calc(var(--h)*1.9) sans-serif;padding:calc(var(--h)*.5) calc(var(--h)*.8);border-radius:calc(var(--h)*1)}
+.ov label{font-size:calc(var(--h)*2);font-weight:800}
 
 #lkAlerts{position:absolute;left:0;right:0;top:12%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:50}
 .lkA{background:#000c;color:#fff;border-radius:999px;padding:8px 18px;font-weight:900;font-size:clamp(14px,3.4vh,26px);box-shadow:0 4px 14px #0008;animation:lkIn .25s;max-width:94%;text-align:center}
@@ -78,18 +81,20 @@ svg#board{display:block;width:100%;height:auto}
 .lkGuide .k{background:#fff;color:#222;border-radius:5px;padding:0 5px;font-size:.85em}
 .lkGuide .good{border-left:4px solid #2ad38b}.lkGuide .bad{border-left:4px solid #ff5d6c}
 
-#lkAlerts{top:46%!important}
+.ov h1{font-size:calc(var(--h)*6.5)}.ov p,.ov label{font-size:calc(var(--h)*2.9)}.ov button{font-size:calc(var(--h)*3.4)}.ov select{font-size:calc(var(--h)*2.7)}.mvp{font-size:calc(var(--h)*3.2)}.win h2{font-size:calc(var(--h)*9)}.win .who{font-size:calc(var(--h)*6)}.win p{font-size:calc(var(--h)*3)}
+#lkAlerts{top:auto!important;bottom:30%;left:56%!important}
+.lkA{font-size:calc(var(--h)*3)!important}
 </style>
 </head>
 <body>
 <div id="stage">
-<div class="teams"><div class="team" id="tH">🔴 <span id="hostName">호스트팀</span><small id="sH"></small></div><div class="team" id="tV">🔵 시청자팀<small id="sV"></small></div></div>
+<div id="ymain"><div class="boardbox"><svg id="board" viewBox="-12 -12 124 124"></svg></div></div>
+<div id="yside"><div class="teams"><div class="team" id="tH">🔴 <span id="hostName">호스트팀</span><small id="sH"></small></div><div class="team" id="tV">🔵 시청자팀<small id="sV"></small></div></div>
 <div class="turn" id="turn"></div>
-<div class="boardbox"><svg id="board" viewBox="-12 -12 124 124"></svg></div>
 <div class="mid"><div class="sticks" id="sticks"></div><div class="res" id="res"></div></div>
 <div class="ctl" id="ctl"></div>
+<div id="guide"></div></div>
 <div id="lkAlerts"></div>
-<div id="guide"></div>
 <div class="ov" id="startOv"><h1>🎲 윷놀이 LIVE</h1><p><b>호스트팀 vs 시청자팀</b> 대결! 호스트는 버튼(또는 스페이스)으로 윷을 던지고 말을 눌러 옮겨요.<br>시청자팀은 <b>선물로 윷을 던지고</b>, 말은 자동으로 가장 좋은 곳에 옮겨져요.</p>
 <p><label>말 <select id="pieces"><option value="4">4개</option><option value="3">3개</option><option value="2">2개</option></select></label> &nbsp; <label>빽도 <select id="back"><option value="1">있음</option><option value="0">없음</option></select></label></p>
 <p><label>시청자 차례 대기 <select id="wait"><option value="20">20초</option><option value="30" selected>30초</option><option value="45">45초</option><option value="60">60초</option></select></label> &nbsp; <label>시간 지나면 <select id="auto"><option value="1">자동 1번 던지기</option><option value="0">차례 넘기기</option></select></label></p>
@@ -141,6 +146,7 @@ const LK=(()=>{let O,ws=null,want=false,C;const $$=id=>document.getElementById(i
   connect()}
  return{init,alert,openCfg,guideHTML,esc,get C(){return C},fire}})();
 
+{const _st=document.getElementById('stage'),_sz=()=>_st.style.setProperty('--h',_st.getBoundingClientRect().height/100+'px');_sz();addEventListener('resize',_sz)}
 {
 const $=id=>document.getElementById(id),svg=$('board'),NS='http://www.w3.org/2000/svg';
 const EFFECTS=[{key:'1',emoji:'🎲',label:'윷 던지기 1번',kind:'good',min:1},{key:'2',emoji:'🎲',label:'윷 던지기 2번',kind:'good',min:10},{key:'3',emoji:'🐴',label:'모 확정',kind:'good',min:30},{key:'4',emoji:'🎯',label:'윷 확정',kind:'good',min:20},{key:'5',emoji:'😴',label:'호스트 한 턴 쉬기',kind:'bad',min:99},{key:'6',emoji:'💥',label:'호스트 말 집으로',kind:'bad',min:299}];

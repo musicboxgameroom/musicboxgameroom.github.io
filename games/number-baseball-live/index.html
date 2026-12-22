@@ -27,33 +27,33 @@ button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
 .pphome:hover{filter:brightness(1.08)}
 .foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
 html,body{margin:0;height:100%;background:#000;overflow:hidden}
-#stage{position:relative;height:100vh;max-height:calc(100vw*16/9);aspect-ratio:9/16;margin:0 auto;overflow:hidden;background:linear-gradient(#123a7a,#0b1f45);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#fff}
-.top{text-align:center;padding:2.2vh 2vh 0}
-.top h1{margin:0;font-size:3.6vh}.top .rd{font-size:1.9vh;color:#ffd23f;font-weight:900}
-.how{margin:1vh auto 0;background:#ffffff1a;border-radius:999px;padding:.7vh 2vh;font-weight:900;font-size:2vh;display:inline-block}
-.slots{display:flex;gap:1.4vh;justify-content:center;margin:1.8vh 0 .6vh}
-.slots div{width:8.5vh;height:10vh;border-radius:1.6vh;background:#fff;color:#123a7a;display:flex;align-items:center;justify-content:center;font-size:6vh;font-weight:900;box-shadow:0 .6vh 0 #0005}
+#stage{position:relative;width:100vw;max-width:calc(100vh*16/9);aspect-ratio:16/9;max-height:100vh;margin:0 auto;top:50%;transform:translateY(-50%);overflow:hidden;--h:calc(var(--h)*1);background:linear-gradient(#123a7a,#0b1f45);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;color:#fff}
+.top{text-align:center;padding:calc(var(--h)*3) calc(var(--h)*2) 0}
+.top h1{margin:0;font-size:calc(var(--h)*5.2)}.top .rd{font-size:calc(var(--h)*2.8);color:#ffd23f;font-weight:900}
+.how{margin:calc(var(--h)*1) auto 0;background:#ffffff1a;border-radius:999px;padding:calc(var(--h)*.8) calc(var(--h)*2.6);font-weight:900;font-size:calc(var(--h)*2.9);display:inline-block}
+.slots{display:flex;gap:calc(var(--h)*2);justify-content:center;margin:calc(var(--h)*2.2) 0 calc(var(--h)*.8)}
+.slots div{width:calc(var(--h)*11);height:calc(var(--h)*13);border-radius:calc(var(--h)*2);background:#fff;color:#123a7a;display:flex;align-items:center;justify-content:center;font-size:calc(var(--h)*8);font-weight:900;box-shadow:0 calc(var(--h)*.6) 0 #0005}
 .slots div.open{background:#ffd23f}
-.excl{text-align:center;font-size:1.8vh;min-height:2.4vh;color:#ffb3b3;font-weight:800}
-.best{margin:1vh 2vh;background:#ffffff14;border-radius:1.4vh;padding:.8vh 1.4vh;font-size:1.9vh;font-weight:800;text-align:center}
-.feed{margin:0 2vh;display:flex;flex-direction:column;gap:.7vh}
-.row{display:flex;align-items:center;gap:1.2vh;background:#ffffffeb;color:#1c2c44;border-radius:1.2vh;padding:.7vh 1.4vh;font-weight:900;font-size:2.2vh;animation:pop .25s}
-.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.8vh;color:#62728a}
-.row .n{letter-spacing:.5vh;font-size:2.6vh}
+.excl{text-align:center;font-size:calc(var(--h)*2.5);min-height:calc(var(--h)*3.2);color:#ffb3b3;font-weight:800}
+.best{margin:calc(var(--h)*1.2) calc(var(--h)*3);background:#ffffff14;border-radius:calc(var(--h)*1.4);padding:calc(var(--h)*1) calc(var(--h)*1.6);font-size:calc(var(--h)*2.7);font-weight:800;text-align:center}
+.feed{margin:0 calc(var(--h)*3);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--h)*1) calc(var(--h)*1.6)}
+.row{display:flex;align-items:center;gap:calc(var(--h)*1.2);background:#ffffffeb;color:#1c2c44;border-radius:calc(var(--h)*1.2);padding:calc(var(--h)*.8) calc(var(--h)*1.6);font-weight:900;font-size:calc(var(--h)*2.9);animation:pop .25s}
+.row .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(var(--h)*2.4);color:#62728a}
+.row .n{letter-spacing:calc(var(--h)*.5);font-size:calc(var(--h)*3.3)}
 .row .s{color:#e5383b}.row .b{color:#2a9d4a}.row .o{color:#8c97a8}
 @keyframes pop{from{transform:translateX(-20px);opacity:0}}
-.board{position:absolute;left:2vh;right:2vh;bottom:8.5vh;background:#00000040;border-radius:1.4vh;padding:.8vh 1.4vh;font-size:1.8vh;font-weight:800}
+.board{background:#ffffff14;border-radius:calc(var(--h)*1.4);padding:calc(var(--h)*1.4) calc(var(--h)*1.8);font-size:calc(var(--h)*2.8);font-weight:800;line-height:1.7}
 .board b{color:#ffd23f}
-#guide{position:absolute;left:1vh;right:1vh;bottom:1vh;pointer-events:none}
-.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6vh;background:#0b1f45ee;text-align:center;z-index:30;padding:3vh}
-.ov h1{margin:0;font-size:4.4vh}.ov p{margin:0;font-size:2vh;color:#d3def5;line-height:1.6}
-.ov button{font:900 2.4vh "Noto Sans KR",sans-serif;border:none;border-radius:999px;padding:1.2vh 3.4vh;cursor:pointer;background:#ff6b5b;color:#fff}
+#guide{pointer-events:none;margin-top:auto}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h)*1.6);background:#0b1f45ee;text-align:center;z-index:30;padding:calc(var(--h)*3)}
+.ov h1{margin:0;font-size:calc(var(--h)*4.4)}.ov p{margin:0;font-size:calc(var(--h)*2);color:#d3def5;line-height:1.6}
+.ov button{font:900 calc(var(--h)*2.4) "Noto Sans KR",sans-serif;border:none;border-radius:999px;padding:calc(var(--h)*1.2) calc(var(--h)*3.4);cursor:pointer;background:#ff6b5b;color:#fff}
 .ov button.sub{background:#2a4a8a}
-.ov select{font:800 2vh sans-serif;padding:.6vh 1vh;border-radius:1vh}
-.win{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;background:#000a;z-index:20;text-align:center}
-.win h2{margin:0;font-size:6vh}.win .who{font-size:4.2vh;font-weight:900;color:#ffd23f}.win p{margin:0;font-size:2.2vh}
-#testBox{position:absolute;left:0;bottom:0;padding:1vh;z-index:25;width:45%}
-#testBox input{width:100%;font:800 1.8vh sans-serif;padding:.6vh 1vh;border-radius:1vh;border:none;opacity:0;transition:opacity .2s}
+.ov select{font:800 calc(var(--h)*2) sans-serif;padding:calc(var(--h)*.6) calc(var(--h)*1);border-radius:calc(var(--h)*1)}
+.win{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--h)*1.4);background:#000a;z-index:20;text-align:center}
+.win h2{margin:0;font-size:calc(var(--h)*6)}.win .who{font-size:calc(var(--h)*4.2);font-weight:900;color:#ffd23f}.win p{margin:0;font-size:calc(var(--h)*2.2)}
+#testBox{position:absolute;left:0;bottom:0;padding:calc(var(--h)*1);z-index:25;width:45%}
+#testBox input{width:100%;font:800 calc(var(--h)*1.8) sans-serif;padding:calc(var(--h)*.6) calc(var(--h)*1);border-radius:calc(var(--h)*1);border:none;opacity:0;transition:opacity .2s}
 #testBox:hover input,#testBox input:focus{opacity:1}
 
 #lkAlerts{position:absolute;left:0;right:0;top:12%;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:50}
@@ -81,25 +81,35 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden}
 .lkGuide .k{background:#fff;color:#222;border-radius:5px;padding:0 5px;font-size:.85em}
 .lkGuide .good{border-left:4px solid #2ad38b}.lkGuide .bad{border-left:4px solid #ff5d6c}
 
-#lkAlerts{top:auto!important;bottom:14vh}
+.ov h1{font-size:calc(var(--h)*6.5)}.ov p,.ov label{font-size:calc(var(--h)*2.9)}.ov button{font-size:calc(var(--h)*3.4)}.ov select{font-size:calc(var(--h)*2.7)}.mvp{font-size:calc(var(--h)*3.2)}.win h2{font-size:calc(var(--h)*9)}.win .who{font-size:calc(var(--h)*6)}.win p{font-size:calc(var(--h)*3)}
+#side{position:absolute;right:0;top:0;bottom:0;width:26%;box-sizing:border-box;padding:calc(var(--h)*2.2) calc(var(--h)*2);display:flex;flex-direction:column;gap:calc(var(--h)*1.6);background:#0009;border-left:3px solid #ffffff22;z-index:5}
+#side h2{margin:0;font-size:calc(var(--h)*4);font-weight:900}
+#side .st{font-weight:900;font-size:calc(var(--h)*3.2);line-height:1.5}
+#side .st b{color:#ffd23f}
+#side .kg{font-weight:900;font-size:calc(var(--h)*2.7);line-height:1.5;min-height:calc(var(--h)*8)}
+#side .lkGuide{font-size:calc(var(--h)*2.6)!important;gap:calc(var(--h)*.8) 6px;grid-template-columns:1fr!important}
+#main{position:absolute;left:0;top:0;bottom:0;width:74%}
+#lkAlerts{right:26%!important}
+.lkA{font-size:calc(var(--h)*3)!important}
+
+#lkAlerts{top:auto!important;bottom:calc(var(--h)*4)}
 </style>
 </head>
 <body>
 <div id="stage">
-<div class="top"><h1>⚾ 숫자야구 LIVE</h1><div class="rd" id="rd">ROUND 1</div><div class="how" id="how">채팅에 숫자 3개! 예) 123</div></div>
+<div id="main"><div class="top"><h1>⚾ 숫자야구 LIVE</h1><div class="rd" id="rd">ROUND 1</div><div class="how" id="how">채팅에 숫자 3개! 예) 123</div></div>
 <div class="slots" id="slots"></div>
 <div class="excl" id="excl"></div>
 <div class="best" id="best">아직 시도가 없어요 · 서로 다른 숫자로 쳐 주세요</div>
-<div class="feed" id="feed"></div>
-<div class="board" id="board"></div>
+<div class="feed" id="feed"></div></div>
+<div id="side"><h2>🏆 우승 순위</h2><div class="board" id="board"></div><div id="guide"></div></div>
 <div id="lkAlerts"></div>
-<div id="guide"></div>
 <div class="win" id="win"><h2>⚾ 홈런!</h2><div class="who" id="winWho"></div><p id="winTxt"></p><p id="winNext" style="opacity:.75"></p></div>
 <div id="testBox"><input id="testIn" placeholder="테스트: 이름 숫자 (예: 민지 123) Enter"></div>
 <div class="ov" id="startOv"><h1>⚾ 숫자야구 LIVE</h1><p>시청자가 <b>채팅에 숫자를 치면</b> 바로 스트라이크·볼이 떠요.<br>가장 먼저 맞힌 사람이 우승! 우승 횟수는 순위판에 쌓여요.</p>
 <p>자릿수 <select id="digits"><option value="3">3자리</option><option value="4">4자리</option></select></p>
 <p style="color:#ffd23f;font-weight:800">⚠️ 채팅을 읽으려면 ⚙ 설정에서 틱파이니티(또는 tik.tools) 연결이 필요해요.</p>
-<button id="startBtn">▶ 방송 시작</button><button class="sub" id="cfgBtn">⚙ 연결·선물 설정</button><p style="font-size:1.6vh">왼쪽 아래 구석에 마우스를 올리면 테스트 입력칸이 나와요.</p></div>
+<button id="startBtn">▶ 방송 시작</button><button class="sub" id="cfgBtn">⚙ 연결·선물 설정</button><p style="font-size:calc(var(--h)*1.6)">왼쪽 아래 구석에 마우스를 올리면 테스트 입력칸이 나와요.</p></div>
 </div>
 <script>
 
@@ -145,6 +155,7 @@ const LK=(()=>{let O,ws=null,want=false,C;const $$=id=>document.getElementById(i
   connect()}
  return{init,alert,openCfg,guideHTML,esc,get C(){return C},fire}})();
 
+{const _st=document.getElementById('stage'),_sz=()=>_st.style.setProperty('--h',_st.getBoundingClientRect().height/100+'px');_sz();addEventListener('resize',_sz)}
 {
 const $=id=>document.getElementById(id);
 const EFFECTS=[{key:'1',emoji:'💡',label:'한 자리 공개',kind:'good',min:10},{key:'2',emoji:'🚫',label:'없는 숫자 3개 공개',kind:'good',min:5},{key:'3',emoji:'⏭️',label:'새 문제로 바꾸기',kind:'bad',min:99}];
@@ -156,8 +167,8 @@ function render(){$('rd').textContent=`ROUND ${round} · 시도 ${tries}번`;$('
  $('slots').innerHTML=Array.from({length:D},(_,i)=>`<div class="${open.includes(i)?'open':''}">${open.includes(i)||phase==='won'?secret[i]:'?'}</div>`).join('');
  $('excl').textContent=excl.length?`🚫 없는 숫자: ${excl.join(' · ')}`:'';
  $('best').innerHTML=best?`🔥 가장 가까운 시도: <b>${LK.esc(best.nm)}</b> ${best.g} → ${res(best.s,best.b)}`:'아직 시도가 없어요 · 서로 다른 숫자로 쳐 주세요';
- $('feed').innerHTML=feed.slice(0,7).map(f=>`<div class="row"><span class="nm">${LK.esc(f.nm)}</span><span class="n">${f.g}</span><span>${res(f.s,f.b)}</span></div>`).join('');
- const top=Object.entries(wins).sort((a,b)=>b[1]-a[1]).slice(0,5);$('board').innerHTML=top.length?'🏆 우승 순위 '+top.map((t,k)=>`${k+1}. ${LK.esc(t[0])} <b>${t[1]}승</b>`).join(' &nbsp;'):'🏆 우승 순위: 첫 우승자를 기다려요!'}
+ $('feed').innerHTML=feed.slice(0,10).map(f=>`<div class="row"><span class="nm">${LK.esc(f.nm)}</span><span class="n">${f.g}</span><span>${res(f.s,f.b)}</span></div>`).join('');
+ const top=Object.entries(wins).sort((a,b)=>b[1]-a[1]).slice(0,5);$('board').innerHTML=top.length?top.map((t,k)=>`${k+1}. ${LK.esc(t[0])} <b>${t[1]}승</b>`).join('<br>'):'첫 우승자를 기다려요!'}
 function res(s,b){return s===D?'<span class="s">⚾ 홈런!</span>':(s||b)?`${s?`<span class="s">${s}S</span> `:''}${b?`<span class="b">${b}B</span>`:''}`:'<span class="o">OUT</span>'}
 function onChat(nm,text,id){if(phase!=='play')return;const t=String(text).replace(/\s/g,'');if(!new RegExp(`^\\d{${D}}$`).test(t))return;if(new Set(t).size!==D)return;const key=id||nm,now=Date.now();if(last[key]&&now-last[key]<2000)return;last[key]=now;
  tries++;const[s,b]=judge(t);const f={nm,g:t,s,b};feed.unshift(f);if(feed.length>30)feed.pop();if(!best||s*3+b>best.s*3+best.b)best=f;
