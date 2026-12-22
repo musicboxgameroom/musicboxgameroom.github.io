@@ -376,7 +376,6 @@ function monTex(){if(MT)return MT;MT={
  hairF:ctex(256,512,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<300;i++){const x=Math.random()*w;if(x>w*.6&&x<w*.72&&Math.random()<.85)continue;const l=h*(.8+Math.random()*.2);g.strokeStyle=`rgba(5,4,4,${.6+Math.random()*.4})`;g.lineWidth=1+Math.random()*3;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+rnd(-8,8),l*.3,x+rnd(-12,12),l*.7,x+rnd(-16,16),l);g.stroke()}}),
  flesh:ctex(256,256,(g,w,h)=>{g.fillStyle='#4f534c';g.fillRect(0,0,w,h);grime(g,w,h,40,'rgba(20,25,20,.45)',6,30);grime(g,w,h,12,'rgba(90,40,40,.35)',8,26);g.strokeStyle='rgba(70,10,30,.6)';g.lineWidth=1.2;for(let i=0;i<30;i++){let x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);for(let k=0;k<7;k++){x+=rnd(-10,10);y+=rnd(-10,10);g.lineTo(x,y)}g.stroke()}specks(g,w,h,1500,.2)})};return MT}
 // ===== 외부 3D 모델 (GLB) =====
-let GHOST_TPL=null;
 async function loadGLB(url){const r=await fetch(url);if(!r.ok)throw new Error('no glb');const buf=await r.arrayBuffer();const dv=new DataView(buf);if(dv.getUint32(0,true)!==0x46546C67)throw new Error('not glb');let off=12,json=null,bin=null;
  while(off<buf.byteLength){const len=dv.getUint32(off,true),type=dv.getUint32(off+4,true);if(type===0x4E4F534A)json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,off+8,len)));else if(type===0x004E4942)bin=buf.slice(off+8,off+8+len);off+=8+len}
  const acc=i=>{const a=json.accessors[i],bv=json.bufferViews[a.bufferView];const CT={5126:Float32Array,5125:Uint32Array,5123:Uint16Array,5121:Uint8Array}[a.componentType];const n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];const o=(bv.byteOffset||0)+(a.byteOffset||0),es=CT.BYTES_PER_ELEMENT;
@@ -385,26 +384,54 @@ async function loadGLB(url){const r=await fetch(url);if(!r.ok)throw new Error('n
  let tex=null;if(pr.material!=null&&json.materials){const mt=json.materials[pr.material],ti=mt.pbrMetallicRoughness&&mt.pbrMetallicRoughness.baseColorTexture;if(ti&&g.attributes.uv){const im=json.images[json.textures[ti.index].source];if(im.bufferView!=null){const bv=json.bufferViews[im.bufferView];const bmp=await createImageBitmap(new Blob([bin.slice(bv.byteOffset||0,(bv.byteOffset||0)+bv.byteLength)],{type:im.mimeType}),{imageOrientation:'flipY'});tex=new THREE.CanvasTexture(bmp);tex.flipY=false;tex.colorSpace=THREE.SRGBColorSpace}}}
  return{geo:g,tex}}
 const sstep=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
-function rigGhost(geo,tex){geo.computeBoundingBox();const bb=geo.boundingBox,H=1.85,s=H/(bb.max.y-bb.min.y);geo.translate(-(bb.max.x+bb.min.x)/2,-bb.min.y,-(bb.max.z+bb.min.z)/2);geo.scale(s,s,s);if(!geo.attributes.normal)geo.computeVertexNormals();
+function rigHumanoid(geo,tex,kind){geo.computeBoundingBox();const bb=geo.boundingBox,H=1.85,s=H/(bb.max.y-bb.min.y);geo.translate(-(bb.max.x+bb.min.x)/2,-bb.min.y,-(bb.max.z+bb.min.z)/2);geo.scale(s,s,s);if(!geo.attributes.normal)geo.computeVertexNormals();
  const pos=geo.attributes.position,nor=geo.attributes.normal,n=pos.count;let span=0;for(let i=0;i<n;i++)span=Math.max(span,Math.abs(pos.getX(i)));
- let sy=0,sc=0;for(let i=0;i<n;i++)if(Math.abs(pos.getX(i))>span*.75){sy+=pos.getY(i);sc++}const shY=sc?sy/sc:H*.78,shX=span*.24,elX=span*.6;
- const si=new Uint16Array(n*4),sw=new Float32Array(n*4),col=new Float32Array(n*3);
- for(let i=0;i<n;i++){const x=pos.getX(i),y=pos.getY(i),ax=Math.abs(x),L=x>0;const wa=sstep(shX*.85,shX*1.45,ax)*sstep(shY-.26,shY-.12,y)*(1-sstep(shY+.2,shY+.3,y));const wf=sstep(elX-.07,elX+.07,ax);const wh=sstep(shY+.03,shY+.13,y)*(1-sstep(.16,.24,ax));
-  const body=1-wa;si.set([1,2,L?3:5,L?4:6],i*4);sw.set([body*(1-wh),body*wh,wa*(1-wf),wa*wf],i*4);
-  if(!tex){let c=[.6,.58,.54];const nz=.85+Math.random()*.15;const hair=y>shY+.02&&ax<.21;const face=hair&&nor.getZ(i)>.6&&ax<.06&&y>shY+.1&&y<shY+.22&&Math.random()<.5;if(hair&&!face)c=[.03,.025,.025];else if(face)c=[.55,.52,.48];else if(y<.25&&Math.random()<.12)c=[.4,.05,.04];col.set([c[0]*nz,c[1]*nz,c[2]*nz],i*3)}}
- geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));if(!tex)geo.setAttribute('color',new THREE.BufferAttribute(col,3));
- const mat=tex?new THREE.MeshStandardMaterial({map:tex,roughness:.85,side:THREE.DoubleSide,emissive:0x0a0a0a}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide,emissive:0x070606});
- return{geo,mat,shY,shX,elX}}
-function ghostInstance(m){const T=GHOST_TPL,P=m.parts;const B=()=>new THREE.Bone();const root=B(),chest=B(),head=B(),lu=B(),lf=B(),ru=B(),rf=B();chest.position.set(0,T.shY,0);head.position.set(0,.1,0);lu.position.set(T.shX,0,0);lf.position.set(T.elX-T.shX,0,0);ru.position.set(-T.shX,0,0);rf.position.set(-(T.elX-T.shX),0,0);
- root.add(chest);chest.add(head);chest.add(lu);lu.add(lf);chest.add(ru);ru.add(rf);const mesh=new THREE.SkinnedMesh(T.geo,T.mat);mesh.add(root);mesh.bind(new THREE.Skeleton([root,chest,head,lu,lf,ru,rf]));mesh.frustumCulled=false;m.g.add(mesh);P.sk={chest,head,u1:lu,f1:lf,'u-1':ru,'f-1':rf};P.skinned=true}
-function animGhostSk(m){const P=m.parts,K=P.sk,ch=m.state==='chase';m.reach=(m.reach||0)+((ch?1:0)-(m.reach||0))*.06;const k=m.reach;
- for(const s of[1,-1]){const u=K['u'+s],f=K['f'+s];const sw=Math.sin(m.t*.9+s)*.06;u.rotation.set(-.15*(1-k),-s*1.4*k,-s*(1.28*(1-k)+.12*k)+sw*(1-k));f.rotation.set(0,-s*.25*k,-s*(.12+.1*(1-k)))}
+ const band=(lo,hi)=>{let t=0,c=0;for(let i=0;i<n;i++){const ax=Math.abs(pos.getX(i));if(ax>lo*span&&ax<hi*span){t+=pos.getY(i);c++}}return c?t/c:H*.75};
+ const yA=band(.5,.6),yB=band(.85,.95),slope=(yB-yA)/(.35*span),armY=ax=>yA+(ax-.55*span)*slope,armAng=Math.atan2(-slope,1);
+ const shX=span*.25,elX=span*.6,shY=armY(shX);
+ // 목 높이: 어깨선 위에서 몸통 폭이 가장 좁은 곳
+ let neckY=shY+.1,best=9;for(let y=shY+.02;y<H*.95;y+=.02){let w=0;for(let i=0;i<n;i++){const py=pos.getY(i);if(py>y&&py<y+.02){const ax=Math.abs(pos.getX(i));if(ax<shX)w=Math.max(w,ax)}}if(w>0&&w<best-.004){best=w;neckY=y}}
+ const headTop=H;const si=new Uint16Array(n*4),sw=new Float32Array(n*4),col=new Float32Array(n*3),uv=new Float32Array(n*2);const info={H,span,shX,elX,shY,neckY,armY};
+ for(let i=0;i<n;i++){const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i),ax=Math.abs(x),L=x>0;const ad=Math.abs(y-armY(ax));const wa=sstep(shX*.8,shX*1.35,ax)*(1-sstep(.09,.16,ad));const wf=sstep(elX-.06,elX+.06,ax);const wh=sstep(neckY-.01,neckY+.05,y)*(1-sstep(.14,.2,ax));
+  const body=1-wa;si.set([1,2,L?3:5,L?4:6],i*4);sw.set([body*(1-wh),body*wh,wa*(1-wf),wa*wf],i*4);uv[i*2]=Math.atan2(x,z)/(Math.PI*2)+.5;uv[i*2+1]=y/H;
+  if(!tex){const c=(kind==='mannequin'?paintNurse:paintGhost)(x,y,z,nor.getX(i),nor.getY(i),nor.getZ(i),wa,info);col.set(c,i*3)}}
+ geo.setAttribute('skinIndex',new THREE.Uint16BufferAttribute(si,4));geo.setAttribute('skinWeight',new THREE.Float32BufferAttribute(sw,4));
+ let mat;if(tex)mat=new THREE.MeshStandardMaterial({map:tex,roughness:.8,side:THREE.DoubleSide,emissive:0x080808});
+ else{geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));const map=kind==='mannequin'?nurseTex():null;
+  mat=new THREE.MeshStandardMaterial({vertexColors:true,map,roughness:kind==='mannequin'?.38:.85,side:THREE.DoubleSide,emissive:kind==='mannequin'?0x050403:0x070606})}
+ return{geo,mat,shY,shX,elX,neckY,armAng,armY}}
+function paintGhost(x,y,z,nx,ny,nz,wa,I){const ax=Math.abs(x);let c=[.6,.58,.54];const nzz=.85+Math.random()*.15;const hair=y>I.shY+.02&&ax<.21&&wa<.5;const face=false;if(hair&&!face)c=[.03,.025,.025];else if(face)c=[.55,.52,.48];else if(y<.25&&Math.random()<.12)c=[.4,.05,.04];return[c[0]*nzz,c[1]*nzz,c[2]*nzz]}
+function paintNurse(x,y,z,nx,ny,nz,wa,I){const ax=Math.abs(x),H=I.H,yn=y/H;const nzz=.86+Math.random()*.14;const skin=[.7,.64,.53],dress=[.6,.58,.53],dark=[.04,.035,.035];let c=skin;
+ const headH=H-I.neckY;if(yn<.045)c=dark;
+ else if(y>I.neckY+headH*.72)c=[.66,.65,.6];
+ else if(y>I.neckY){c=skin;if(nz>.25){const hy=I.neckY+headH*.45,ex=ax-.032,ey=y-hy,d2=ex*ex+ey*ey;if(d2<.021*.021)c=[.005,.004,.004];else if(d2<.03*.03)c=[.25,.15,.12];
+   if(Math.abs(ex)<.006&&y<hy&&y>hy-.07)c=Math.random()<.5?[.02,.01,.01]:[.35,.02,.02];
+   const my=I.neckY+headH*.2+ax*ax*10;if(Math.abs(y-my)<.007&&ax<.048)c=[.42,.015,.015];if(ax<.006&&y<my&&y>my-.06)c=[.38,.01,.01]}}
+ else if(wa>.5)c=Math.abs(x)<I.span*.4?dress:skin;
+ else if(yn>.425&&y<I.neckY-.005)c=dress;
+ else if(yn<.425&&yn>.37)c=dress;
+ return[c[0]*nzz,c[1]*nzz,c[2]*nzz]}
+let NT=null;function nurseTex(){if(NT)return NT;NT=ctex(512,1024,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);grime(g,w,h,60,'rgba(90,75,50,.35)',10,60);
+ g.strokeStyle='rgba(40,25,15,.7)';for(let i=0;i<40;i++){let x=Math.random()*w,y=Math.random()*h;g.lineWidth=.8+Math.random()*1.4;g.beginPath();g.moveTo(x,y);for(let k=0;k<8;k++){x+=rnd(-14,14);y+=rnd(-4,16);g.lineTo(x,y)}g.stroke()}
+ const R0=(1-.8)*h,R1=(1-.42)*h;const blood=(x,y,r)=>{grime(g,w,h,0,'',0,0);const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(95,0,0,.95)');gr.addColorStop(.6,'rgba(110,5,5,.8)');gr.addColorStop(1,'rgba(110,0,0,0)');g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.fillStyle='rgba(90,0,0,.85)';for(let k=0;k<6;k++){const dx=x+rnd(-r*.7,r*.7);g.fillRect(dx,y,2+Math.random()*3,rnd(30,140))}};
+ blood(w*.52,R0+70,46);blood(w*.44,R0+150,28);blood(w*.6,R1-40,34);blood(w*.2,R1-80,26);blood(w*.86,R0+120,22);for(let i=0;i<80;i++){g.fillStyle=`rgba(${90+Math.random()*40|0},0,0,${.5+Math.random()*.4})`;g.beginPath();g.arc(w*.5+rnd(-90,90),R0+rnd(20,260),rnd(1,4),0,7);g.fill()}
+ hand(g,w*.36,R0+220,26,.4);hand(g,w*.68,R0+250,24,-.5);specks(g,w,h,4000,.18)},1,1);NT.colorSpace=THREE.SRGBColorSpace;return NT}
+function humanInstance(m,T){const P=m.parts;const B=()=>new THREE.Bone();const root=B(),chest=B(),head=B(),lu=B(),lf=B(),ru=B(),rf=B();chest.position.set(0,T.shY,0);head.position.set(0,T.neckY-T.shY,0);
+ lu.position.set(T.shX,0,0);lf.position.set(T.elX-T.shX,T.armY(T.elX)-T.shY,0);ru.position.set(-T.shX,0,0);rf.position.set(-(T.elX-T.shX),T.armY(T.elX)-T.shY,0);
+ root.add(chest);chest.add(head);chest.add(lu);lu.add(lf);chest.add(ru);ru.add(rf);const mesh=new THREE.SkinnedMesh(T.geo,T.mat);mesh.add(root);mesh.bind(new THREE.Skeleton([root,chest,head,lu,lf,ru,rf]));mesh.frustumCulled=false;m.g.add(mesh);P.sk={chest,head,u1:lu,f1:lf,'u-1':ru,'f-1':rf};P.skinned=true;P.armAng=T.armAng}
+function ghostInstance(m){humanInstance(m,TPL.ghost)}
+function animGhostSk(m){const P=m.parts,K=P.sk,ch=m.state==='chase',a=P.armAng;m.reach=(m.reach||0)+((ch?1:0)-(m.reach||0))*.06;const k=m.reach;
+ for(const s of[1,-1]){const u=K['u'+s],f=K['f'+s];const sw=Math.sin(m.t*.9+s)*.06;const down=1.3-a;u.rotation.set(-.15*(1-k),-s*1.4*k,-s*(down*(1-k)+(.12-a)*k)+sw*(1-k));f.rotation.set(0,-s*.25*k,-s*(.12+.1*(1-k)))}
  K.head.rotation.set(.12+Math.sin(m.t*.6)*.03,0,.32+Math.sin(m.t*.7)*.05+(Math.random()<.01?rnd(-.4,.4):0));K.chest.rotation.x=ch?.12:.04;
  let jx=0,jz=0;if(ch&&Math.random()<.06){jx=rnd(-.25,.25);jz=rnd(-.25,.25)}m.g.position.set(m.x+jx,.05+Math.sin(m.t*2)*.05,m.z+jz)}
-async function loadModels(){try{const{geo,tex}=await loadGLB('ghost.glb');GHOST_TPL=rigGhost(geo,tex);if(world)for(const m of mons)if(m.type==='ghost'&&!m.parts.skinned){m.g.clear();ghostInstance(m)}}catch(e){console.log('ghost.glb 없음 → 기본 모델 사용')}}
+const MPOSE=[[[-.1,0,1.3],[-.1,0,1.3]],[[-1.5,0,.2],[-1.5,0,.2]],[[0,0,-.9],[-.1,0,1.2]],[[-1.2,.5,.6],[-.2,0,1.4]],[[-2.6,0,.3],[-2.6,0,.3]],[[-1.4,-.6,.9],[-1.4,-.6,.9]]];
+function poseSk(m){const P=m.parts,K=P.sk,a=P.armAng,ps=pick(MPOSE),fl=R()<.5;for(const s of[1,-1]){const p=ps[(s>0)^fl?0:1];K['u'+s].rotation.set(p[0]+rnd(-.15,.15),s*p[1],-s*(p[2]-a+rnd(-.1,.1)));K['f'+s].rotation.set(rnd(-1,0),0,-s*rnd(0,.4))}
+ K.head.rotation.set(rnd(-.25,.35),rnd(-.7,.7),R()<.35?s1()*rnd(.7,1.15):rnd(-.3,.3));K.chest.rotation.set(rnd(-.05,.15),rnd(-.25,.25),rnd(-.08,.08))}
+let TPL={};
+async function loadModels(){for(const[k,f]of[['ghost','ghost.glb'],['mannequin','nurse.glb']]){try{const{geo,tex}=await loadGLB(f);TPL[k]=rigHumanoid(geo,tex,k);if(world)for(const m of mons)if(m.type===k&&!m.parts.skinned){m.g.clear();m.parts={};humanInstance(m,TPL[k]);if(k==='mannequin')poseSk(m)}}catch(e){console.log(f+' 없음 → 기본 모델')}}}
 
 function makeMon(type,x,z){const g=new THREE.Group();const m={type,x,z,g,state:'wander',tgt:null,yaw:0,t:R()*9,frozen:0,sawHide:false,lastKnown:null,loseT:0,glT:rnd(25,40),seenT:0,moveT:0,heardT:99,creakT:0,clickT:3,parts:{}};const P=m.parts,X=monTex();
- if(type==='ghost'&&GHOST_TPL){ghostInstance(m)}
+ if(TPL[type]&&type!=='creature'){humanInstance(m,TPL[type]);if(type==='mannequin')poseSk(m)}
  else if(type==='ghost'){const dm=SM(0x9c978d,{map:X.dress,roughness:.95,side:THREE.DoubleSide,emissive:0x0e0e0c});const skin=SM(0x9a948a,{map:X.pale,roughness:.6,emissive:0x0a0909});const hairM=SM(0x050505,{roughness:.5,side:THREE.DoubleSide});
   const dress=lathe([[.46,.02],[.4,.25],[.32,.55],[.25,.85],[.19,1.05],[.17,1.18],[.2,1.35],[.21,1.45],[.16,1.55],[.07,1.6]],dm,28);const pa=dress.geometry.attributes.position;for(let i=0;i<pa.count;i++)if(pa.getY(i)<.05)pa.setY(i,pa.getY(i)+Math.random()*.22);P.dress=dress;P.dBase=Float32Array.from(pa.array);g.add(dress);
   limb(.14,.045,.04,skin,g,1.72);P.head=grp(g,0,1.7,.02);const hd=new THREE.Mesh(new THREE.SphereGeometry(.125,24,18),SM(0xffffff,{map:X.gface,roughness:.6,emissive:0x101010}));hd.scale.set(.88,1.12,.95);hd.position.y=.13;P.head.add(hd);
@@ -440,7 +467,7 @@ function makeMon(type,x,z){const g=new THREE.Group();const m={type,x,z,g,state:'
    const l=grp(g,s*.15,1.32,0);limb(.68,.07,.05,fm,l);const sh=grp(l,0,-.68,0);sph(.05,fm,0,0,0,sh);limb(.7,.05,.035,fm,sh);const ft=grp(sh,0,-.7,0);box(.08,.04,.26,fm,0,0,.08,ft);for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.012,.09,4),bm);c.position.set((k-1)*.025,0,.24);c.rotation.x=Math.PI/2;ft.add(c)}
    l.rotation.x=-.5;sh.rotation.x=.95;ft.rotation.x=-.45;P['l'+s]=l;P['s'+s]=sh}}
  g.traverse(o=>{if(o.isMesh)o.castShadow=false});g.position.set(x,0,z);world.add(g);return m}
-function pose(m){const P=m.parts;const r=R();for(const s of[-1,1]){P['a'+s].rotation.set(rnd(-2.8,.3),rnd(-.4,.4),s*rnd(.05,1));P['f'+s].rotation.x=rnd(-1.8,0);P['l'+s].rotation.x=rnd(-.5,.3);P['s'+s].rotation.x=rnd(0,.6)}
+function pose(m){const P=m.parts;if(P.skinned)return poseSk(m);const r=R();for(const s of[-1,1]){P['a'+s].rotation.set(rnd(-2.8,.3),rnd(-.4,.4),s*rnd(.05,1));P['f'+s].rotation.x=rnd(-1.8,0);P['l'+s].rotation.x=rnd(-.5,.3);P['s'+s].rotation.x=rnd(0,.6)}
  P.head.rotation.set(rnd(-.3,.5),rnd(-1.1,1.1),r<.3?s1()*rnd(.9,1.4):rnd(-.4,.4))}
 const s1=()=>R()<.5?-1:1;
 function animGhost(m){const P=m.parts,ch=m.state==='chase';const pa=P.dress.geometry.attributes.position,b=P.dBase;for(let i=0;i<pa.count;i++){const y=b[i*3+1];if(y>1)continue;const x=b[i*3],z=b[i*3+2];const k=(1-y);const a=Math.atan2(z,x);const off=1+Math.sin(a*5+m.t*(ch?5:2.2))*.05*k+Math.sin(a*3-m.t*1.3)*.04*k;pa.setXYZ(i,x*off,y,z*off+(ch?-.12*k*k:0))}pa.needsUpdate=true;
@@ -614,7 +641,7 @@ if(window.THREE){init3D();buildRound(0);pl.yaw+=.4;hud()}requestAnimationFrame(l
 window.__hr={effect,startGame,get s(){return{state,round,got,lives,bat:pl.bat|0,fear:+fear.toFixed(2),hidden:!!pl.hidden,mons:mons.map(m=>({t:m.type,st:m.state,d:+Math.hypot(m.x-pl.x,m.z-pl.z).toFixed(1)}))}},
  set test(v){testMode=v},update,tp(x,z){pl.x=x;pl.z=z},collectAll(){for(const it of items)if(!it.got){pl.x=it.g.position.x;pl.z=it.g.position.z;update(.016)}},toExit(){pl.x=cx(exitC.x);pl.z=cx(exitC.y);update(.016)},
  look(yaw,pitch){pl.yaw=yaw;pl.pitch=pitch||0},monNear(k){const m=mons[k||0];const fx=-Math.sin(pl.yaw),fz=-Math.cos(pl.yaw);for(let d=4;d>1.5;d-=.5){const x=pl.x+fx*d,z=pl.z+fz*d,c=cellOf(x,z);if(!solid(c.x,c.y)){m.x=x;m.z=z;m.yaw=Math.atan2(pl.x-x,pl.z-z);m.g.position.set(x,0,z);m.g.rotation.y=m.yaw;return true}}return false},
- hide:toggleHide,anim(st){for(const m of mons){if(st)m.state=st;m.t+=.016;if(m.type==='ghost')(m.parts.skinned?animGhostSk:animGhost)(m);else if(m.type==='creature')animCreature(m);m.g.rotation.y=m.yaw}},intro,get pl(){return pl},get lockers(){return lockers},get mons(){return mons},freezeAll(v){freezeT=v},get dbg(){return{freezeT,inv:pl.invuln,dying}}};
+ hide:toggleHide,repose(m){pose(m)},anim(st){for(const m of mons){if(st)m.state=st;m.t+=.016;if(m.type==='ghost')(m.parts.skinned?animGhostSk:animGhost)(m);else if(m.type==='creature')animCreature(m);m.g.rotation.y=m.yaw}},intro,get pl(){return pl},get lockers(){return lockers},get mons(){return mons},freezeAll(v){freezeT=v},get dbg(){return{freezeT,inv:pl.invuln,dying}}};
 }
 </script>
 
