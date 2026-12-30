@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>돌림판 | 무료 온라인 룰렛 돌리기 (점심 메뉴·당첨자·벌칙 정하기)</title>
+<meta name="description" content="항목을 적고 바로 돌리는 무료 온라인 돌림판이에요. 확률 가중치(항목*2), 당첨 항목 빼고 다시 돌리기, 점심 메뉴·벌칙·당첨자 정하기 예시를 지원해요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/roulette-wheel/">
+<meta property="og:title" content="돌림판 | 무료 룰렛 돌리기">
+<meta property="og:description" content="항목을 적고 바로 돌리는 무료 온라인 돌림판이에요. 확률 가중치(항목*2), 당첨 항목 빼고 다시 돌리기, 점심 메뉴·벌칙·당첨자 정하기 예시를 지원해요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#eef6ff;--ink:#1d2a44;--sub:#5d6f8a}
+.lay{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:8px}
+@media(max-width:640px){.lay{grid-template-columns:1fr}}
+.wheelbox{position:relative;background:#fff;border-radius:20px;box-shadow:0 4px 0 #0001;padding:12px;text-align:center}
+#cv{width:100%;max-width:440px;aspect-ratio:1;display:block;margin:0 auto;cursor:pointer}
+.pin{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid #ff3b3b;filter:drop-shadow(0 3px 2px #0004);z-index:2}
+.side{background:#fff;border-radius:20px;box-shadow:0 4px 0 #0001;padding:12px}
+textarea{width:100%;min-height:180px;font:inherit;font-size:15px;border:2px solid #d8e2f0;border-radius:12px;padding:8px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.pre button{font-size:13px;min-height:32px;padding:4px 10px}
+#out{font-size:26px;font-weight:900;text-align:center;min-height:44px;margin-top:8px}
+#hist{font-size:13px;color:var(--sub);margin-top:6px;line-height:1.7}
+.pop{position:fixed;inset:0;background:#0006;display:none;align-items:center;justify-content:center;z-index:50}
+.pop div{background:#fff;border-radius:24px;padding:26px 34px;text-align:center;animation:pp .35s}
+.pop b{display:block;font-size:40px;margin:6px 0 14px}
+@keyframes pp{from{transform:scale(.6)}to{transform:scale(1)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>🎡 돌림판</h1>
+<p class="sub">항목을 한 줄에 하나씩 적고 돌려 보세요. <b>항목*3</b> 처럼 쓰면 그 칸이 3배 넓어져요.</p>
+<div class="lay">
+ <div class="wheelbox"><div class="pin"></div><canvas id="cv" width="880" height="880"></canvas><div id="out">돌림판을 눌러 보세요!</div><button class="main" id="spin" style="width:100%;font-size:20px;margin-top:6px">🎡 돌리기</button></div>
+ <div class="side"><b>항목</b><textarea id="items"></textarea>
+  <div class="pre"><button data-p="lunch">🍚 점심 메뉴</button><button data-p="pen">😈 벌칙</button><button data-p="yn">⭕ 예 / 아니오</button><button data-p="num">🔢 1~10</button><button data-p="win">🎁 당첨 1칸</button></div>
+  <label style="font-size:14px"><input type="checkbox" id="remove"> 당첨된 항목은 빼고 다시 돌리기</label>
+  <div id="hist"></div></div>
+</div>
+<div class="pop" id="pop"><div>🎉 결과<b id="popT"></b><button class="main" id="popOk">확인</button></div></div>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const COL=['#ff6b5b','#ffb703','#2ad38b','#4cc9f0','#7b5cff','#ff7eb6','#3a86ff','#fb8500','#8ac926','#e63946','#06d6a0','#9d4edd'];
+const PRE={lunch:'김치찌개\n돈까스\n짜장면\n제육볶음\n국밥\n초밥\n햄버거\n칼국수',pen:'노래 한 곡\n애교 3종\n커피 쏘기\n팔굽혀펴기 10개\n성대모사\n통과!',yn:'예\n아니오',num:'1\n2\n3\n4\n5\n6\n7\n8\n9\n10',win:'🎁 당첨\n꽝*5'};
+let items=[],ang=0,spinning=false,hist=[];
+$('items').value=localStorage.getItem('pp_roulette')||PRE.lunch;
+function parse(){items=$('items').value.split('\n').map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.*?)\s*\*\s*(\d+(?:\.\d+)?)$/);return m?{n:m[1]||'?',w:Math.min(50,+m[2])}:{n:s,w:1}});try{localStorage.setItem('pp_roulette',$('items').value)}catch(e){}}
+function draw(){const S=880,R=420;ctx.clearRect(0,0,S,S);ctx.save();ctx.translate(S/2,S/2);const tot=items.reduce((s,i)=>s+i.w,0)||1;let a=ang-Math.PI/2;
+ ctx.beginPath();ctx.arc(0,0,R+14,0,7);ctx.fillStyle='#1d2a44';ctx.fill();
+ items.forEach((it,k)=>{const da=it.w/tot*Math.PI*2;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,R,a,a+da);ctx.closePath();ctx.fillStyle=COL[k%COL.length];ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=4;ctx.stroke();
+  ctx.save();ctx.rotate(a+da/2);ctx.fillStyle='#fff';ctx.textAlign='right';ctx.textBaseline='middle';const fs=Math.max(18,Math.min(44,da*R*.5,600/Math.max(4,it.n.length*1.2)));ctx.font=`900 ${fs}px "Noto Sans KR",sans-serif`;ctx.shadowColor='#0006';ctx.shadowBlur=4;ctx.fillText(it.n.length>12?it.n.slice(0,11)+'…':it.n,R-24,0);ctx.restore();a+=da});
+ for(let k=0;k<24;k++){ctx.beginPath();ctx.arc(Math.cos(k/24*Math.PI*2)*(R+7),Math.sin(k/24*Math.PI*2)*(R+7),5,0,7);ctx.fillStyle=k%2?'#ffd23f':'#fff';ctx.fill()}
+ ctx.beginPath();ctx.arc(0,0,58,0,7);ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=8;ctx.strokeStyle='#1d2a44';ctx.stroke();ctx.fillStyle='#1d2a44';ctx.font='900 34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('GO',0,2);ctx.restore()}
+function winnerAt(){const tot=items.reduce((s,i)=>s+i.w,0);let p=((-ang)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)/(Math.PI*2)*tot;for(let k=0;k<items.length;k++){if(p<items[k].w)return k;p-=items[k].w}return items.length-1}
+function spin(){if(spinning)return;parse();if(items.length<2){$('out').textContent='항목을 2개 이상 적어 주세요';return}spinning=true;$('spin').disabled=true;
+ const total=Math.PI*2*(6+Math.random()*4)+Math.random()*Math.PI*2,dur=4800+Math.random()*1500,a0=ang,t0=performance.now();let lastK=winnerAt();
+ (function f(t){const k=Math.min(1,(t-t0)/dur);const e=1-Math.pow(1-k,4);ang=a0+total*e;draw();const w=winnerAt();if(w!==lastK){lastK=w;tick(k)}$('out').textContent=items[w].n;if(k<1)requestAnimationFrame(f);else done(w)})(t0)}
+function done(w){spinning=false;$('spin').disabled=false;const n=items[w].n;$('out').textContent='🎉 '+n;hist.unshift(n);$('hist').innerHTML='최근 결과: '+hist.slice(0,10).join(' · ');$('popT').textContent=n;$('pop').style.display='flex';fan();
+ if($('remove').checked){const lines=$('items').value.split('\n');const idx=lines.findIndex(l=>l.trim().replace(/\s*\*\s*[\d.]+$/,'')===n);if(idx>=0){lines.splice(idx,1);$('items').value=lines.join('\n')}}}
+$('popOk').onclick=()=>{$('pop').style.display='none';parse();draw()};
+$('spin').onclick=spin;cv.onclick=spin;$('items').oninput=()=>{parse();draw()};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{$('items').value=PRE[b.dataset.p];parse();draw()});
+let AC;function A(){if(!AC)try{AC=new AudioContext()}catch(e){}return AC}
+function tick(k){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=1200-k*500;g.gain.setValueAtTime(.05,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.04);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.05)}
+function fan(){const a=A();if(!a)return;[523,659,784,1046].forEach((f,k)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;const t=a.currentTime+k*.1;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.45)})}
+parse();draw();
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사다리 타기 | 무료 온라인 사다리 게임 (복불복·당첨·벌칙 정하기)</title>
+<meta name="description" content="참가자 이름과 결과를 적으면 바로 만들어지는 무료 온라인 사다리 타기예요. 2~12명, 당첨·꽝·벌칙·순서 정하기, 결과 가리기, 한 명씩 또는 한꺼번에 공개를 지원해요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/ladder-game/">
+<meta property="og:title" content="사다리 타기 | 무료 복불복 게임">
+<meta property="og:description" content="참가자 이름과 결과를 적으면 바로 만들어지는 무료 온라인 사다리 타기예요. 2~12명, 당첨·꽝·벌칙·순서 정하기, 결과 가리기, 한 명씩 또는 한꺼번에 공개를 지원해요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#fff4e8;--ink:#3a2618;--sub:#8a6a50}
+.cfg{background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 0 #0001;margin-top:8px}
+.cfg .rw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ins{display:grid;gap:6px}
+.ins input{font:inherit;font-size:14px;padding:6px 8px;border:2px solid #eadcc8;border-radius:8px;width:100%;text-align:center}
+#board{position:relative;margin-top:12px;background:#fff;border-radius:16px;box-shadow:0 4px 0 #0001;padding:10px 6px}
+canvas{width:100%;display:block}
+.tops,.bots{display:grid;gap:4px}
+.tops button{font-size:13px;padding:6px 2px;min-height:36px;font-weight:900;color:#fff;border:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bots div{font-size:13px;font-weight:900;text-align:center;padding:6px 2px;border-radius:10px;background:#f4ead8;min-height:36px;display:flex;align-items:center;justify-content:center;overflow:hidden;word-break:keep-all}
+.bots div.hide{background:repeating-linear-gradient(45deg,#c9a27a 0 8px,#b88f66 8px 16px);color:transparent}
+#res{margin-top:12px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 4px 0 #0001;display:none;font-weight:800;line-height:1.9}
+#res span{display:inline-block;margin-right:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>🪜 사다리 타기</h1>
+<p class="sub">이름과 결과를 적고 사다리를 만들어 보세요. 이름을 누르면 길을 따라 내려가요.</p>
+<div class="cfg">
+ <div class="rw"><label>인원 <select id="n"></select></label><button id="quickWin">당첨 1명 + 꽝</button><button id="quickOrder">1등~꼴등 순서</button><label><input type="checkbox" id="hide" checked> 결과 가리기</label></div>
+ <div class="ins" id="names"></div><div style="text-align:center;color:#c9a27a;font-weight:900;margin:4px 0">⬇</div><div class="ins" id="results"></div>
+ <div class="rw" style="margin:10px 0 0"><button class="main" id="make" style="flex:1">🪜 사다리 만들기</button></div>
+</div>
+<div id="board" style="display:none"><div class="tops" id="tops"></div><canvas id="cv"></canvas><div class="bots" id="bots"></div>
+ <div class="rw" style="display:flex;gap:8px;margin-top:10px"><button id="all" class="main" style="flex:1">🎯 전체 결과 보기</button><button id="again">🔀 다시 섞기</button></div></div>
+<div id="res"></div>
+<p class="note">💡 결과 칸에 "커피 쏘기", "청소 당번", "1등" 처럼 원하는 대로 적을 수 있어요. 입력한 내용은 이 기기에 저장돼요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const COL=['#ff6b5b','#4cc9f0','#ffb703','#7b5cff','#2ad38b','#ff7eb6','#3a86ff','#fb8500','#8ac926','#e63946','#06d6a0','#9d4edd'];
+let N=4,names=[],results=[],rungs=[],ROWS=12,paths={},revealed=new Set(),anim=null;
+try{const s=JSON.parse(localStorage.getItem('pp_ladder')||'{}');if(s.n){N=s.n;names=s.names||[];results=s.results||[]}}catch(e){}
+for(let i=2;i<=12;i++)$('n').insertAdjacentHTML('beforeend',`<option ${i===N?'selected':''}>${i}</option>`);
+function inputs(){const g=`grid-template-columns:repeat(${N},1fr)`;$('names').style.cssText=g;$('results').style.cssText=g;
+ $('names').innerHTML=Array.from({length:N},(_,i)=>`<input data-i="${i}" placeholder="이름${i+1}" value="${(names[i]||'').replace(/"/g,'&quot;')}">`).join('');
+ $('results').innerHTML=Array.from({length:N},(_,i)=>`<input data-r="${i}" placeholder="결과${i+1}" value="${(results[i]||'').replace(/"/g,'&quot;')}">`).join('')}
+function read(){names=[...$('names').querySelectorAll('input')].map((e,i)=>e.value.trim()||`${i+1}번`);results=[...$('results').querySelectorAll('input')].map((e,i)=>e.value.trim()||(i===0?'당첨':'꽝'));try{localStorage.setItem('pp_ladder',JSON.stringify({n:N,names:[...$('names').querySelectorAll('input')].map(e=>e.value),results:[...$('results').querySelectorAll('input')].map(e=>e.value)}))}catch(e){}}
+$('n').onchange=()=>{read();N=+$('n').value;inputs()};
+$('quickWin').onclick=()=>{[...$('results').querySelectorAll('input')].forEach((e,i)=>e.value=i===0?'🎉 당첨':'꽝')};
+$('quickOrder').onclick=()=>{[...$('results').querySelectorAll('input')].forEach((e,i)=>e.value=`${i+1}등`)};
+function gen(){rungs=[];ROWS=Math.max(10,N*2+4);for(let r=0;r<ROWS;r++){const row=[];for(let c=0;c<N-1;c++){if(row[c-1])row.push(false);else row.push(Math.random()<.32)}rungs.push(row)}
+ // 각 칸 사이에 최소 1개
+ for(let c=0;c<N-1;c++){if(!rungs.some(r=>r[c])){let r=Math.random()*ROWS|0;rungs[r][c]=true;if(c>0)rungs[r][c-1]=false;if(c<N-2)rungs[r][c+1]=false}}
+ // 결과 섞기
+ const sh=results.slice().sort(()=>Math.random()-.5);results=sh;paths={};for(let i=0;i<N;i++)paths[i]=trace(i)}
+function trace(c){const pts=[[c,-1]];let col=c;for(let r=0;r<ROWS;r++){pts.push([col,r]);if(rungs[r][col]){col++;pts.push([col,r])}else if(col>0&&rungs[r][col-1]){col--;pts.push([col,r])}}pts.push([col,ROWS]);return{pts,end:col}}
+let W,H,cw,rh;
+function size(){const r=$('board').getBoundingClientRect();W=r.width-12;H=Math.min(560,Math.max(320,ROWS*30));cv.width=W*devicePixelRatio;cv.height=H*devicePixelRatio;cv.style.height=H+'px';ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);cw=W/N;rh=H/(ROWS+1)}
+const X=c=>cw*(c+.5),Y=r=>rh*(r+1);
+function draw(){ctx.clearRect(0,0,W,H);ctx.lineCap='round';ctx.strokeStyle='#c9a27a';ctx.lineWidth=5;for(let c=0;c<N;c++){ctx.beginPath();ctx.moveTo(X(c),0);ctx.lineTo(X(c),H);ctx.stroke()}
+ for(let r=0;r<ROWS;r++)for(let c=0;c<N-1;c++)if(rungs[r][c]){ctx.beginPath();ctx.moveTo(X(c),Y(r));ctx.lineTo(X(c+1),Y(r));ctx.stroke()}
+ for(const i of revealed){if(anim&&anim.i===i)continue;drawPath(i,1)}if(anim)drawPath(anim.i,anim.k)}
+function drawPath(i,k){const p=paths[i].pts;const segs=[];let tot=0;for(let j=1;j<p.length;j++){const a=[X(p[j-1][0]),p[j-1][1]<0?0:Y(p[j-1][1])],b=[X(p[j][0]),p[j][1]>=ROWS?H:Y(p[j][1])];const l=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push([a,b,l]);tot+=l}
+ let left=tot*k;ctx.strokeStyle=COL[i%COL.length];ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(segs[0][0][0],segs[0][0][1]);let end=segs[0][0];for(const[a,b,l]of segs){if(left<=0)break;if(left>=l){ctx.lineTo(b[0],b[1]);end=b;left-=l}else{const t=left/l;end=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];ctx.lineTo(end[0],end[1]);left=0}}ctx.stroke();
+ ctx.fillStyle=COL[i%COL.length];ctx.beginPath();ctx.arc(end[0],end[1],9,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='900 11px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(names[i][0],end[0],end[1]+1)}
+function heads(){const g=`grid-template-columns:repeat(${N},1fr)`;$('tops').style.cssText=g;$('bots').style.cssText=g;
+ $('tops').innerHTML=names.map((n,i)=>`<button data-i="${i}" style="background:${COL[i%COL.length]}">${n.replace(/</g,'&lt;')}</button>`).join('');
+ const owner={};for(const i in paths)owner[paths[i].end]=+i;
+ $('bots').innerHTML=results.map((r,c)=>`<div class="${$('hide').checked&&!revealed.has(owner[c])?'hide':''}" style="${revealed.has(owner[c])?`background:${COL[owner[c]%COL.length]}33`:''}">${r.replace(/</g,'&lt;')}</div>`).join('');
+ $('tops').querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.i))}
+function go(i,fast){if(anim)return;if(revealed.has(i)&&!fast)return;const t0=performance.now(),dur=fast?400:1600;anim={i,k:0};
+ (function f(t){anim.k=Math.min(1,(t-t0)/dur);if(Math.random()<.25)tick();draw();if(anim.k<1)requestAnimationFrame(f);else{revealed.add(i);anim=null;draw();heads();ding(results[paths[i].end]);showRes()}})(t0)}
+function showRes(){const arr=[...revealed].map(i=>`<span style="color:${COL[i%COL.length]}">${names[i].replace(/</g,'&lt;')} → <b>${results[paths[i].end].replace(/</g,'&lt;')}</b></span>`);$('res').style.display=arr.length?'block':'none';$('res').innerHTML=arr.join('')}
+$('make').onclick=()=>{read();revealed.clear();gen();$('board').style.display='block';size();draw();heads();$('res').style.display='none';$('board').scrollIntoView({behavior:'smooth',block:'start'})};
+$('again').onclick=()=>$('make').onclick();
+$('all').onclick=async()=>{for(let i=0;i<N;i++){if(revealed.has(i))continue;await new Promise(r=>{go(i,true);const w=()=>anim?setTimeout(w,50):r();w()})}};
+$('hide').onchange=()=>{if(names.length)heads()};
+addEventListener('resize',()=>{if($('board').style.display==='block'){size();draw()}});
+let AC;function A(){if(!AC)try{AC=new AudioContext()}catch(e){}return AC}
+function tick(){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=900+Math.random()*300;g.gain.setValueAtTime(.03,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.05);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.06)}
+function ding(r){const a=A();if(!a)return;const win=/당첨|1등|🎉/.test(r);(win?[523,659,784,1046]:[440,349]).forEach((f,k)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;const t=a.currentTime+k*.1;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+.4)})}
+inputs();
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

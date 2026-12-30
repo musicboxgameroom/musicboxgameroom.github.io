@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>통 찌르기 복불복 | 해적이 튀어나오면 걸리는 무료 복불복 게임</title>
+<meta name="description" content="통에 칼을 하나씩 꽂다가 해적이 튀어나오면 걸리는 무료 온라인 복불복 게임이에요. 참가자 이름을 적으면 차례를 알려 주고, 벌칙·당첨 정하기, 술자리·모임 게임으로 좋아요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/pirate-barrel/">
+<meta property="og:title" content="통 찌르기 복불복 | 해적 룰렛">
+<meta property="og:description" content="통에 칼을 하나씩 꽂다가 해적이 튀어나오면 걸리는 무료 온라인 복불복 게임이에요. 참가자 이름을 적으면 차례를 알려 주고, 벌칙·당첨 정하기, 술자리·모임 게임으로 좋아요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#e8f4ff;--ink:#1c2f45;--sub:#5a7088}
+.cfg{background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 0 #0001;margin-top:8px}
+.cfg input{font:inherit;font-size:15px;border:2px solid #d0e0f0;border-radius:10px;padding:6px 10px;width:100%}
+#box{position:relative;margin-top:12px;background:linear-gradient(#bfe3ff,#e8f4ff 60%,#c9a46a 60%,#b8925a);border-radius:20px;overflow:hidden;box-shadow:0 4px 0 #0001}
+#cv{display:block;width:100%;aspect-ratio:1/1;max-height:70vh;margin:0 auto;cursor:pointer;touch-action:manipulation}
+#turn{position:absolute;left:0;right:0;top:10px;text-align:center;font-size:clamp(18px,4.5vw,26px);font-weight:900;text-shadow:0 2px 0 #fff}
+#msg{position:absolute;left:0;right:0;bottom:12%;text-align:center;font-size:clamp(26px,7vw,46px);font-weight:900;color:#fff;text-shadow:0 0 10px #000,0 3px 3px #000;opacity:0;transition:opacity .3s;pointer-events:none}
+.rw{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>🏴‍☠️ 통 찌르기 복불복</h1>
+<p class="sub">차례대로 구멍을 눌러 칼을 꽂아요. 해적이 튀어나오면 걸려요!</p>
+<div class="cfg"><input id="names" placeholder="참가자 이름 (쉼표로 구분, 비워 두면 차례 표시 없이 진행)"><div class="rw"><label>걸리면 <select id="rule"><option value="lose">😈 벌칙 (걸린 사람이 짐)</option><option value="win">🎉 당첨 (걸린 사람이 이김)</option></select></label><button class="main" id="new" style="flex:1">🔄 새 게임</button></div></div>
+<div id="box"><canvas id="cv" width="800" height="800"></canvas><div id="turn"></div><div id="msg"></div></div>
+<p class="note">💡 구멍은 모두 18개, 그중 하나에 해적이 숨어 있어요. 마지막까지 안 튀어나올 수도 있을까요?</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const HOLES=[];for(let r=0;r<3;r++)for(let c=0;c<6;c++){const a=-0.95+c*0.38;HOLES.push({r,c,x:400+Math.sin(a)*210,y:430+r*92,sq:Math.cos(a)})}
+let bad=0,stabbed=[],players=[],turn=0,pop=null,over=false,shake=0;
+$('names').value=localStorage.getItem('pp_pirate')||'';
+function newGame(){bad=Math.random()*HOLES.length|0;stabbed=[];over=false;pop=null;players=$('names').value.split(',').map(s=>s.trim()).filter(Boolean);try{localStorage.setItem('pp_pirate',$('names').value)}catch(e){}turn=0;showTurn();msg('')}
+function showTurn(){$('turn').innerHTML=over?'':players.length?`👉 <span style="color:#d62828">${esc(players[turn%players.length])}</span> 차례`:`남은 구멍 ${HOLES.length-stabbed.length}개`}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function msg(t,ms){$('msg').innerHTML=t;$('msg').style.opacity=t?1:0;clearTimeout(msg.t);if(ms)msg.t=setTimeout(()=>$('msg').style.opacity=0,ms)}
+cv.addEventListener('click',e=>{if(over)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*800,y=(e.clientY-r.top)/r.height*800;let h=-1,bd=40;HOLES.forEach((o,i)=>{const d=Math.hypot(o.x-x,o.y-y);if(d<bd&&!stabbed.includes(i)){bd=d;h=i}});if(h<0)return;
+ stabbed.push(h);thunk();shake=.15;if(h===bad){over=true;pop={t:0};setTimeout(boing,80);const who=players.length?players[turn%players.length]:'';setTimeout(()=>{msg(($('rule').value==='lose'?'😈 ':'🎉 ')+(who?esc(who)+' ':'')+($('rule').value==='lose'?'걸렸다!':'당첨!'));showTurn()},500)}else{turn++;showTurn()}});
+$('new').onclick=newGame;
+function barrel(){ctx.save();ctx.translate(shake>0?(Math.random()-.5)*12:0,0);
+ ctx.fillStyle='#0003';ctx.beginPath();ctx.ellipse(400,720,260,36,0,0,7);ctx.fill();
+ const g=ctx.createLinearGradient(170,0,630,0);g.addColorStop(0,'#7a4a22');g.addColorStop(.3,'#b67a3e');g.addColorStop(.55,'#c98d4c');g.addColorStop(1,'#6a3e1a');ctx.fillStyle=g;
+ ctx.beginPath();ctx.moveTo(200,330);ctx.quadraticCurveTo(160,520,200,710);ctx.lineTo(600,710);ctx.quadraticCurveTo(640,520,600,330);ctx.closePath();ctx.fill();
+ ctx.strokeStyle='#5a3416';ctx.lineWidth=3;for(let k=1;k<8;k++){const x=200+k*50;ctx.beginPath();ctx.moveTo(x,330);ctx.quadraticCurveTo(x+(x-400)*.18,520,x,710);ctx.stroke()}
+ for(const y of[360,520,680]){ctx.fillStyle='#4a4a52';ctx.beginPath();ctx.moveTo(190+(y===520?-22:0),y-12);ctx.quadraticCurveTo(400,y+12,610+(y===520?22:0),y-12);ctx.lineTo(610+(y===520?22:0),y+8);ctx.quadraticCurveTo(400,y+32,190+(y===520?-22:0),y+8);ctx.fill()}
+ ctx.fillStyle='#8a5a2a';ctx.beginPath();ctx.ellipse(400,330,200,42,0,0,7);ctx.fill();ctx.fillStyle='#3a220e';ctx.beginPath();ctx.ellipse(400,332,170,32,0,0,7);ctx.fill();
+ HOLES.forEach((h,i)=>{ctx.fillStyle='#1a0e04';ctx.beginPath();ctx.ellipse(h.x,h.y,14*h.sq+4,15,0,0,7);ctx.fill();if(stabbed.includes(i))sword(h,i)});
+ ctx.restore()}
+function sword(h,i){const c=['#e63946','#3a86ff','#ffb703','#2ad38b','#7b5cff','#ff7eb6'][i%6];const dir=h.x<400?-1:1;ctx.save();ctx.translate(h.x,h.y);ctx.rotate(dir*(.5+.4*(1-h.sq)));ctx.fillStyle='#d8d8e0';ctx.fillRect(-4,-6,8,10);ctx.fillStyle='#ffd23f';ctx.fillRect(-16,-14,32,8);ctx.fillStyle=c;ctx.fillRect(-6,-58,12,44);ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(0,-62,8,0,7);ctx.fill();ctx.restore()}
+function pirate(x,y,rot,sc){ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.scale(sc,sc);
+ ctx.fillStyle='#2a4a8a';ctx.fillRect(-46,40,92,80);ctx.fillStyle='#fff';for(let k=0;k<4;k++)ctx.fillRect(-46,48+k*18,92,7);
+ ctx.fillStyle='#f0c8a0';ctx.beginPath();ctx.arc(0,0,52,0,7);ctx.fill();ctx.fillStyle='#d62828';ctx.beginPath();ctx.arc(0,-8,54,Math.PI,0);ctx.fill();ctx.fillRect(-54,-12,108,14);ctx.beginPath();ctx.moveTo(50,-6);ctx.lineTo(80,10);ctx.lineTo(56,14);ctx.fill();
+ ctx.fillStyle='#fff';for(const[a,b]of[[-24,-30],[0,-38],[24,-30]]){ctx.beginPath();ctx.arc(a,b,5,0,7);ctx.fill()}
+ ctx.fillStyle='#111';ctx.beginPath();ctx.arc(-18,10,12,0,7);ctx.fill();ctx.strokeStyle='#111';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-52,-4);ctx.lineTo(50,24);ctx.stroke();
+ ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(18,10,9,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(20,11,4,0,7);ctx.fill();
+ ctx.fillStyle='#4a2a14';ctx.beginPath();ctx.moveTo(-40,26);ctx.quadraticCurveTo(0,90,40,26);ctx.quadraticCurveTo(0,50,-40,26);ctx.fill();ctx.fillStyle='#8a1010';ctx.beginPath();ctx.ellipse(0,36,14,9,0,0,Math.PI);ctx.fill();ctx.restore()}
+let last=0;function loop(ts){const dt=Math.min(.05,(ts-(last||ts))/1000);last=ts;shake=Math.max(0,shake-dt);ctx.clearRect(0,0,800,800);
+ if(pop){pop.t+=dt;const k=pop.t,e=Math.min(1,k/.45),y=330-235*(1-Math.pow(1-e,3))+Math.sin(k*10)*6*Math.max(0,1-k/2),rot=k<.45?k/.45*Math.PI*2:Math.sin(k*12)*.2*Math.max(0,1-(k-.45)/1.5);pirate(400,y,rot,1.15)}
+ else pirate(400,330,0,1.1);
+ barrel();requestAnimationFrame(loop)}
+let AC;function A(){if(!AC)try{AC=new AudioContext()}catch(e){}return AC}
+function thunk(){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(260,a.currentTime);o.frequency.exponentialRampToValueAtTime(90,a.currentTime+.1);g.gain.setValueAtTime(.3,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.15);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.2)}
+function boing(){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.setValueAtTime(200,a.currentTime);o.frequency.exponentialRampToValueAtTime(1200,a.currentTime+.35);g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.6);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.65)}
+newGame();requestAnimationFrame(loop);
+window.__pb={get bad(){return bad},newGame};
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

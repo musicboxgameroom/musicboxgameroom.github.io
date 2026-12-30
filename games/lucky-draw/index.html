@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>제비뽑기 | 무료 온라인 제비뽑기·당첨 뽑기 (카드 뒤집기)</title>
+<meta name="description" content="인원과 당첨 개수만 정하면 바로 하는 무료 온라인 제비뽑기예요. 카드를 한 장씩 뒤집어 당첨·꽝을 확인하고, 당첨 대신 벌칙이나 역할을 직접 적을 수도 있어요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/lucky-draw/">
+<meta property="og:title" content="제비뽑기 | 무료 당첨 뽑기">
+<meta property="og:description" content="인원과 당첨 개수만 정하면 바로 하는 무료 온라인 제비뽑기예요. 카드를 한 장씩 뒤집어 당첨·꽝을 확인하고, 당첨 대신 벌칙이나 역할을 직접 적을 수도 있어요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#f3fff2;--ink:#173a1c;--sub:#5a7a5e}
+.cfg{background:#fff;border-radius:16px;padding:12px;box-shadow:0 4px 0 #0001;margin-top:8px}
+.cfg .rw{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+textarea{width:100%;min-height:70px;font:inherit;font-size:14px;border:2px solid #d4e8d2;border-radius:10px;padding:6px 8px;margin-top:8px}
+.grid{display:grid;gap:10px;margin-top:14px;perspective:900px}
+.cd{position:relative;aspect-ratio:3/4;cursor:pointer;transform-style:preserve-3d;transition:transform .55s}
+.cd.open{transform:rotateY(180deg)}
+.cd>div{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;box-shadow:0 4px 0 #0002;text-align:center;padding:4px;word-break:keep-all}
+.cd .b{background:linear-gradient(160deg,#2f9e44,#237a34);color:#fff;font-size:clamp(20px,5vw,32px);border:3px solid #fff}
+.cd .b small{font-size:12px;opacity:.8}
+.cd .f{background:#fff;transform:rotateY(180deg);font-size:clamp(15px,3.6vw,22px);border:3px solid #d4e8d2}
+.cd .f.win{background:linear-gradient(160deg,#ffe066,#ffb703);border-color:#fff}
+.cd.open.win{animation:bounce .6s .5s}
+@keyframes bounce{50%{transform:rotateY(180deg) scale(1.12)}}
+#stat{font-weight:900;font-size:18px;margin-top:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>🎟 제비뽑기</h1>
+<p class="sub">카드를 섞어 한 장씩 뒤집어요. 누가 당첨될까요?</p>
+<div class="cfg"><div class="rw"><label>카드 수 <select id="n"></select></label><label>당첨 개수 <select id="w"></select></label><label><input type="checkbox" id="custom"> 내용 직접 적기</label></div>
+ <textarea id="txt" style="display:none" placeholder="한 줄에 하나씩 (예: 청소, 설거지, 쉬기, 쉬기)"></textarea>
+ <div class="rw" style="margin-top:10px"><button class="main" id="go" style="flex:1">🔀 섞어서 시작</button><button id="all">모두 공개</button></div></div>
+<div id="stat"></div>
+<div class="grid" id="grid"></div>
+<p class="note">💡 '내용 직접 적기'를 켜면 카드 내용을 원하는 대로 적을 수 있어요 (청소 당번, 술래, 1번 발표 등).</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);let cards=[],opened=0;
+for(let i=2;i<=30;i++)$('n').insertAdjacentHTML('beforeend',`<option ${i===8?'selected':''}>${i}</option>`);
+function fillW(){const n=+$('n').value,v=+$('w').value||1;$('w').innerHTML='';for(let i=1;i<n;i++)$('w').insertAdjacentHTML('beforeend',`<option ${i===Math.min(v,n-1)?'selected':''}>${i}</option>`)}fillW();$('n').onchange=fillW;
+$('custom').onchange=()=>{$('txt').style.display=$('custom').checked?'block':'none'};
+function start(){let list;if($('custom').checked){list=$('txt').value.split('\n').map(s=>s.trim()).filter(Boolean);if(list.length<2){$('stat').textContent='내용을 2줄 이상 적어 주세요';return}cards=list.map(t=>({t,win:/당첨|🎉|1등/.test(t)}))}
+ else{const n=+$('n').value,w=+$('w').value;cards=Array.from({length:n},(_,i)=>i<w?{t:'🎉 당첨',win:true}:{t:'꽝',win:false})}
+ for(let i=cards.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[cards[i],cards[j]]=[cards[j],cards[i]]}
+ opened=0;const n=cards.length,cols=n<=4?n:n<=9?3:n<=16?4:n<=25?5:6;$('grid').style.gridTemplateColumns=`repeat(${cols},1fr)`;
+ $('grid').innerHTML=cards.map((c,i)=>`<div class="cd ${c.win?'win':''}" data-i="${i}"><div class="b">${i+1}<small>뽑기</small></div><div class="f ${c.win?'win':''}">${c.t.replace(/</g,'&lt;')}</div></div>`).join('');
+ $('grid').querySelectorAll('.cd').forEach(d=>d.onclick=()=>open(d));stat();shuffleSnd()}
+function open(d){if(d.classList.contains('open'))return;d.classList.add('open');opened++;const c=cards[+d.dataset.i];setTimeout(()=>c.win?win():lose(),450);stat()}
+function stat(){const left=cards.filter((c,i)=>c.win&&!$('grid').children[i].classList.contains('open')).length;$('stat').textContent=cards.length?`${opened}/${cards.length}장 뒤집음 · 남은 당첨 ${left}개`:''}
+$('go').onclick=start;$('all').onclick=()=>{let k=0;$('grid').querySelectorAll('.cd:not(.open)').forEach(d=>setTimeout(()=>open(d),k++*120))};
+let AC;function A(){if(!AC)try{AC=new AudioContext()}catch(e){}return AC}
+function tone(f,d,ty,v,t0){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=ty||'triangle';o.frequency.value=f;const t=a.currentTime+(t0||0);g.gain.setValueAtTime(v||.1,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function win(){[523,659,784,1046].forEach((f,k)=>tone(f,.35,'triangle',.12,k*.09))}function lose(){tone(220,.25,'sawtooth',.06);tone(180,.3,'sawtooth',.05,.12)}function shuffleSnd(){for(let k=0;k<6;k++)tone(400+Math.random()*400,.05,'square',.03,k*.05)}
+start();
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>

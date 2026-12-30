@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>구슬 레이스 뽑기 | 이름 구슬이 굴러가는 무료 마블 룰렛 추첨</title>
+<meta name="description" content="참가자 이름이 적힌 구슬들이 핀과 회전 막대, 범퍼를 지나 굴러 내려가는 무료 구슬 레이스 뽑기예요. 1등 당첨·꼴등 당첨·전체 순위를 고를 수 있어 추첨, 순서 정하기, 방송용 복불복에 좋아요.">
+<link rel="canonical" href="https://musicboxgameroom.github.io/games/marble-race/">
+<meta property="og:title" content="구슬 레이스 뽑기 | 마블 룰렛 추첨">
+<meta property="og:description" content="참가자 이름이 적힌 구슬들이 핀과 회전 막대, 범퍼를 지나 굴러 내려가는 무료 구슬 레이스 뽑기예요. 1등 당첨·꼴등 당첨·전체 순위를 고를 수 있어 추첨, 순서 정하기, 방송용 복불복에 좋아요.">
+<meta property="og:image" content="https://musicboxgameroom.github.io/og.png">
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg,#f4efe4);color:var(--ink,#33291f);font:16px/1.5 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:760px;margin:0 auto;padding:14px 14px 30px}
+h1{margin:4px 0 2px;font-size:clamp(26px,6vw,36px);font-weight:900;letter-spacing:-1px}
+.sub{color:var(--sub,#76685a);font-size:14px;margin:0 0 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:0 4px 0 #0001}
+.bar label{font-size:13px;color:var(--sub,#76685a);display:flex;align-items:center;gap:6px}
+select,button{font:inherit;font-size:15px;border-radius:10px;border:2px solid #e6dccd;background:#fff;color:var(--ink,#33291f);padding:6px 10px;min-height:40px}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45;cursor:default}
+button.main{background:#ff6b5b;border-color:#ff6b5b;color:#fff}
+.status{margin:12px 2px 8px;font-weight:900;font-size:19px;min-height:30px}
+.note{font-size:13px;color:var(--sub,#76685a);margin-top:10px}
+.pphome{display:inline-flex;align-items:center;gap:4px;margin:0 0 6px;padding:5px 12px;border-radius:999px;background:#ff6b5b;color:#fff!important;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 0 #0002}
+.pphome:hover{filter:brightness(1.08)}
+.foot{margin-top:16px;font-size:13px;text-align:center}.foot a{color:var(--sub,#76685a)}
+:root{--bg:#14142a;--ink:#f1f0ff;--sub:#a9a6d6}
+.wrap{max-width:900px}
+.cfg{background:#22224a;border-radius:16px;padding:12px;margin-top:8px}
+.cfg textarea{width:100%;min-height:70px;font:inherit;font-size:14px;border:2px solid #3a3a70;background:#1a1a38;color:#fff;border-radius:10px;padding:6px 8px}
+.cfg .rw{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.cfg select,.cfg button{background:#2e2e60;color:#fff;border-color:#45458a}
+.cfg button.main{background:#ff6b5b;border-color:#ff6b5b}
+#box{position:relative;margin-top:12px;border-radius:16px;overflow:hidden;background:#0c0c1e}
+#cv{display:block;width:100%;height:min(72vh,760px)}
+#lb{position:absolute;right:8px;top:8px;background:#000a;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800;line-height:1.55;min-width:120px;pointer-events:none}
+#big{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:clamp(28px,6vw,52px);font-weight:900;text-shadow:0 0 12px #000,0 3px 3px #000;pointer-events:none;opacity:0;transition:opacity .4s}
+#res{display:none;margin-top:12px;background:#22224a;border-radius:16px;padding:12px 16px;line-height:1.9;font-weight:800}
+.foot a{color:#a9a6d6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="pphome" href="https://musicboxgameroom.github.io/" target="_top">🏠 판판게임즈 홈</a>
+<h1>🔮 구슬 레이스 뽑기</h1>
+<p class="sub">이름 구슬들이 굴러 내려가요. 누가 먼저 도착할까요?</p>
+<div class="cfg"><textarea id="names"></textarea>
+ <div class="rw"><label>당첨 <select id="mode"><option value="first">🥇 1등이 당첨</option><option value="last">🐢 꼴등이 당첨</option><option value="all">📋 전체 순위</option></select></label><label>속도 <select id="spd"><option value="1">보통</option><option value="1.6">빠르게</option><option value="2.4">아주 빠르게</option></select></label>
+ <button class="main" id="go" style="flex:1">▶ 출발!</button></div></div>
+<div id="box"><canvas id="cv"></canvas><div id="lb"></div><div id="big"></div></div>
+<div id="res"></div>
+<p class="note" style="color:#a9a6d6">💡 이름은 한 줄에 하나씩 또는 쉼표로 구분해 적어요 (최대 40명). 같은 이름을 여러 번 적으면 구슬이 여러 개라 확률이 올라가요.</p>
+<p class="foot"><a href="/">판판게임즈 다른 게임 보기</a></p>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id),cv=$('cv'),ctx=cv.getContext('2d');
+const WW=420,FIN=3060,FLOOR=3230,R=9;
+const COL=['#ff6b5b','#4cc9f0','#ffd23f','#7b5cff','#2ad38b','#ff7eb6','#3a86ff','#fb8500','#8ac926','#e63946','#06d6a0','#c77dff','#f72585','#90e0ef','#ffb4a2','#b5e48c'];
+$('names').value=localStorage.getItem('pp_marble')||'민지\n철수\n영희\n지훈\n수아\n도윤';
+function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// ---- 코스 ----
+let pegs=[],segs=[],spins=[];
+function course(){pegs=[];segs=[];spins=[];const r=mul(77);const seg=(a,b,c,d)=>segs.push({x1:a,y1:b,x2:c,y2:d});
+ seg(0,-200,0,FLOOR);seg(WW,-200,WW,FLOOR);seg(0,FLOOR,WW,FLOOR);
+ seg(0,150,150,190);seg(WW,150,270,190);
+ for(let y=230,k=0;y<880;y+=42,k++)for(let x=(k%2?26:52);x<WW-10;x+=52)pegs.push({x,y,r:5,b:.55});
+ let y=930;for(let k=0;k<4;k++){if(k%2===0)seg(0,y,305,y+80);else seg(WW,y,115,y+80);y+=140}
+ for(const[cx,cy,w]of[[105,1560,2.6],[315,1560,-2.6],[210,1700,-3],[105,1840,2.4],[315,1840,-2.4],[210,1980,3]])spins.push({cx,cy,len:92,a:r()*6,w});
+ for(let k=0;k<22;k++)pegs.push({x:30+r()*(WW-60),y:2090+r()*560,r:k%3===0?15:6,b:k%3===0?1.05:.55});
+ for(let x=40;x<WW;x+=56)pegs.push({x,y:2710,r:6,b:.5});
+ seg(0,2760,165,2930);seg(WW,2760,255,2930);seg(165,2930,165,2990);seg(255,2930,255,2990);
+ spins.push({cx:210,cy:2830,len:70,a:0,w:2})}
+course();
+// ---- 구슬 ----
+let balls=[],run=false,t=0,camY=0,finishOrder=[],mode='first',spd=1,focus=null,ended=false;
+function start(){const raw=$('names').value.split(/[\n,]/).map(s=>s.trim()).filter(Boolean).slice(0,40);if(raw.length<2){big('이름을 2개 이상 적어 주세요');return}
+ try{localStorage.setItem('pp_marble',$('names').value)}catch(e){}mode=$('mode').value;spd=+$('spd').value;
+ const order=raw.map((n,i)=>({n,i})).sort(()=>Math.random()-.5);balls=order.map((o,k)=>({n:o.n,c:COL[o.i%COL.length],x:40+(k%10)*38+Math.random()*6,y:30+((k/10)|0)*26,vx:(Math.random()-.5)*40,vy:0,fin:0,still:0,rank:0}));
+ finishOrder=[];t=0;camY=0;ended=false;run=true;$('res').style.display='none';big('출발!',900);snd.start()}
+function big(s,ms){$('big').innerHTML=s;$('big').style.opacity=1;clearTimeout(big.t);big.t=setTimeout(()=>$('big').style.opacity=0,ms||1400)}
+function collideSeg(b,x1,y1,x2,y2,svx,svy,bounce){const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy;let u=((b.x-x1)*dx+(b.y-y1)*dy)/l2;u=Math.max(0,Math.min(1,u));const qx=x1+dx*u,qy=y1+dy*u;let nx=b.x-qx,ny=b.y-qy,d=Math.hypot(nx,ny);if(d>=R||d===0)return false;nx/=d;ny/=d;b.x+=nx*(R-d);b.y+=ny*(R-d);
+ const rvx=b.vx-svx,rvy=b.vy-svy,vn=rvx*nx+rvy*ny;if(vn<0){let tx=rvx-vn*nx,ty=rvy-vn*ny;const e=bounce;b.vx=svx+tx*.995-vn*e*nx;b.vy=svy+ty*.995-vn*e*ny}return true}
+function step(dt){t+=dt;for(const s of spins)s.a+=s.w*dt;
+ for(const b of balls){if(b.fin===2)continue;b.vy+=900*dt;b.vx*=.9995;b.x+=b.vx*dt;b.y+=b.vy*dt;
+  for(const p of pegs){const dx=b.x-p.x,dy=b.y-p.y;if(Math.abs(dy)>R+p.r||Math.abs(dx)>R+p.r)continue;const d=Math.hypot(dx,dy),m=R+p.r;if(d<m&&d>0){const nx=dx/d,ny=dy/d;b.x=p.x+nx*m;b.y=p.y+ny*m;const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=(1+p.b)*vn*nx;b.vy-=(1+p.b)*vn*ny;if(p.r>10){snd.bump()}}}}
+  for(const s of segs){if(b.y<Math.min(s.y1,s.y2)-R-2||b.y>Math.max(s.y1,s.y2)+R+2)continue;collideSeg(b,s.x1,s.y1,s.x2,s.y2,0,0,.35)}
+  for(const s of spins){if(Math.abs(b.y-s.cy)>s.len+R)continue;const c=Math.cos(s.a)*s.len,sn=Math.sin(s.a)*s.len;const x1=s.cx-c,y1=s.cy-sn,x2=s.cx+c,y2=s.cy+sn;
+   const dx=x2-x1,dy=y2-y1;let u=((b.x-x1)*dx+(b.y-y1)*dy)/(dx*dx+dy*dy);u=Math.max(0,Math.min(1,u));const qx=x1+dx*u,qy=y1+dy*u;const svx=-s.w*(qy-s.cy),svy=s.w*(qx-s.cx);collideSeg(b,x1,y1,x2,y2,svx,svy,.5)}
+  if(!b.fin&&b.y>FIN){b.fin=1;finishOrder.push(b);b.rank=finishOrder.length;snd.fin(b.rank);if(b.rank===1&&mode==='first'){big(`🥇 ${esc(b.n)} 당첨!`,2600)}}
+  const sp=Math.hypot(b.vx,b.vy);if(sp<14&&b.y<FIN){b.still+=dt;if(b.still>1.4){b.vx+=(Math.random()-.5)*240;b.vy-=140;b.still=0}}else b.still=0}
+ for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){const a=balls[i],c=balls[j];const dx=c.x-a.x,dy=c.y-a.y;if(Math.abs(dx)>2*R||Math.abs(dy)>2*R)continue;const d=Math.hypot(dx,dy);if(d<2*R&&d>0){const nx=dx/d,ny=dy/d,o=(2*R-d)/2;a.x-=nx*o;a.y-=ny*o;c.x+=nx*o;c.y+=ny*o;const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){const im=-(1.6)*rv/2;a.vx-=im*nx;a.vy-=im*ny;c.vx+=im*nx;c.vy+=im*ny}}}
+ if(!ended&&finishOrder.length===balls.length)finish()}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function finish(){ended=true;run=false;const last=finishOrder[finishOrder.length-1];let h='';
+ if(mode==='last'){big(`🐢 ${esc(last.n)} 당첨!`,3000);h=`<div style="font-size:22px">🐢 꼴등 당첨: <span style="color:${last.c}">${esc(last.n)}</span></div>`}else if(mode==='first'){h=`<div style="font-size:22px">🥇 1등 당첨: <span style="color:${finishOrder[0].c}">${esc(finishOrder[0].n)}</span></div>`}else big('🏁 완주!',1600);
+ h+=finishOrder.map((b,i)=>`<span style="display:inline-block;margin-right:14px"><b>${i+1}.</b> <span style="color:${b.c}">${esc(b.n)}</span></span>`).join('');$('res').innerHTML=h;$('res').style.display='block';snd.win()}
+// ---- 그리기 ----
+let VW,VH,S,OX=0;
+function size(){const r=cv.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;S=Math.min(cv.width/WW,cv.height/620);OX=(cv.width-WW*S)/2;VW=WW;VH=cv.height/S}
+function draw(){if(!S)size();ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0a0a18';ctx.fillRect(0,0,cv.width,cv.height);ctx.setTransform(S,0,0,S,OX,-camY*S);const y0=camY,y1=camY+VH;
+ const g=ctx.createLinearGradient(0,y0,0,y1);g.addColorStop(0,'#141432');g.addColorStop(1,'#0c0c1e');ctx.fillStyle=g;ctx.fillRect(0,y0,WW,VH);
+ ctx.fillStyle='#ffffff0a';for(let y=Math.floor(y0/120)*120;y<y1;y+=120)ctx.fillRect(0,y,WW,1);
+ ctx.fillStyle='#ffd23f';ctx.fillRect(0,FIN-3,WW,6);for(let x=0;x<WW;x+=20){ctx.fillStyle=(x/20)%2?'#fff':'#111';ctx.fillRect(x,FIN-3,10,6)}ctx.font='900 18px sans-serif';ctx.fillStyle='#ffd23f';ctx.textAlign='center';ctx.fillText('🏁 FINISH',WW/2,FIN-12);
+ for(const p of pegs){if(p.y<y0-20||p.y>y1+20)continue;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle=p.r>10?'#ff4d9a':'#e8e6ff';ctx.fill();if(p.r>10){ctx.strokeStyle='#ffd1e6';ctx.lineWidth=2;ctx.stroke()}}
+ ctx.lineCap='round';ctx.strokeStyle='#7b8cff';ctx.lineWidth=6;for(const s of segs){if(Math.max(s.y1,s.y2)<y0-10||Math.min(s.y1,s.y2)>y1+10)continue;ctx.beginPath();ctx.moveTo(s.x1,s.y1);ctx.lineTo(s.x2,s.y2);ctx.stroke()}
+ for(const s of spins){if(Math.abs(s.cy-(y0+VH/2))>VH)continue;const c=Math.cos(s.a)*s.len,sn=Math.sin(s.a)*s.len;ctx.strokeStyle='#ffb703';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(s.cx-c,s.cy-sn);ctx.lineTo(s.cx+c,s.cy+sn);ctx.stroke();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.cx,s.cy,6,0,7);ctx.fill()}
+ for(const b of balls){if(b.y<y0-30||b.y>y1+30)continue;ctx.beginPath();ctx.arc(b.x,b.y,R,0,7);ctx.fillStyle=b.c;ctx.fill();ctx.fillStyle='#ffffff99';ctx.beginPath();ctx.arc(b.x-3,b.y-3,3,0,7);ctx.fill();
+  ctx.font='800 11px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#000c';ctx.strokeText(b.n,b.x,b.y-R-4);ctx.fillStyle='#fff';ctx.fillText(b.n,b.x,b.y-R-4)}
+ ctx.setTransform(1,0,0,1,0,0);
+ // 진행 막대
+ const bx=cv.width-10*devicePixelRatio;ctx.fillStyle='#ffffff22';ctx.fillRect(bx,10,4*devicePixelRatio,cv.height-20);for(const b of balls){const k=Math.min(1,Math.max(0,b.y/FIN));ctx.fillStyle=b.c;ctx.fillRect(bx-3,10+k*(cv.height-20)-2,10*devicePixelRatio,4*devicePixelRatio)}}
+function lb(){const live=balls.slice().sort((a,b)=>(b.fin?1e5-b.rank:b.y)-(a.fin?1e5-a.rank:a.y));$('lb').innerHTML=balls.length?live.slice(0,6).map((b,i)=>`<div><span style="color:${b.c}">●</span> ${i+1}. ${esc(b.n)}${b.fin?' 🏁':''}</div>`).join('')+(balls.length>6?`<div style="opacity:.6">… 외 ${balls.length-6}명</div>`:''):'출발을 누르세요'}
+let last=0;function loop(ts){const dt=Math.min(.033,(ts-(last||ts))/1000);last=ts;
+ if(run){const n=Math.ceil(5*spd);for(let k=0;k<n;k++)step(dt*spd/n);
+  const pend=balls.filter(b=>!b.fin);const tgt=mode==='last'&&pend.length?pend.reduce((a,b)=>a.y<b.y?a:b):pend.length?pend.reduce((a,b)=>a.y>b.y?a:b):balls[0];
+  if(tgt){const want=Math.max(-40,Math.min(FLOOR-VH+20,tgt.y-VH*.45));camY+=(want-camY)*Math.min(1,dt*3)}if(Math.floor(ts/200)!==Math.floor((ts-dt*1000)/200))lb()}
+ draw();requestAnimationFrame(loop)}
+addEventListener('resize',size);$('go').onclick=start;
+// ---- 소리 ----
+let AC;function A(){if(!AC)try{AC=new AudioContext()}catch(e){}return AC}
+function tone(f,d,ty,v,t0){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=ty||'triangle';o.frequency.value=f;const tt=a.currentTime+(t0||0);g.gain.setValueAtTime(v||.1,tt);g.gain.exponentialRampToValueAtTime(.001,tt+d);o.connect(g);g.connect(a.destination);o.start(tt);o.stop(tt+d+.05)}
+let bumpT=0;const snd={start:()=>{[392,523,659].forEach((f,k)=>tone(f,.25,'square',.06,k*.15))},bump:()=>{const n=performance.now();if(n-bumpT<60)return;bumpT=n;tone(700+Math.random()*400,.08,'sine',.05)},fin:r=>tone(r===1?1046:660,.2,'triangle',r===1?.14:.06),win:()=>{[523,659,784,1046].forEach((f,k)=>tone(f,.35,'triangle',.12,k*.1))}};
+lb();size();requestAnimationFrame(loop);
+window.__mr={start,step,get balls(){return balls},get order(){return finishOrder},get ended(){return ended},set run(v){run=v}};
+}
+</script>
+<script>if(window.top!==window.self)document.querySelectorAll('a.pphome,.foot a,#ppHome').forEach(a=>{a.target='_blank';a.rel='noopener'});</script>
+</body>
+</html>
